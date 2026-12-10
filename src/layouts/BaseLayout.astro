@@ -1,0 +1,52 @@
+---
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import InteractiveDots from '../components/InteractiveDots.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Practical AI model recommendations for research batch workflows across laptops, lab GPUs, Alliance HPC clusters, and commercial APIs.',
+} = Astro.props;
+
+const siteUrl = Astro.site?.href || 'https://carte-uoft.github.io/carte-model-guide/';
+const currentUrl = new URL(Astro.url.pathname, siteUrl).href;
+const fullTitle = `${title} | Carte - University of Toronto`;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="description" content={description} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{fullTitle}</title>
+
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={currentUrl} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Carte - University of Toronto" />
+
+    <link rel="preload" href="/fonts/hostgrotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="alternate" type="application/json" title="Carte Model Guide JSON" href="/recommendations.json" />
+    <link rel="alternate" type="text/plain" title="Carte Model Guide plain text" href="/recommendations.txt" />
+    <slot name="head" />
+  </head>
+  <body class="page-shell">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <InteractiveDots scrollColorTransition={false} />
+    <Header />
+    <main id="main" class="page-main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

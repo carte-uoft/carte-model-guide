@@ -1,0 +1,44 @@
+---
+// "On this page" index for long pages. Two placements from one list:
+// `rail` is the sticky desktop column beside the content (two levels deep);
+// `row` is the phone and tablet link row under the hero (top level only).
+interface Section {
+  id: string;
+  label: string;
+  children?: { id: string; label: string }[];
+}
+
+interface Props {
+  sections: Section[];
+  variant: 'rail' | 'row';
+}
+
+const { sections, variant } = Astro.props;
+---
+
+{variant === 'rail' ? (
+  <nav class="section-index-rail" aria-label="On this page">
+    <ul class="section-index-rail-list">
+      {sections.map(s => (
+        <li>
+          <a href={`#${s.id}`} class="section-index-link">{s.label}</a>
+          {s.children && (
+            <ul class="section-index-rail-sub">
+              {s.children.map(c => (
+                <li><a href={`#${c.id}`} class="section-index-link section-index-link--sub">{c.label}</a></li>
+              ))}
+            </ul>
+          )}
+        </li>
+      ))}
+    </ul>
+  </nav>
+) : (
+  <nav class="section-index-row" aria-label="On this page">
+    <ul class="section-index-row-list">
+      {sections.map(s => (
+        <li><a href={`#${s.id}`} class="link-arrow">{s.label} →</a></li>
+      ))}
+    </ul>
+  </nav>
+)}

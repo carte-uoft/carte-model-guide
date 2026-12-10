@@ -1,0 +1,13 @@
+# Carte Model Guide — Dated Changelog
+
+schema_version: 1
+
+entries:
+  - date: "2026-12-10"
+    title: "Initial repository scaffold and data schemas"
+    scope: "Infrastructure"
+    summary: >-
+      Established the Astro static site matching Carte's design system,
+      structured hardware.yaml (including Alliance cluster definitions),
+      v1 task and pick schemas, JSON/plain-text endpoints, and Nibi H100
+      starter scripts. Ready for v1 model selection and smoke testing.

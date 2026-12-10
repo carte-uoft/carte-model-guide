@@ -1,0 +1,499 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SectionIndex from '../components/SectionIndex.astro';
+import PickCard from '../components/PickCard.astro';
+import { isPickStale, loadGuideData, statusLabel } from '../lib/guide';
+
+const guide = loadGuideData();
+const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main';
+
+const v1Tiers = guide.hardware.tiers.filter((t) => t.target === 'v1');
+const v2Tiers = guide.hardware.tiers.filter((t) => t.target !== 'v1');
+const v1Tasks = guide.tasks.tasks.filter((t) => t.target === 'v1');
+const v2Tasks = guide.tasks.tasks.filter((t) => t.target === 'v2');
+
+const tierMap = new Map(guide.hardware.tiers.map((t) => [t.id, t]));
+const pickByPair = new Map(guide.picks.picks.map((p) => [`${p.task}:${p.tier}`, p]));
+
+const embeddingsTask = guide.tasks.tasks.find((t) => t.id === 'embeddings')!;
+const extractionTask = guide.tasks.tasks.find((t) => t.id === 'extraction')!;
+const summarizationTask = guide.tasks.tasks.find((t) => t.id === 'summarization')!;
+
+const embeddingsPicks = guide.picks.picks.filter((p) => p.task === 'embeddings');
+const extractionPicks = guide.picks.picks.filter((p) => p.task === 'extraction');
+const allianceClusters = Object.entries(guide.hardware.alliance_clusters);
+
+const sections = [
+  { id: 'matrix', label: 'Recommendations grid' },
+  {
+    id: 'embeddings',
+    label: 'Embeddings and retrieval',
+    children: v1Tiers.map((t) => ({ id: `pick-embeddings-${t.id}`, label: t.short_name })),
+  },
+  {
+    id: 'extraction',
+    label: 'Information extraction',
+    children: v1Tiers.map((t) => ({ id: `pick-extraction-${t.id}`, label: t.short_name })),
+  },
+  { id: 'summarization', label: 'Summarization examples' },
+  { id: 'hardware', label: 'Hardware and Alliance clusters' },
+  { id: 'policy', label: 'Costs, licences, and data rules' },
+  { id: 'changelog', label: 'Changelog' },
+];
+
+const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verified;
+---
+
+<BaseLayout title="Carte Model Guide">
+  <section class="page-hero band--hero">
+    <div class="container">
+      <div class="lead-measure">
+        <h1 class="carte-h1 page-hero-title">Carte Model Guide</h1>
+        <p class="carte-lead text-muted">
+          Practical AI model recommendations for batch, programmatic research workflows across
+          laptops, lab GPUs, Digital Research Alliance of Canada clusters, and commercial APIs.
+        </p>
+        <div class="page-hero-meta tabular-nums">
+          <span>Updated {latestDate}</span>
+          <span>Scope: v1 (embeddings, extraction, summarization)</span>
+          <span>Reviewed monthly · flagged stale after {guide.picks.stale_after_days} days</span>
+        </div>
+        <div class="page-hero-exports">
+          <a href="/recommendations.json" class="export-link">
+            <span class="label">JSON export</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href="/recommendations.txt" class="export-link">
+            <span class="label">Plain text</span>
+            <span aria-hidden="true">→</span>
+          </a>
+          <a href="/hardware.yaml" class="export-link">
+            <span class="label">hardware.yaml</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <SectionIndex sections={sections} variant="row" />
+    </div>
+  </section>
+
+  <div class="container">
+    <div class="sidebar-layout">
+      <aside>
+        <SectionIndex sections={sections} variant="rail" />
+      </aside>
+
+      <div>
+        <!-- Recommendations matrix -->
+        <section id="matrix" class="guide-section guide-section--first scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">Recommendations grid</h2>
+            <p class="carte-body">
+              Each cell links to one recommended model for batch programmatic use (code over your
+              own data, skipping interactive chatbots and coding assistants). Neighbouring tiers
+              often share a pick when bigger hardware does not require a larger model.
+            </p>
+          </div>
+
+          <div class="table-scroll" tabindex="0" role="region" aria-label="Recommendations matrix, scrolls sideways">
+            <table class="carte-table matrix-table">
+              <thead>
+                <tr>
+                  <th scope="col">Task</th>
+                  {v1Tiers.map((tier) => (
+                    <th scope="col">
+                      {tier.short_name}
+                      <br />
+                      <span>{tier.memory_label}</span>
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {v1Tasks.map((task) => (
+                  <tr>
+                    <th scope="row">
+                      <a href={`#${task.id}`} class="inline-link">{task.name}</a>
+                      <span class="matrix-task-job">{task.job}</span>
+                    </th>
+                    {task.approach === 'side_by_side' ? (
+                      <td colspan={v1Tiers.length}>
+                        <a href={`#${task.id}`} class="matrix-cell-link">
+                          <span class="matrix-cell-model">Side-by-side unedited outputs</span>
+                          <span class="matrix-cell-meta">
+                            Reuses the language models tested for information extraction on shared openly licensed documents.
+                          </span>
+                        </a>
+                      </td>
+                    ) : (
+                      v1Tiers.map((tier) => {
+                        const pick = pickByPair.get(`${task.id}:${tier.id}`);
+                        if (!pick) {
+                          return <td class="matrix-cell-empty">—</td>;
+                        }
+                        const stale = isPickStale(pick, guide.picks.stale_after_days);
+                        return (
+                          <td>
+                            <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
+                              <span class="matrix-cell-model">
+                                {pick.model_name ?? 'Pending test'}
+                              </span>
+                              <span class="matrix-cell-meta tabular-nums">
+                                {statusLabel(pick.status)}
+                                {stale ? ' · Stale' : ''}
+                                {pick.resources.reference_job_estimate
+                                  ? ` · ${pick.resources.reference_job_estimate}`
+                                  : ''}
+                              </span>
+                            </a>
+                          </td>
+                        );
+                      })
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="quiet-panel quiet-panel--spaced">
+            <h3 class="carte-h4">Planned for v2 and later</h3>
+            <p class="carte-small text-muted">
+              <strong>Next tasks:</strong> {v2Tasks.map((t) => t.name).join(', ')}.{' '}
+              <strong>Next tiers:</strong> {v2Tiers.map((t) => `${t.name} (${t.memory_label})`).join(', ')}.{' '}
+              <strong>Deferred:</strong> {guide.tasks.deferred_tasks.join(', ')}.
+            </p>
+          </div>
+        </section>
+
+        <!-- Embeddings & retrieval -->
+        <section id="embeddings" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">{embeddingsTask.name}</h2>
+            <p class="carte-body">
+              {embeddingsTask.job}. Reference workload: <strong>{embeddingsTask.reference_job.label}</strong>.
+              {embeddingsTask.benchmarks && embeddingsTask.benchmarks.length > 0 && (
+                <>
+                  {' '}Task benchmark:{' '}
+                  {embeddingsTask.benchmarks.map((b, i) => (
+                    <>
+                      {i > 0 && ' · '}
+                      <a href={b.url} target="_blank" rel="noopener noreferrer" class="inline-link">
+                        {b.name}
+                      </a>
+                    </>
+                  ))}
+                  .
+                </>
+              )}
+            </p>
+          </div>
+
+          <div class="pick-grid">
+            {embeddingsPicks.map((pick) => {
+              const tier = tierMap.get(pick.tier)!;
+              return (
+                <PickCard
+                  pick={pick}
+                  tier={tier}
+                  staleAfterDays={guide.picks.stale_after_days}
+                  repoBlobBase={repoBlobBase}
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Information extraction -->
+        <section id="extraction" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">{extractionTask.name}</h2>
+            <p class="carte-body">
+              {extractionTask.job}. Reference workload: <strong>{extractionTask.reference_job.label}</strong>.
+              {extractionTask.benchmarks && extractionTask.benchmarks.length > 0 && (
+                <>
+                  {' '}Point-in-time references:{' '}
+                  {extractionTask.benchmarks.map((b, i) => (
+                    <>
+                      {i > 0 && ' · '}
+                      <a href={b.url} target="_blank" rel="noopener noreferrer" class="inline-link">
+                        {b.name}
+                      </a>
+                    </>
+                  ))}
+                  .
+                </>
+              )}
+            </p>
+          </div>
+
+          <div class="pick-grid">
+            {extractionPicks.map((pick) => {
+              const tier = tierMap.get(pick.tier)!;
+              return (
+                <PickCard
+                  pick={pick}
+                  tier={tier}
+                  staleAfterDays={guide.picks.stale_after_days}
+                  repoBlobBase={repoBlobBase}
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Summarization side-by-side -->
+        <section id="summarization" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">Summarization examples</h2>
+            <p class="carte-body">
+              {summarizationTask.notes} Reference workload: <strong>{summarizationTask.reference_job.label}</strong>.
+            </p>
+          </div>
+
+          {guide.summarization.inputs.length === 0 ? (
+            <div class="quiet-panel">
+              <h3 class="carte-h4">Side-by-side corpus pending v1 model runs</h3>
+              <p class="carte-small text-muted">
+                Once the v1 information extraction models are smoke-tested across local machines,
+                Nibi H100, and API tiers, their unedited outputs on 4–5 shared openly licensed
+                documents will appear here alongside observed memory, speed, and reference-job cost.
+              </p>
+            </div>
+          ) : (
+            <div class="stack stack--lg">
+              {guide.summarization.inputs.map((item) => (
+                <article class="example-card">
+                  <h3 class="carte-h4">{item.title}</h3>
+                  <p class="carte-small text-muted tabular-nums">
+                    {item.category} · {item.licence} · ~{item.approx_tokens.toLocaleString()} tokens ·{' '}
+                    <a href={item.source_url} target="_blank" rel="noopener noreferrer" class="inline-link">
+                      Source
+                    </a>
+                  </p>
+                  <div class="example-outputs">
+                    {item.outputs.map((out) => (
+                      <div class="example-output-item">
+                        <p class="pick-model-name">{out.model_name}</p>
+                        <p class="carte-small text-subtle tabular-nums">
+                          {tierMap.get(out.tier)?.name ?? out.tier} · {out.runtime} · {out.memory_needed} · {out.speed} · {out.reference_job_estimate}
+                        </p>
+                        <div class="example-output-text">{out.text}</div>
+                      </div>
+                    ))}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+
+        <!-- Hardware tiers & Alliance clusters -->
+        <section id="hardware" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">Hardware and Alliance clusters</h2>
+            <p class="carte-body">
+              Tiers are grouped by usable model memory rather than specific GPU models so guidance
+              holds up as cluster hardware rotates. Cluster specs below are rendered directly from{' '}
+              <a href="/hardware.yaml" class="inline-link"><code>hardware.yaml</code></a>.
+            </p>
+          </div>
+
+          <div class="stack stack--lg">
+            <ul class="plain-list prose-measure">
+              <li>
+                <strong>Portability:</strong> Mac (MLX / <code>llama.cpp</code>) and NVIDIA (<code>vLLM</code>)
+                setups do not carry over to each other, and 4×H100 tensor parallelism does not behave
+                like a single 320 GB GPU.
+              </li>
+              <li>
+                <strong>Standard Slurm GPU flag:</strong> Starter scripts standardize on{' '}
+                <code>--gpus-per-node=&lt;spec&gt;:&lt;count&gt;</code> rather than bare{' '}
+                <code>--gpus=N</code> to prevent cross-node scatter.
+              </li>
+              <li>
+                <strong>Offline compute nodes:</strong> Prefetch Hugging Face weights on a login node
+                into <code>$SCRATCH/hf</code> with <code>HF_HUB_DISABLE_XET=1</code> and run compute
+                jobs with <code>HF_HUB_OFFLINE=1</code> so scripts work identically on air-gapped
+                clusters (Rorqual, Trillium, Narval).
+              </li>
+            </ul>
+
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Alliance cluster GPU and Slurm reference, scrolls sideways">
+              <table class="carte-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Cluster</th>
+                    <th scope="col">GPUs / node</th>
+                    <th scope="col">MIG slices (max 1/job)</th>
+                    <th scope="col">Rec. whole-GPU bundle</th>
+                    <th scope="col">Compute internet</th>
+                    <th scope="col">Max time</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {allianceClusters.map(([, cluster]) => {
+                    const primaryGpu = cluster.gpus[0];
+                    const migText = primaryGpu.mig_supported && primaryGpu.mig_slices
+                      ? primaryGpu.mig_slices.map((s) => s.specifier).join(', ')
+                      : 'None';
+                    const bundleText = primaryGpu.recommended_bundle
+                      ? `${primaryGpu.recommended_bundle.cpus}c, ${primaryGpu.recommended_bundle.mem_gb} GB`
+                      : primaryGpu.whole_node_only
+                        ? 'Whole node'
+                        : 'Verify';
+                    const internetText =
+                      cluster.compute_internet === true
+                        ? 'Yes'
+                        : cluster.compute_internet === false
+                          ? 'Air-gapped'
+                          : cluster.compute_internet === 'proxy_whitelist'
+                            ? 'Proxy whitelist'
+                            : 'Verify';
+                    return (
+                      <tr>
+                        <td>
+                          <strong>{cluster.name}</strong>
+                          <br />
+                          <span class="text-subtle">{cluster.site}</span>
+                        </td>
+                        <td class="tabular-nums">
+                          {cluster.gpus.map((g) => `${g.per_node}× ${g.model}`).join(' · ')}
+                        </td>
+                        <td><code>{migText}</code></td>
+                        <td class="tabular-nums">{bundleText}</td>
+                        <td>{internetText}</td>
+                        <td class="tabular-nums">{cluster.max_walltime}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Costs, licences, and data rules -->
+        <section id="policy" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">Costs, licences, and data rules</h2>
+            <p class="carte-body">
+              Always test any pick on a small sample of your own data before scaling up. Model
+              loading, Slurm queue wait, system prompts, and reasoning tokens can shift both
+              wall-clock time and API spend materially.
+            </p>
+          </div>
+
+          <div class="stack stack--lg">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Reference workloads for cost and runtime estimates, scrolls sideways">
+              <table class="carte-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Reference workload</th>
+                    <th scope="col">Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {guide.tasks.tasks.map((task) => (
+                    <tr>
+                      <td><strong>{task.name}</strong></td>
+                      <td class="tabular-nums">{task.reference_job.label}</td>
+                      <td>{task.target}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="quiet-panel prose-measure">
+              <h3 class="carte-h4">Data residency and university guidelines</h3>
+              <ul class="plain-list">
+                <li>
+                  Follow U of T InfoSec's{' '}
+                  <a
+                    href="https://security.utoronto.ca/governance/guidelines/use-ai-intelligently/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-link"
+                  >
+                    Use artificial intelligence intelligently
+                  </a>{' '}
+                  guideline and{' '}
+                  <a
+                    href="https://security.utoronto.ca/governance/standards/data-classification-standard/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-link"
+                  >
+                    Data Classification Standard
+                  </a>
+                  .
+                </li>
+                <li>
+                  Commercial APIs count as external tools. Running models locally or on an Alliance
+                  cluster still requires following university, REB/ethics, and partner rules for
+                  restricted data.
+                </li>
+                <li>
+                  Non-commercial model licences are flagged explicitly so industry partners can
+                  spot restrictions before adopting a model.
+                </li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Changelog -->
+        <section id="changelog" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">Changelog</h2>
+            <p class="carte-body">
+              Recommendations are reviewed monthly via pull request. Picks not re-checked within{' '}
+              {guide.picks.stale_after_days} days are marked stale automatically.
+            </p>
+          </div>
+
+          <ul class="record-list record-measure">
+            {guide.changelog.entries.map((entry) => (
+              <li>
+                <div class="year">{entry.date}</div>
+                <div class="body">
+                  <p class="title">{entry.title}</p>
+                  <p class="meta">{entry.scope}</p>
+                  <p class="summary">{entry.summary}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <!-- Quiet page close -->
+        <section class="band--close">
+          <div class="page-close">
+            <h2>Suggest an update or report a broken script</h2>
+            <p>
+              All picks, hardware definitions, and Slurm starter scripts live in one public
+              repository. Open a pull request or reach out to Carte if a model version or cluster
+              configuration changes.
+            </p>
+            <div class="row">
+              <a
+                href="https://github.com/carte-uoft/carte-model-guide"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="carte-btn-primary"
+              >
+                View repository
+              </a>
+              <a href="https://carte.utoronto.ca/contact" class="carte-btn-ghost">
+                Contact Carte
+              </a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</BaseLayout>

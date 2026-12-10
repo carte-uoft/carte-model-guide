@@ -1,0 +1,98 @@
+---
+import uoftEngBlue from '../assets/uoft-eng-blue.svg';
+import { Image } from 'astro:assets';
+import defyGravityWhite from '../assets/defy-gravity-white.png';
+import SocialLinks from './SocialLinks.astro';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="site-footer on-inverse">
+  <div class="container footer-grid grid-4">
+    <div>
+      <h2 class="footer-heading">Carte</h2>
+      <p class="footer-copy">
+        Centre for Analytics and Artificial Intelligence Engineering<br />
+        University of Toronto
+      </p>
+      <SocialLinks class="social-links social-links--flush" />
+    </div>
+    <div>
+      <h2 class="footer-heading">Contact</h2>
+      <address class="footer-address">
+        Myhal Centre for Engineering Innovation &amp; Entrepreneurship<br />
+        55 St George St<br />
+        Toronto, ON M5S 0C9<br />
+        <a href="mailto:carte@utoronto.ca" class="footer-email">carte@utoronto.ca</a>
+      </address>
+    </div>
+    <div>
+      <h2 class="footer-heading">Carte links</h2>
+      <ul class="footer-links">
+        <li><a href="https://carte.utoronto.ca/research" class="footer-link">Research</a></li>
+        <li><a href="https://carte.utoronto.ca/training" class="footer-link">Training</a></li>
+        <li><a href="https://carte.utoronto.ca/partnerships" class="footer-link">Partnerships</a></li>
+        <li><a href="https://carte.utoronto.ca/faculty" class="footer-link">Faculty</a></li>
+        <li><a href="https://carte.utoronto.ca/students" class="footer-link">Students</a></li>
+        <li><a href="https://carte.utoronto.ca/about" class="footer-link">About</a></li>
+      </ul>
+    </div>
+    <div>
+      <a
+        href="https://www.engineering.utoronto.ca/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="footer-uoft-link"
+      >
+        <img
+          src={uoftEngBlue.src}
+          alt="University of Toronto Engineering"
+          width={uoftEngBlue.width}
+          height={uoftEngBlue.height}
+          loading="lazy"
+          decoding="async"
+          class="footer-uoft-logo"
+        />
+      </a>
+      <ul class="footer-links">
+        <li><a href="https://www.engineering.utoronto.ca/" target="_blank" rel="noopener noreferrer" class="footer-link">UofT Engineering</a></li>
+        <li><a href="https://www.utoronto.ca/" target="_blank" rel="noopener noreferrer" class="footer-link">University of Toronto</a></li>
+        <li><a href="https://ai.utoronto.ca/" target="_blank" rel="noopener noreferrer" class="footer-link">AI at UofT</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container footer-land">
+      <p>
+        We wish to acknowledge this land on which the University of Toronto operates.
+        For thousands of years it has been the traditional land of the Wendat Nation,
+        the Seneca, and the Mississaugas of the Credit. Today, this meeting place is
+        still the home to many Indigenous people from across Turtle Island and we are
+        grateful to have the opportunity to work on this land.
+      </p>
+    </div>
+    <div class="container footer-meta">
+      <a
+        href="https://defygravitycampaign.utoronto.ca/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Defy Gravity campaign"
+      >
+        <Image
+          src={defyGravityWhite}
+          alt="Defy Gravity"
+          width={60}
+          densities={[1, 2, 3]}
+          format="webp"
+          loading="lazy"
+          decoding="async"
+          class="footer-defy-logo"
+        />
+      </a>
+      <p class="footer-copyright">
+        &copy; {year} Centre for Analytics and Artificial Intelligence Engineering.
+        All rights reserved.
+      </p>
+    </div>
+  </div>
+</footer>

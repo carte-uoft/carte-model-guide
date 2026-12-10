@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!-- Solid C shape -->
+  <path 
+    d="M16 2C8.3 2 2 8.3 2 16s6.3 14 14 14c3.9 0 7.4-1.6 10-4.1l-4-4c-1.6 1.6-3.7 2.5-6 2.5-4.7 0-8.4-3.7-8.4-8.4S11.3 7.6 16 7.6c2.3 0 4.4.9 6 2.5l4-4C23.4 3.6 19.9 2 16 2z"
+    fill="#112338"
+  />
+  
+  <style>
+    @media (prefers-color-scheme: dark) {
+      path { fill: #FDFBF7; }
+    }
+  </style>
+</svg>

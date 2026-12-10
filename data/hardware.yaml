@@ -1,0 +1,380 @@
+# Carte Model Guide — Hardware Tiers & Alliance Cluster Registry
+# Single source of truth shared by the Model Guide site/exports and
+# Carte's Alliance HPC skills (choosing-an-alliance-cluster, running-on-alliance-hpc).
+#
+# Volatile Alliance cluster specs should be verified against docs.alliancecan.ca
+# (or the alliance-docs MCP) and live cluster `sinfo` before publishing updates.
+
+schema_version: 1
+last_verified: "2026-12-10"
+verification_note: >-
+  Cluster specs compiled from Alliance documentation and local skill references.
+  Verify volatile numbers (MIG specifiers, wheelhouse packages, walltime limits)
+  on the target cluster before publishing v1.
+
+tiers:
+  - id: laptop
+    name: Laptop
+    short_name: Laptop
+    category: local
+    memory_gb: 24
+    memory_label: "24 GB unified memory"
+    test_hardware: "M5 Pro MacBook (24 GB unified memory)"
+    runtimes: ["mlx", "llama.cpp"]
+    target: v1
+    notes: >-
+      State minimum recommended total RAM since macOS reserves part of unified
+      memory. Windows/Linux laptops with discrete GPUs map to the Desktop GPU
+      tier by VRAM. CPU-only machines are deferred past v1.
+
+  - id: desktop_gpu
+    name: Desktop GPU
+    short_name: Desktop 12 GB
+    category: local
+    memory_gb: 12
+    memory_label: "12 GB VRAM"
+    test_hardware: "carte-gpu02 (RTX 3060, 12 GB)"
+    runtimes: ["vllm", "sentence-transformers"]
+    target: v1
+    notes: >-
+      Tested via Slurm on carte-gpu02. Also covers Windows/Linux laptops and
+      workstations with 12 GB discrete NVIDIA GPUs.
+
+  - id: workstation
+    name: Workstation
+    short_name: Workstation 48 GB
+    category: local
+    memory_gb: 48
+    memory_label: "48 GB VRAM"
+    test_hardware: "carte-gpu01 (RTX PRO 5000, 48 GB)"
+    runtimes: ["vllm", "sentence-transformers"]
+    target: v1
+    notes: >-
+      Tested via Slurm on carte-gpu01. Useful for local prototyping or
+      restricted data that cannot leave U of T hardware.
+
+  - id: alliance_mig
+    name: Partial Alliance GPU (MIG)
+    short_name: Alliance MIG
+    category: alliance
+    memory_gb: 40
+    memory_label: "10, 20, or 40 GB"
+    test_hardware: "Nibi, Fir, or Rorqual H100 MIG slices"
+    runtimes: ["vllm", "sentence-transformers"]
+    target: v2
+    clusters: ["nibi", "fir", "rorqual"]
+    notes: >-
+      Max 1 MIG slice per Slurm job (--gpus-per-node=<spec>:1). Using the
+      smallest slice that fits cuts RGU usage and backfills faster. Trillium
+      and PAICE clusters do not offer MIG.
+
+  - id: single_h100
+    name: Single H100
+    short_name: Single H100
+    category: alliance
+    memory_gb: 80
+    memory_label: "80 GB HBM3"
+    test_hardware: "Nibi (1x H100 SXM 80 GB)"
+    runtimes: ["vllm", "sentence-transformers"]
+    target: v1
+    clusters: ["nibi", "fir", "rorqual", "trillium"]
+    notes: >-
+      Smoke-tested on Nibi using --gpus-per-node=h100:1 with weights prefetched
+      to $SCRATCH/hf on a login node and HF_HUB_OFFLINE=1 on compute nodes so
+      starter scripts stay portable to air-gapped clusters (Rorqual, Trillium).
+
+  - id: four_h100
+    name: Four-H100 node
+    short_name: 4x H100
+    category: alliance
+    memory_gb: 320
+    memory_label: "320 GB (4x 80 GB)"
+    test_hardware: "Nibi, Fir, or Trillium (4x H100)"
+    runtimes: ["vllm"]
+    target: v2
+    clusters: ["nibi", "fir", "trillium"]
+    notes: >-
+      Tensor-parallel execution across 4x H100 does not behave like a single
+      320 GB GPU. Always pass --nodes=1 --gpus-per-node=h100:4 to prevent
+      cross-node scatter.
+
+  - id: budget_api
+    name: Budget API
+    short_name: Budget API
+    category: api
+    memory_gb: null
+    memory_label: "Commercial API"
+    test_hardware: "Task-dependent low-cost commercial endpoint"
+    runtimes: ["api"]
+    target: v1
+    notes: >-
+      Commercial APIs count as external tools under U of T InfoSec guidelines.
+      Cost estimates include system prompts and observed reasoning tokens.
+
+  - id: frontier_api
+    name: Frontier API
+    short_name: Frontier API
+    category: api
+    memory_gb: null
+    memory_label: "Commercial API"
+    test_hardware: "Frontier commercial endpoint"
+    runtimes: ["api"]
+    target: v1
+    notes: >-
+      Includes notes on when frontier quality justifies the higher cost over
+      budget APIs or local/Alliance models.
+
+  - id: single_b200
+    name: Single B200 (Trillium AI)
+    short_name: Single B200
+    category: alliance
+    memory_gb: 180
+    memory_label: "180 GB HBM3e"
+    test_hardware: "Trillium AI expansion (upcoming)"
+    runtimes: ["vllm"]
+    target: future
+    clusters: ["trillium"]
+    notes: >-
+      SciNet Trillium AI expansion adds 52 nodes with 8x 180 GB B200s
+      (requestable as 1 GPU or full node, expected 2027 allocation cycle).
+
+  - id: scinet_hosted
+    name: SciNet hosted models
+    short_name: SciNet hosted
+    category: alliance
+    memory_gb: null
+    memory_label: "Hosted API (SciNet)"
+    test_hardware: "SciNet internal rate-limited service (upcoming)"
+    runtimes: ["api"]
+    target: future
+    clusters: ["trillium"]
+    notes: >-
+      Free, rate-limited hosted model service accessible from within the SciNet
+      data centre. Will be added as a tier once live.
+
+# Structured Alliance cluster reference for starter scripts and cluster skills.
+alliance_clusters:
+  nibi:
+    name: Nibi
+    site: "SHARCNET, University of Waterloo"
+    class: general_purpose
+    login_host: "nibi.alliancecan.ca"
+    robot_host: "robot.nibi.alliancecan.ca"
+    scheduler: slurm
+    default_stdenv: "StdEnv/2023"
+    compute_internet: true
+    max_walltime: "7d"
+    verify_max_walltime: true
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: h100
+        model: "NVIDIA H100 SXM 80GB"
+        vram_gb: 80
+        fp8: true
+        per_node: 8
+        rgu: 12.2
+        recommended_bundle: { cpus: 14, mem_gb: 250 }
+        mig_supported: true
+        mig_slices:
+          - { specifier: "h100_1g.10gb", vram_gb: 10, rgu: 1.74, cpus: 2, mem_gb: 31 }
+          - { specifier: "h100_2g.20gb", vram_gb: 20, rgu: 3.48, cpus: 4, mem_gb: 62 }
+          - { specifier: "h100_3g.40gb", vram_gb: 40, rgu: 6.1,  cpus: 6, mem_gb: 124 }
+      - id: mi300a
+        model: "AMD MI300A APU 128GB"
+        vram_gb: 128
+        fp8: false
+        per_node: 4
+        whole_node_only: true
+        notes: "ROCm only (/opt/rocm); whole-node scheduling."
+    storage_notes: >-
+      All-SSD VAST billed by apparent size. /scratch has 1 TB soft / 20 TB hard
+      with 60-day grace (blocks writes, no auto-purge). /project subdirs are
+      self-created. Use `oops [dir]` for 30-min snapshot recovery on /home and /project.
+
+  fir:
+    name: Fir
+    site: "SFU, Burnaby"
+    class: general_purpose
+    login_host: "fir.alliancecan.ca"
+    robot_host: "robot.fir.alliancecan.ca"
+    scheduler: slurm
+    default_stdenv: "StdEnv/2023"
+    compute_internet: true
+    max_walltime: "7d"
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: h100
+        model: "NVIDIA H100 SXM5 80GB"
+        vram_gb: 80
+        fp8: true
+        per_node: 4
+        rgu: 12.2
+        recommended_bundle: { cpus: 12, mem_gb: 280 }
+        mig_supported: true
+        mig_slices:
+          - { specifier: "nvidia_h100_80gb_hbm3_1g.10gb", vram_gb: 10, rgu: 1.74, cpus: 1, mem_gb: 35 }
+          - { specifier: "nvidia_h100_80gb_hbm3_2g.20gb", vram_gb: 20, rgu: 3.48, cpus: 3, mem_gb: 70 }
+          - { specifier: "nvidia_h100_80gb_hbm3_3g.40gb", vram_gb: 40, rgu: 6.1,  cpus: 6, mem_gb: 140 }
+    storage_notes: >-
+      Lustre (/scratch 20 TB, 60-day purge). Fir requires full MIG specifier
+      names rather than h100_* short names. VSCode is blocked on login nodes.
+
+  rorqual:
+    name: Rorqual
+    site: "ETS, Montreal"
+    class: general_purpose
+    login_host: "rorqual.alliancecan.ca"
+    robot_host: "robot.rorqual.alliancecan.ca"
+    scheduler: slurm
+    default_stdenv: "StdEnv/2023"
+    compute_internet: false
+    max_walltime: "7d"
+    max_jobs: 1000
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: h100
+        model: "NVIDIA H100 SXM5 80GB"
+        vram_gb: 80
+        fp8: true
+        per_node: 4
+        rgu: 12.2
+        recommended_bundle: { cpus: 16, mem_gb: 124 }
+        mig_supported: true
+        mig_slices:
+          - { specifier: "h100_1g.10gb", vram_gb: 10, rgu: 1.74, cpus: 2, mem_gb: 15 }
+          - { specifier: "h100_2g.20gb", vram_gb: 20, rgu: 3.48, cpus: 4, mem_gb: 31 }
+          - { specifier: "h100_3g.40gb", vram_gb: 40, rgu: 6.1,  cpus: 8, mem_gb: 62 }
+    storage_notes: >-
+      Air-gapped compute nodes: prefetch weights on login node to $SCRATCH/hf.
+      Lustre scratch purges after 60 days.
+
+  trillium:
+    name: Trillium
+    site: "SciNet, University of Toronto"
+    class: large_parallel
+    login_host: "trillium-gpu.alliancecan.ca"
+    robot_host: "trig-robot1.scinet.utoronto.ca"
+    scheduler: slurm
+    default_stdenv: "StdEnv/2023"
+    compute_internet: false
+    max_walltime: "24h"
+    max_jobs: 500
+    slurm_gpu_flag: "--gpus-per-node"
+    omit_mem_flag: true
+    readonly_home_project: true
+    gpus:
+      - id: h100
+        model: "NVIDIA H100 SXM 80GB"
+        vram_gb: 80
+        fp8: true
+        per_node: 4
+        rgu: 12.2
+        granularity: "1 GPU or multiples of 4 GPUs"
+        recommended_bundle: { cpus: 24, mem_gb: 188 }
+        mig_supported: false
+    storage_notes: >-
+      Air-gapped compute nodes. $HOME and $PROJECT are read-only on compute
+      nodes — submit from and write outputs to $SCRATCH. Omit --mem (ignored).
+      $SLURM_TMPDIR is RAM disk (no local SSD).
+
+  narval:
+    name: Narval
+    site: "ETS, Montreal"
+    class: general_purpose
+    login_host: "narval.alliancecan.ca"
+    robot_host: "robot.narval.alliancecan.ca"
+    scheduler: slurm
+    default_stdenv: "StdEnv/2023"
+    compute_internet: false
+    max_walltime: "7d"
+    max_jobs: 1000
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: a100
+        model: "NVIDIA A100 SXM4 40GB"
+        vram_gb: 40
+        fp8: false
+        per_node: 4
+        rgu: 4.0
+        recommended_bundle: { cpus: 12, mem_gb: 124 }
+        mig_supported: true
+        mig_slices:
+          - { specifier: "a100_1g.5gb",  vram_gb: 5,  rgu: 0.57, cpus: 1, mem_gb: 15 }
+          - { specifier: "a100_2g.10gb", vram_gb: 10, rgu: 1.14, cpus: 3, mem_gb: 31 }
+          - { specifier: "a100_3g.20gb", vram_gb: 20, rgu: 2.0,  cpus: 6, mem_gb: 62 }
+    storage_notes: >-
+      Air-gapped compute nodes. A100 does not support FP8. Lustre scratch
+      purges after 60 days.
+
+  tamia:
+    name: TamIA
+    site: "Universite Laval, Mila + Calcul Quebec"
+    class: paice
+    account_prefix: "aip-"
+    login_host: "tamia.alliancecan.ca"
+    scheduler: slurm
+    default_stdenv: "StdEnv/2023"
+    compute_internet: false
+    max_walltime: "24h"
+    max_jobs: 1000
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: h100
+        model: "NVIDIA H100 SXM 80GB"
+        vram_gb: 80
+        fp8: true
+        per_node: 4
+        whole_node_only: true
+        mig_supported: false
+      - id: h200
+        model: "NVIDIA H200 SXM 141GB"
+        vram_gb: 141
+        fp8: true
+        per_node: 8
+        whole_node_only: true
+        mig_supported: false
+    storage_notes: "Whole-node GPU scheduling only. Canada-only geo-block."
+
+  killarney:
+    name: Killarney
+    site: "University of Toronto, Vector + SciNet"
+    class: paice
+    account_prefix: "aip-"
+    login_host: "killarney.alliancecan.ca"
+    scheduler: slurm
+    compute_internet: null
+    max_walltime: "verify"
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: l40s
+        model: "NVIDIA L40S 48GB"
+        vram_gb: 48
+        fp8: true
+        per_node: 4
+        mig_supported: false
+      - id: h100
+        model: "NVIDIA H100 SXM 80GB"
+        vram_gb: 80
+        fp8: true
+        per_node: 8
+        mig_supported: false
+    storage_notes: "NFSv3 storage (no setfacl/ACLs). Geo-restricted."
+
+  vulcan:
+    name: Vulcan
+    site: "University of Alberta, Amii"
+    class: paice
+    account_prefix: "aip-"
+    login_host: "vulcan.alliancecan.ca"
+    scheduler: slurm
+    compute_internet: "proxy_whitelist"
+    max_walltime: "7d"
+    slurm_gpu_flag: "--gpus-per-node"
+    gpus:
+      - id: l40s
+        model: "NVIDIA L40S 48GB"
+        vram_gb: 48
+        fp8: true
+        per_node: 4
+        mig_supported: false
+    storage_notes: "Squid domain whitelist for compute-node internet."

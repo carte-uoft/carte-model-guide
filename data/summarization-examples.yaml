@@ -1,0 +1,32 @@
+# Carte Model Guide — Side-by-Side Summarization Examples
+#
+# For v1, summarization reuses the language models tested for information
+# extraction and shows unedited outputs side by side on 4–5 openly licensed
+# shared inputs, alongside memory, speed, and reference-job cost.
+
+schema_version: 1
+prompt_template: >-
+  Summarize the document below for a technical researcher. Capture the main
+  objective, key methods or data, headline findings, and any explicit
+  limitations in 150–250 words without inventing facts.
+
+inputs: []
+# Example item schema once shared openly licensed texts are curated:
+# - id: dense-paper-01
+#   title: "Example openly licensed research paper excerpt"
+#   category: "Dense paper"
+#   source_url: "https://..."
+#   licence: "CC BY 4.0"
+#   approx_tokens: 4200
+#   excerpt: "..."
+#   outputs:
+#     - tier: single_h100
+#       model_name: "..."
+#       model_id: "..."
+#       runtime: "vllm"
+#       tested_date: "2026-12-XX"
+#       memory_needed: "..."
+#       speed: "..."
+#       reference_job_estimate: "..."
+#       text: |
+#         Unedited model output...

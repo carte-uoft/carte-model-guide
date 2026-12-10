@@ -1,0 +1,28 @@
+# build output
+dist/
+.astro/
+
+# dependencies
+node_modules/
+.venv/
+env/
+__pycache__/
+.pytest_cache/
+
+# logs
+npm-debug.log*
+
+# environment & secrets
+.env
+.env.*
+
+# macOS
+.DS_Store
+
+# local smoke-test scratch outputs
+results/
+
+# agent tooling (local only)
+.agents/
+.claude/
+skills-lock.json

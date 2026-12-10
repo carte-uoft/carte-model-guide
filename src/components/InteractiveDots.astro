@@ -1,0 +1,427 @@
+---
+// Interactive dot grid background with cascading network activation.
+// The dot field lives in page space (it scrolls with the content), but the
+// canvas is only ever viewport-sized: each frame translates by scrollY and
+// draws the dots that are in view. The frame loop runs only while something
+// is changing (cursor activation fading, a scroll, the colour transition) and
+// stops cleanly at 0% idle CPU when settled or hidden.
+
+interface Props {
+  scrollColorTransition?: boolean;
+}
+
+const { scrollColorTransition = false } = Astro.props;
+---
+
+<div id="dots-container" class="dots-container" data-scroll-transition={scrollColorTransition.toString()} aria-hidden="true">
+  <canvas id="dots-canvas" class="dots-canvas"></canvas>
+</div>
+
+<script>
+  const canvas = document.getElementById('dots-canvas') as HTMLCanvasElement;
+  const ctx = canvas.getContext('2d')!;
+  const container = document.getElementById('dots-container')!;
+
+  const GRID_SIZE = 24;
+  const DOT_RADIUS = 1.5;
+  const ACTIVATION_RADIUS = 60;
+  const FADE_SPEED = 0.08;
+  const MAX_CONNECTION_DISTANCE = GRID_SIZE * 3;
+  const MIN_CONNECTIONS = 2;
+  const MAX_CONNECTIONS = 4;
+  const MAX_HOPS = 4;
+  const HOP_DECAY = 0.55;
+  const MAX_DPR = 2;
+  const CULL_MARGIN = MAX_CONNECTION_DISTANCE;
+  const TOUCH_HOLD_MS = 700;
+  const TAU = Math.PI * 2;
+
+  // Read palette primitives from :root once at start-up (handles #rgb and #rrggbb).
+  const rootStyle = getComputedStyle(document.documentElement);
+  function tokenRgb(name: string, fallback: number[]): number[] {
+    const raw = rootStyle.getPropertyValue(name).trim();
+    const hex6 = raw.match(/^#([0-9a-f]{6})$/i);
+    if (hex6) {
+      const n = parseInt(hex6[1], 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    const hex3 = raw.match(/^#([0-9a-f]{3})$/i);
+    if (hex3) {
+      const [r, g, b] = hex3[1];
+      return [parseInt(r + r, 16), parseInt(g + g, 16), parseInt(b + b, 16)];
+    }
+    return fallback;
+  }
+
+  const LIGHT_BG = tokenRgb('--color-canvas', [255, 255, 255]);
+  const LIGHT_DOT = tokenRgb('--color-uoft-blue', [30, 55, 101]);
+  const LIGHT_DOT_BASE_OPACITY = 0.06;
+  const LIGHT_DOT_ACTIVE_OPACITY = 0.15;
+  const LIGHT_LINE_MAX_OPACITY = 0.18;
+
+  const DARK_BG = LIGHT_DOT;
+  const DARK_DOT = LIGHT_BG;
+  const DARK_DOT_BASE_OPACITY = 0.12;
+  const DARK_DOT_ACTIVE_OPACITY = 0.35;
+  const DARK_LINE_MAX_OPACITY = 0.25;
+
+  const isMobile = window.innerWidth < 640;
+  const TRANSITION_START = isMobile ? 0.55 : 0.75;
+  const TRANSITION_END = isMobile ? 0.60 : 0.80;
+  const SCROLL_TRANSITION_ENABLED = container.dataset.scrollTransition === 'true';
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  interface Connection {
+    neighborIdx: number;
+    baseOpacity: number;
+  }
+
+  interface Dot {
+    x: number;
+    y: number;
+    connections: Connection[];
+    incoming: Connection[];
+    currentActivation: number;
+    targetActivation: number;
+  }
+
+  let dots: Dot[] = [];
+  const activeDots = new Set<number>();
+  let cols = 0;
+  let rows = 0;
+  let viewportW = 0;
+  let viewportH = 0;
+  let lastDocH = 0;
+  let dpr = 1;
+  let scrollY = window.scrollY;
+  let mouseX = -1000;
+  let mouseY = -1000;
+  let bfsDirty = true;
+  let lastBfsX = -1000;
+  let lastBfsY = -1000;
+  let releaseTimer = 0;
+  let currentScrollT = 0;
+  let animationId = 0;
+  let running = false;
+  let lastBg = '';
+
+  function seededRandom(seed: number): () => number {
+    return function () {
+      seed = (seed * 1103515245 + 12345) & 0x7fffffff;
+      return seed / 0x7fffffff;
+    };
+  }
+
+  function getDistance(x1: number, y1: number, x2: number, y2: number): number {
+    return Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
+  }
+
+  function documentHeight(): number {
+    return Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, window.innerHeight);
+  }
+
+  function generateDots(width: number, height: number) {
+    dots = [];
+    activeDots.clear();
+    cols = Math.ceil(width / GRID_SIZE) + 1;
+    rows = Math.ceil(height / GRID_SIZE) + 1;
+
+    for (let row = 0; row < rows; row++) {
+      for (let col = 0; col < cols; col++) {
+        dots.push({ x: col * GRID_SIZE, y: row * GRID_SIZE, connections: [], incoming: [], currentActivation: 0, targetActivation: 0 });
+      }
+    }
+
+    for (let i = 0; i < dots.length; i++) {
+      const dot = dots[i];
+      const col = i % cols;
+      const row = Math.floor(i / cols);
+      const rand = seededRandom(col * 10000 + row * 100 + 42);
+
+      const potential: number[] = [];
+      for (let dr = 0; dr <= 3; dr++) {
+        for (let dc = -2; dc <= 3; dc++) {
+          if (dr === 0 && dc <= 0) continue;
+          const nc = col + dc;
+          const nr = row + dr;
+          if (nc < 0 || nc >= cols || nr < 0 || nr >= rows) continue;
+          const j = nr * cols + nc;
+          if (j >= dots.length || j === i) continue;
+          const dist = getDistance(dot.x, dot.y, dots[j].x, dots[j].y);
+          if (dist > 0 && dist <= MAX_CONNECTION_DISTANCE) potential.push(j);
+        }
+      }
+
+      for (let j = potential.length - 1; j > 0; j--) {
+        const k = Math.floor(rand() * (j + 1));
+        [potential[j], potential[k]] = [potential[k], potential[j]];
+      }
+
+      const count = MIN_CONNECTIONS + Math.floor(rand() * (MAX_CONNECTIONS - MIN_CONNECTIONS + 1));
+      for (const j of potential.slice(0, count)) {
+        const baseOpacity = 0.6 + rand() * 0.4;
+        dot.connections.push({ neighborIdx: j, baseOpacity });
+        dots[j].incoming.push({ neighborIdx: i, baseOpacity });
+      }
+    }
+  }
+
+  // Spread activation from the cursor through the network (BFS, both directions).
+  // Only touches previously active dots and the newly visited neighbourhood.
+  function calculateActivations(px: number, py: number) {
+    for (const idx of activeDots) {
+      dots[idx].targetActivation = 0;
+    }
+    if (px < -500 || py < -500 || reducedMotion.matches) return;
+
+    const visited = new Map<number, number>();
+    const queue: { idx: number; hops: number }[] = [];
+
+    const rowFrom = Math.max(0, Math.floor((py - ACTIVATION_RADIUS) / GRID_SIZE));
+    const rowTo = Math.min(rows - 1, Math.ceil((py + ACTIVATION_RADIUS) / GRID_SIZE));
+    for (let row = rowFrom; row <= rowTo; row++) {
+      for (let col = 0; col < cols; col++) {
+        const i = row * cols + col;
+        const dist = getDistance(dots[i].x, dots[i].y, px, py);
+        if (dist < ACTIVATION_RADIUS) {
+          dots[i].targetActivation = Math.pow(1 - dist / ACTIVATION_RADIUS, 1.5);
+          activeDots.add(i);
+          visited.set(i, 0);
+          queue.push({ idx: i, hops: 0 });
+        }
+      }
+    }
+
+    let head = 0;
+    while (head < queue.length) {
+      const { idx, hops } = queue[head++];
+      if (hops >= MAX_HOPS) continue;
+      const parent = dots[idx].targetActivation;
+      const spread = (conn: Connection) => {
+        const j = conn.neighborIdx;
+        const seen = visited.get(j);
+        if (seen !== undefined && seen <= hops + 1) return;
+        visited.set(j, hops + 1);
+        const v = parent * HOP_DECAY * conn.baseOpacity;
+        if (v > dots[j].targetActivation) {
+          dots[j].targetActivation = v;
+          activeDots.add(j);
+        }
+        if (v > 0.01) queue.push({ idx: j, hops: hops + 1 });
+      };
+      for (const c of dots[idx].connections) spread(c);
+      for (const c of dots[idx].incoming) spread(c);
+    }
+  }
+
+  function lerp(a: number, b: number, t: number): number {
+    return a + (b - a) * t;
+  }
+
+  function getScrollT(): number {
+    if (!SCROLL_TRANSITION_ENABLED) return 0;
+    const range = documentHeight() - window.innerHeight;
+    if (range <= 0) return 0;
+    const p = scrollY / range;
+    if (p <= TRANSITION_START) return 0;
+    if (p >= TRANSITION_END) return 1;
+    return (p - TRANSITION_START) / (TRANSITION_END - TRANSITION_START);
+  }
+
+  function mix(a: number[], b: number[], t: number): number[] {
+    return [Math.round(lerp(a[0], b[0], t)), Math.round(lerp(a[1], b[1], t)), Math.round(lerp(a[2], b[2], t))];
+  }
+
+  function resize() {
+    const nextDpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+    const nextW = window.innerWidth;
+    const nextH = window.innerHeight;
+    const nextDocH = documentHeight();
+    // Skip duplicate resize/ResizeObserver fires when nothing changed.
+    if (nextW === viewportW && nextH === viewportH && nextDocH === lastDocH && nextDpr === dpr) {
+      return;
+    }
+    dpr = nextDpr;
+    viewportW = nextW;
+    viewportH = nextH;
+    lastDocH = nextDocH;
+    canvas.width = viewportW * dpr;
+    canvas.height = viewportH * dpr;
+    canvas.style.width = `${viewportW}px`;
+    canvas.style.height = `${viewportH}px`;
+    generateDots(viewportW, nextDocH);
+    bfsDirty = true;
+    kick();
+  }
+
+  function draw() {
+    const targetT = getScrollT();
+    const dT = targetT - currentScrollT;
+    currentScrollT = reducedMotion.matches || Math.abs(dT) < 0.002 ? targetT : currentScrollT + dT * 0.1;
+
+    const bg = mix(LIGHT_BG, DARK_BG, currentScrollT);
+    const dotColor = mix(LIGHT_DOT, DARK_DOT, currentScrollT);
+    const baseOpacity = lerp(LIGHT_DOT_BASE_OPACITY, DARK_DOT_BASE_OPACITY, currentScrollT);
+    const activeOpacity = lerp(LIGHT_DOT_ACTIVE_OPACITY, DARK_DOT_ACTIVE_OPACITY, currentScrollT);
+    const lineMax = lerp(LIGHT_LINE_MAX_OPACITY, DARK_LINE_MAX_OPACITY, currentScrollT);
+
+    const bgCss = `rgb(${bg[0]}, ${bg[1]}, ${bg[2]})`;
+    if (bgCss !== lastBg) {
+      container.style.backgroundColor = bgCss;
+      lastBg = bgCss;
+    }
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, -scrollY * dpr);
+    ctx.clearRect(0, scrollY, viewportW, viewportH);
+
+    // Recompute BFS only when pointer page-space coordinates changed.
+    const pageX = mouseX;
+    const pageY = mouseY < -500 ? -1000 : mouseY + scrollY;
+    if (bfsDirty || pageX !== lastBfsX || pageY !== lastBfsY) {
+      calculateActivations(pageX, pageY);
+      lastBfsX = pageX;
+      lastBfsY = pageY;
+      bfsDirty = false;
+    }
+
+    // Update only active dots and snap near-target convergence so rAF settles to 0% idle CPU.
+    let stillFading = false;
+    for (const idx of activeDots) {
+      const dot = dots[idx];
+      const diff = dot.targetActivation - dot.currentActivation;
+      if (Math.abs(diff) < 0.001) {
+        dot.currentActivation = dot.targetActivation;
+      } else {
+        dot.currentActivation += diff * FADE_SPEED;
+        stillFading = true;
+      }
+      if (dot.currentActivation === 0 && dot.targetActivation === 0) {
+        activeDots.delete(idx);
+      }
+    }
+
+    const top = scrollY - CULL_MARGIN;
+    const bottom = scrollY + viewportH + CULL_MARGIN;
+    const rowFrom = Math.max(0, Math.floor(top / GRID_SIZE));
+    const rowTo = Math.min(rows - 1, Math.ceil(bottom / GRID_SIZE));
+    const rgb = `${dotColor[0]}, ${dotColor[1]}, ${dotColor[2]}`;
+
+    // Draw active network edges (only among active dots in view).
+    if (activeDots.size > 0) {
+      ctx.lineWidth = 0.5;
+      for (const idx of activeDots) {
+        const dot = dots[idx];
+        if (dot.currentActivation <= 0.001 || dot.y < top || dot.y > bottom) continue;
+        for (const conn of dot.connections) {
+          const n = dots[conn.neighborIdx];
+          const s = Math.min(dot.currentActivation, n.currentActivation);
+          if (s > 0.001) {
+            ctx.beginPath();
+            ctx.moveTo(dot.x, dot.y);
+            ctx.lineTo(n.x, n.y);
+            ctx.strokeStyle = `rgba(${rgb}, ${s * lineMax * conn.baseOpacity})`;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    // Batch all visible inactive dots into a single canvas fill call.
+    ctx.beginPath();
+    for (let row = rowFrom; row <= rowTo; row++) {
+      const rowOffset = row * cols;
+      for (let col = 0; col < cols; col++) {
+        const dot = dots[rowOffset + col];
+        if (dot.currentActivation === 0) {
+          ctx.moveTo(dot.x + DOT_RADIUS, dot.y);
+          ctx.arc(dot.x, dot.y, DOT_RADIUS, 0, TAU);
+        }
+      }
+    }
+    ctx.fillStyle = `rgba(${rgb}, ${baseOpacity})`;
+    ctx.fill();
+
+    // Draw only visible active dots with per-dot activation opacity.
+    for (const idx of activeDots) {
+      const dot = dots[idx];
+      if (dot.currentActivation <= 0 || dot.y < top || dot.y > bottom) continue;
+      ctx.beginPath();
+      ctx.arc(dot.x, dot.y, DOT_RADIUS, 0, TAU);
+      ctx.fillStyle = `rgba(${rgb}, ${baseOpacity + (activeOpacity - baseOpacity) * dot.currentActivation})`;
+      ctx.fill();
+    }
+
+    if (stillFading || currentScrollT !== targetT) {
+      animationId = requestAnimationFrame(draw);
+    } else {
+      running = false;
+    }
+  }
+
+  function kick() {
+    if (running || document.hidden) return;
+    running = true;
+    animationId = requestAnimationFrame(draw);
+  }
+
+  function handlePointer(e: PointerEvent) {
+    if (reducedMotion.matches) return;
+    clearTimeout(releaseTimer);
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    bfsDirty = true;
+    kick();
+  }
+
+  function handlePointerEnd(e: PointerEvent) {
+    if (e.pointerType === 'mouse') return;
+    clearTimeout(releaseTimer);
+    releaseTimer = window.setTimeout(handleMouseLeave, TOUCH_HOLD_MS);
+  }
+
+  function handleMouseLeave() {
+    mouseX = -1000;
+    mouseY = -1000;
+    bfsDirty = true;
+    kick();
+  }
+
+  function handleScroll() {
+    scrollY = window.scrollY;
+    if (mouseX > -500 && mouseY > -500) bfsDirty = true;
+    kick();
+  }
+
+  function handleVisibility() {
+    if (document.hidden) {
+      cancelAnimationFrame(animationId);
+      running = false;
+    } else {
+      kick();
+    }
+  }
+
+  function init() {
+    document.addEventListener('pointermove', handlePointer, { passive: true });
+    document.addEventListener('pointerdown', handlePointer, { passive: true });
+    document.addEventListener('pointerup', handlePointerEnd, { passive: true });
+    document.addEventListener('pointercancel', handlePointerEnd, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', handleVisibility);
+
+    let pending = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(resize);
+    });
+    observer.observe(document.body);
+
+    resize();
+  }
+
+  // Defer canvas allocation off initial FCP/LCP paint.
+  requestAnimationFrame(init);
+</script>

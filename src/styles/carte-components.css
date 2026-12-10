@@ -1,0 +1,142 @@
+/* ======================================================================
+   Carte Components — design system primitives
+   Centre for Analytics & AI Engineering, University of Toronto
+   ====================================================================== */
+
+@layer components {
+  /* ---- Buttons ------------------------------------------------------- */
+  .carte-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 13px 28px;
+    font-weight: 700;
+    font-size: 16px;
+    color: var(--text-on-inverse);
+    background: var(--brand-primary);
+    border: none;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background var(--dur-base) var(--ease-out);
+  }
+  .carte-btn-primary:hover { background: var(--brand-secondary); color: var(--text-on-inverse); }
+  .carte-btn-primary:active { background: var(--color-secondary-blue-dark); }
+  .carte-btn-primary[aria-busy="true"] { opacity: 0.7; cursor: progress; }
+
+  .carte-btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 11px 26px;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--brand-primary);
+    background: transparent;
+    border: 2px solid var(--brand-primary);
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .carte-btn-ghost:hover { background: var(--color-cool-gray-25); color: var(--brand-primary); }
+  .carte-btn-ghost:active { background: var(--color-cool-gray-50); }
+
+  /* ---- Forms --------------------------------------------------------- */
+  .carte-label {
+    display: block;
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--text-strong);
+    margin-bottom: 6px;
+    letter-spacing: -0.005em;
+  }
+  .carte-label__req { color: var(--color-danger); margin-left: 2px; }
+  .carte-help { font-size: 12px; color: var(--text-subtle); margin: 6px 0 0; }
+
+  /* Live region under a form: empty until there is something to say */
+  .carte-status { font-weight: 500; font-size: 14px; line-height: 1.5; margin-top: 12px; }
+  .carte-status:empty { margin: 0; }
+  .carte-status--error   { color: var(--color-danger); }
+  .carte-status--success { color: var(--color-success); }
+
+  .carte-input,
+  .carte-select {
+    width: 100%;
+    padding: 10px 16px;
+    border-radius: var(--radius-md);
+    font-size: 14px;
+    color: var(--text-strong);
+    background: var(--surface-card);
+    border: 1px solid var(--border-control);
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+  .carte-input::placeholder { color: var(--text-subtle); }
+  .carte-input:hover,
+  .carte-select:hover { border-color: var(--brand-primary); }
+  .carte-input:focus,
+  .carte-select:focus { border-color: var(--border-focus); }
+
+  .carte-select {
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none'%3E%3Cpath d='M1 1.5L6 6.5L11 1.5' stroke='%231E3765' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 38px;
+  }
+
+  .carte-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--text-body);
+  }
+  .carte-check input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    margin: 0;
+    border: 1.5px solid var(--border-control);
+    background: var(--color-white);
+    border-radius: 50%;
+    cursor: pointer;
+    position: relative;
+    transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out);
+  }
+  .carte-check input[type="radio"]:hover { border-color: var(--brand-primary); }
+  .carte-check input[type="radio"]:checked {
+    border-color: var(--brand-primary);
+    border-width: 5px;
+  }
+
+  /* ---- Card ---------------------------------------------------------- */
+  .carte-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    padding: var(--space-6);
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .carte-card:hover { border-color: var(--brand-secondary); }
+
+  /* ---- Global focus -------------------------------------------------- */
+  :focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 2px;
+  }
+
+  /* Buttons keep the ring, pushed out so it clears the pill edge. */
+  .carte-btn-primary:focus-visible,
+  .carte-btn-ghost:focus-visible {
+    outline: 2px solid var(--border-focus);
+    outline-offset: 3px;
+  }
+
+  /* On U of T Blue the Secondary Blue ring is 2.3:1; use white (12:1). */
+  .on-inverse :focus-visible {
+    outline-color: var(--text-on-inverse);
+  }
+}

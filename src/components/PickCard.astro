@@ -1,0 +1,142 @@
+---
+import type { HardwareTier, Pick } from '../lib/guide';
+import { isPickStale, statusLabel } from '../lib/guide';
+
+interface Props {
+  pick: Pick;
+  tier: HardwareTier;
+  staleAfterDays: number;
+  repoBlobBase: string;
+}
+
+const { pick, tier, staleAfterDays, repoBlobBase } = Astro.props;
+const stale = isPickStale(pick, staleAfterDays);
+
+const chipClass =
+  pick.status === 'tested'
+    ? 'status-chip status-chip--tested'
+    : pick.status === 'expected_to_work'
+      ? 'status-chip status-chip--expected'
+      : pick.status === 'unavailable'
+        ? 'status-chip status-chip--unavailable'
+        : 'status-chip status-chip--pending';
+---
+
+<article class="pick-card scroll-target" id={`pick-${pick.task}-${pick.tier}`}>
+  <div class="pick-card-top">
+    <div>
+      <h3 class="pick-tier-name">{tier.name}</h3>
+      <p class="pick-tier-mem">{tier.memory_label} · {tier.test_hardware}</p>
+    </div>
+    <div class="pick-status-row">
+      <span class={chipClass}>{statusLabel(pick.status)}</span>
+      {stale && <span class="status-chip status-chip--stale">Stale (&gt;{staleAfterDays}d)</span>}
+    </div>
+  </div>
+
+  <div class="pick-model-block">
+    {pick.model_name ? (
+      <>
+        <p class="pick-model-name">
+          {pick.repo_url ? (
+            <a href={pick.repo_url} target="_blank" rel="noopener noreferrer" class="inline-link">
+              {pick.model_name}
+            </a>
+          ) : (
+            pick.model_name
+          )}
+        </p>
+        {pick.model_id && <span class="pick-model-id">{pick.model_id}</span>}
+      </>
+    ) : (
+      <p class="pick-model-name text-subtle">Candidate pending v1 smoke test</p>
+    )}
+  </div>
+
+  <dl class="pick-specs">
+    <div>
+      <dt>Runtime</dt>
+      <dd>{pick.runtime ? `${pick.runtime}${pick.quantization ? ` (${pick.quantization})` : ''}` : 'TBD'}</dd>
+    </div>
+    <div>
+      <dt>Licence</dt>
+      <dd>
+        {pick.licence ?? 'TBD'}
+        {pick.commercial_use === false && ' (non-commercial)'}
+      </dd>
+    </div>
+    <div>
+      <dt>Memory</dt>
+      <dd>
+        {pick.resources.memory_needed ?? 'TBD'}
+        {pick.resources.min_system_ram ? ` (min ${pick.resources.min_system_ram} RAM)` : ''}
+      </dd>
+    </div>
+    <div>
+      <dt>Speed</dt>
+      <dd>{pick.resources.throughput ?? 'TBD'}</dd>
+    </div>
+    <div>
+      <dt>Tested input</dt>
+      <dd>{pick.resources.tested_input_length ?? 'TBD'}</dd>
+    </div>
+    <div>
+      <dt>Reference job</dt>
+      <dd>{pick.resources.reference_job_estimate ?? 'TBD'}</dd>
+    </div>
+    {pick.resources.api_pricing && (
+      <div>
+        <dt>API pricing</dt>
+        <dd>
+          {pick.resources.api_pricing}
+          {pick.resources.pricing_checked ? ` (${pick.resources.pricing_checked})` : ''}
+        </dd>
+      </div>
+    )}
+    {pick.embedding_specs && (pick.embedding_specs.dimensions || pick.embedding_specs.context_limit) && (
+      <>
+        <div>
+          <dt>Vector / context</dt>
+          <dd>
+            {pick.embedding_specs.dimensions ?? '—'}d / {pick.embedding_specs.context_limit ?? '—'} tok
+          </dd>
+        </div>
+        <div>
+          <dt>Languages</dt>
+          <dd>{pick.embedding_specs.languages ?? '—'}</dd>
+        </div>
+      </>
+    )}
+  </dl>
+
+  <p class="pick-why">{pick.why}</p>
+
+  {pick.quirks && (
+    <p class="pick-quirk">
+      <strong>Quirks:</strong> {pick.quirks}
+    </p>
+  )}
+
+  {pick.embedding_specs?.query_prefix && (
+    <p class="pick-quirk">
+      <strong>Query prefix:</strong> <code>{pick.embedding_specs.query_prefix}</code>
+    </p>
+  )}
+
+  {pick.runner_up && (
+    <p class="pick-runner-up">
+      <strong>Runner-up:</strong> {pick.runner_up.model_name} (<code>{pick.runner_up.model_id}</code>, {pick.runner_up.licence}) — {pick.runner_up.tradeoff}
+    </p>
+  )}
+
+  <div class="pick-footer">
+    <span class="tabular-nums">
+      {pick.last_checked ? `Checked ${pick.last_checked}` : 'Not yet tested'}
+    </span>
+    {pick.starter_script && (
+      <a href={`${repoBlobBase}/${pick.starter_script}`} target="_blank" rel="noopener noreferrer" class="link-arrow">
+        Starter script ({pick.starter_script.split('/').pop()}) →
+      </a>
+    )}
+  </div>
+</article>

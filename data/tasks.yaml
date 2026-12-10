@@ -1,0 +1,103 @@
+# Carte Model Guide — Task Definitions & Reference Workloads
+
+schema_version: 1
+
+tasks:
+  - id: embeddings
+    name: Embeddings & retrieval
+    short_name: Embeddings
+    job: "Vectorize text for search, clustering, and similarity"
+    approach: recommended_pick
+    target: v1
+    reference_job:
+      label: "100k passages (500 tokens each)"
+      items: 100000
+      input_tokens_per_item: 500
+      output_tokens_per_item: 0
+    benchmarks:
+      - name: "MTEB English v2 (retrieval & clustering)"
+        url: "https://huggingface.co/spaces/mteb/leaderboard"
+    extra_fields:
+      - "Vector dimension"
+      - "Context limit"
+      - "Query prefix / instruction"
+      - "Language support"
+
+  - id: extraction
+    name: Information extraction
+    short_name: Extraction
+    job: "Pull structured fields, entities, or relations out of text"
+    approach: recommended_pick
+    target: v1
+    reference_job:
+      label: "10k abstracts (500 in / 200 out)"
+      items: 10000
+      input_tokens_per_item: 500
+      output_tokens_per_item: 200
+    benchmarks:
+      - name: "ExtractBench (Contextual AI)"
+        url: "https://arxiv.org/abs/2602.12247"
+      - name: "ExtractBench (LlamaIndex)"
+        url: "https://github.com/run-llama/ExtractBench"
+
+  - id: summarization
+    name: Summarization
+    short_name: Summarization
+    job: "Condense one or many documents"
+    approach: side_by_side
+    target: v1
+    reference_job:
+      label: "1k reports (10k in / 500 out)"
+      items: 1000
+      input_tokens_per_item: 10000
+      output_tokens_per_item: 500
+    notes: >-
+      Subjective tasks are not assigned artificial scores. For v1, we show
+      unedited side-by-side outputs from the language models already tested for
+      information extraction on 4–5 openly licensed inputs, alongside memory,
+      speed, and reference-job cost.
+
+  - id: classification
+    name: Classification & labelling
+    short_name: Classification
+    job: "Assign items to fixed categories"
+    approach: recommended_pick
+    target: v2
+    reference_job:
+      label: "10k abstracts (500 in / 20 out)"
+      items: 10000
+      input_tokens_per_item: 500
+      output_tokens_per_item: 20
+
+  - id: document_parsing
+    name: Document parsing
+    short_name: Document parsing
+    job: "Turn PDFs, scans, tables, and figures into clean text or data"
+    approach: recommended_pick
+    target: v2
+    reference_job:
+      label: "500 PDFs (20 pages each)"
+      items: 500
+      pages_per_item: 20
+    benchmarks:
+      - name: "olmOCR-Bench (AI2)"
+        url: "https://huggingface.co/datasets/allenai/olmOCR-bench"
+
+  - id: image_captioning
+    name: Image captioning
+    short_name: Image captioning
+    job: "Describe images, charts, or diagrams"
+    approach: side_by_side
+    target: v2
+    reference_job:
+      label: "10k images (100 out)"
+      items: 10000
+      output_tokens_per_item: 100
+
+deferred_tasks:
+  - "Image embeddings"
+  - "LLM-as-a-judge"
+  - "Transcription"
+  - "Synthetic data generation"
+  - "Fine-tuning picks"
+  - "Domain-specific scientific models"

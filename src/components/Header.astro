@@ -1,0 +1,127 @@
+---
+import uoftEngBlue from '../assets/uoft-eng-blue.svg';
+import uoftCrest from '../assets/uoft-crest.svg';
+
+const navItems = [
+  { label: 'Grid', href: '#matrix' },
+  { label: 'Embeddings', href: '#embeddings' },
+  { label: 'Extraction', href: '#extraction' },
+  { label: 'Summarization', href: '#summarization' },
+  { label: 'Hardware', href: '#hardware' },
+  { label: 'Changelog', href: '#changelog' },
+];
+---
+
+<header class="site-header" id="main-header">
+  <div class="container">
+    <div class="header-inner">
+      <div class="header-brand">
+        <picture class="header-mark">
+          <source media="(min-width: 1280px)" srcset={uoftEngBlue.src} width={uoftEngBlue.width} height={uoftEngBlue.height} />
+          <img
+            src={uoftCrest.src}
+            alt="University of Toronto Engineering"
+            width={uoftCrest.width}
+            height={uoftCrest.height}
+          />
+        </picture>
+        <div class="header-divider" aria-hidden="true"></div>
+        <a href="/" class="header-wordmark">Carte</a>
+        <span class="header-subbrand">Model Guide</span>
+      </div>
+
+      <nav aria-label="Main" class="header-nav">
+        {navItems.map((item) => (
+          <a href={item.href} class="header-nav-link">
+            {item.label}
+          </a>
+        ))}
+        <a href="https://carte.utoronto.ca" class="header-contact-btn">Carte home</a>
+      </nav>
+
+      <div class="header-menu-wrap">
+        <button
+          type="button"
+          class="header-menu-btn"
+          id="mobile-menu-button"
+          aria-controls="mobile-menu"
+          aria-expanded="false"
+        >
+          <span class="sr-only">Open main menu</span>
+          <svg class="header-menu-icon" id="menu-icon-open" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <svg class="header-menu-icon" id="menu-icon-close" hidden xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="mobile-menu" id="mobile-menu" hidden>
+  <nav aria-label="Main" class="mobile-menu-nav">
+    <div class="mobile-menu-list">
+      {navItems.map((item) => (
+        <a href={item.href} class="mobile-menu-link">
+          {item.label}
+        </a>
+      ))}
+      <a href="https://carte.utoronto.ca" class="mobile-menu-cta">Carte home</a>
+    </div>
+  </nav>
+</div>
+
+<script>
+  const header = document.getElementById('main-header');
+  const mobileMenuButton = document.getElementById('mobile-menu-button');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const menuIconOpen = document.getElementById('menu-icon-open');
+  const menuIconClose = document.getElementById('menu-icon-close');
+
+  if (header) {
+    let wasScrolled: boolean | null = null;
+    const update = () => {
+      const scrolled = window.scrollY > (window.innerWidth < 768 ? 1 : 10);
+      if (scrolled === wasScrolled) return;
+      wasScrolled = scrolled;
+      header.classList.toggle('is-scrolled', scrolled);
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    update();
+  }
+
+  if (mobileMenuButton && mobileMenu && menuIconOpen && menuIconClose) {
+    const isOpen = () => !mobileMenu.hidden;
+    const menuLabel = mobileMenuButton.querySelector('.sr-only') || mobileMenuButton;
+
+    const openMenu = () => {
+      mobileMenu.hidden = false;
+      menuIconOpen.setAttribute('hidden', '');
+      menuIconClose.removeAttribute('hidden');
+      mobileMenuButton.setAttribute('aria-expanded', 'true');
+      menuLabel.textContent = 'Close main menu';
+      mobileMenu.querySelector<HTMLAnchorElement>('a')?.focus();
+    };
+
+    const closeMenu = (returnFocus = false) => {
+      mobileMenu.hidden = true;
+      menuIconOpen.removeAttribute('hidden');
+      menuIconClose.setAttribute('hidden', '');
+      mobileMenuButton.setAttribute('aria-expanded', 'false');
+      menuLabel.textContent = 'Open main menu';
+      if (returnFocus) mobileMenuButton.focus();
+    };
+
+    mobileMenuButton.addEventListener('click', () => (isOpen() ? closeMenu() : openMenu()));
+    mobileMenu.querySelectorAll('a').forEach((link) => link.addEventListener('click', () => closeMenu()));
+    document.addEventListener('click', (e) => {
+      const target = e.target as Node | null;
+      if (isOpen() && target && !mobileMenu.contains(target) && !mobileMenuButton.contains(target)) closeMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) closeMenu(true);
+    });
+  }
+</script>

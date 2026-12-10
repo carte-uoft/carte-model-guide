@@ -1,0 +1,186 @@
+/* ======================================================================
+   Carte Patterns — composed patterns built from design tokens
+   ====================================================================== */
+
+@layer patterns {
+  /* ---- Inline link-arrow -------------------------------------------- */
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 24px;
+    color: var(--brand-primary);
+    font-weight: 600;
+    font-size: 15px;
+    text-decoration: none;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .link-arrow:hover { color: var(--brand-secondary); }
+  .link-arrow:active { color: var(--color-secondary-blue-dark); }
+
+  /* ---- Plain typographic list --------------------------------------- */
+  .plain-list { display: grid; gap: 10px; }
+  .plain-list li { position: relative; padding-left: 18px; line-height: 1.6; }
+  .plain-list li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.66em;
+    width: 6px;
+    height: 1.5px;
+    background: var(--brand-secondary);
+  }
+
+  /* ---- Quiet page close --------------------------------------------- */
+  .page-close {
+    border-top: 1px solid var(--border-subtle);
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    align-items: flex-start;
+  }
+  .page-close h2 { font-weight: 700; font-size: clamp(22px, 2.4vw, 28px); line-height: 1.25; letter-spacing: -0.015em; color: var(--text-strong); }
+  .page-close p { max-width: 54ch; color: var(--text-muted); font-size: 16px; line-height: 1.6; }
+  .page-close .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 4px; }
+  .page-close .row .link-arrow { margin-left: 8px; }
+
+  /* ---- Home close inside the inverse U of T Blue band --------------- */
+  .home-close {
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  @media (min-width: 768px) {
+    .home-close { flex-direction: row; align-items: flex-end; justify-content: space-between; gap: 48px; }
+  }
+  .home-close h2 { margin-bottom: 10px; font-weight: 700; font-size: clamp(26px, 3vw, 34px); line-height: 1.2; letter-spacing: -0.02em; color: var(--text-on-inverse); }
+  .home-close p { max-width: 50ch; color: var(--text-on-inverse-muted); font-size: 16px; line-height: 1.6; }
+  .home-close .row { display: flex; gap: 12px; flex-wrap: wrap; flex-shrink: 0; }
+
+  .inv-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 12px 26px;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 15px;
+    text-decoration: none;
+    transition: background var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), border-color var(--dur-base) var(--ease-out);
+  }
+  .inv-btn.primary { background: var(--color-white); color: var(--brand-primary); }
+  .inv-btn.primary:hover { background: var(--color-cool-gray-25); color: var(--brand-primary); }
+  .inv-btn.primary:active { background: var(--color-cool-gray-50); }
+  .inv-btn.ghost { color: var(--color-white); border: 2px solid rgba(255, 255, 255, 0.6); }
+  .inv-btn.ghost:hover { background: rgba(255, 255, 255, 0.12); border-color: var(--color-white); color: var(--color-white); }
+  .inv-btn.ghost:active { background: rgba(255, 255, 255, 0.2); }
+
+  /* ---- Card content helpers ----------------------------------------- */
+  .card-demo h3,
+  .card-demo h4 { margin-bottom: 8px; font-weight: 700; font-size: 18px; color: var(--text-strong); }
+  .card-demo p { margin-bottom: 14px; font-size: 14px; line-height: 1.55; color: var(--text-muted); }
+  .card-demo p:last-child { margin-bottom: 0; }
+  .card-demo .meta { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px; font-weight: 500; font-size: 13px; color: var(--text-muted); }
+
+  /* ---- Data table --------------------------------------------------- */
+  .carte-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    font-weight: 500;
+    font-size: 13px;
+  }
+  .carte-table th, .carte-table td { padding: 12px 16px; text-align: left; }
+  .carte-table thead th {
+    background: var(--surface-sunken);
+    font: 700 11px var(--font-mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .carte-table tbody tr { border-bottom: 1px solid var(--border-subtle); }
+  .carte-table tbody tr:last-child { border-bottom: 0; }
+  .carte-table td { color: var(--text-body); }
+
+  .carte-table--stack { font-weight: 400; font-size: 15px; line-height: 1.5; }
+  .carte-table--stack tbody th { font-weight: 700; font-size: 16px; color: var(--text-strong); vertical-align: top; white-space: nowrap; }
+  .carte-table--stack td { vertical-align: top; }
+  @media (max-width: 767px) {
+    .carte-table--stack thead { display: none; }
+    .carte-table--stack tr, .carte-table--stack th, .carte-table--stack td { display: block; }
+    .carte-table--stack tbody th { padding-bottom: 4px; white-space: normal; }
+    .carte-table--stack td { padding-block: 4px; }
+    .carte-table--stack td::before {
+      content: attr(data-label);
+      display: block;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .carte-table--stack tbody tr { padding-bottom: 12px; }
+  }
+
+  /* ---- Work list ---------------------------------------------------- */
+  .work-list { border-top: 1px solid rgba(255, 255, 255, 0.2); }
+  .work-list li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid rgba(255, 255, 255, 0.2); }
+  .work-list .year,
+  .work-list .title { font-weight: 700; font-size: 18px; line-height: 1.3; color: var(--text-on-inverse); }
+  .work-list .year { font-variant-numeric: tabular-nums; }
+  .work-list .where { grid-column: 2; font-weight: 500; font-size: 14px; line-height: 1.5; color: var(--text-on-inverse-muted); }
+  .work-more { display: inline-flex; gap: 6px; margin-top: 16px; color: var(--text-on-inverse); font-weight: 600; font-size: 15px; }
+  .work-more:hover { color: var(--text-on-inverse); }
+  .work-more .label { border-bottom: 2px solid var(--brand-accent-warm); padding-bottom: 2px; }
+  @media (max-width: 640px) {
+    .work-list li { grid-template-columns: 1fr; }
+    .work-list .where { grid-column: 1; }
+  }
+
+  .work-list--light { border-top-color: var(--border-subtle); }
+  .work-list--light li { display: block; border-bottom-color: var(--border-subtle); }
+  .work-list--light .title { color: var(--text-strong); }
+  .work-list--light .summary { margin: 6px 0 4px; font-size: 15px; line-height: 1.6; color: var(--text-body); max-width: 62ch; }
+  .work-list--light .where { color: var(--text-muted); }
+
+  /* Chronological ledger on white pages */
+  .record-list { border-top: 1px solid var(--border-subtle); }
+  .record-list li { display: grid; grid-template-columns: 4.5rem 1fr; gap: 4px 24px; padding: 20px 0; border-bottom: 1px solid var(--border-subtle); }
+  .record-list .year { font-weight: 600; font-size: 15px; line-height: 1.4; font-variant-numeric: tabular-nums; color: var(--text-subtle); padding-top: 2px; }
+  .record-list .body { min-width: 0; }
+  .record-list .title { margin-bottom: 4px; font-weight: 700; font-size: 18px; line-height: 1.35; color: var(--text-strong); }
+  .record-list .meta { margin-bottom: 8px; font-weight: 500; font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+  .record-list .summary { font-size: 15px; line-height: 1.6; color: var(--text-body); max-width: 62ch; }
+  @media (max-width: 640px) {
+    .record-list li { grid-template-columns: 1fr; gap: 2px; }
+  }
+
+  /* ---- Front doors ------------------------------------------------- */
+  .door-row { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  @media (min-width: 768px) { .door-row { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } }
+
+  .door {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+  .door:hover, .door:focus-within { border-color: var(--brand-secondary); }
+  .door .audience { display: block; padding: 20px 20px 0; font-weight: 700; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; color: var(--brand-primary); }
+  .door--partners .audience { color: var(--brand-secondary); }
+  .door--faculty .audience { color: var(--color-uoft-dark-green); }
+  .door .pitch { flex: 1; padding: 8px 20px 0; color: var(--text-body); font-size: 15px; line-height: 1.55; }
+  .door .cta { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; margin: 16px 20px 18px; min-height: 24px; color: var(--brand-primary); font-weight: 700; font-size: 14px; }
+  .door .cta:hover { color: var(--brand-secondary); }
+  .door .cta:active { color: var(--color-secondary-blue-dark); }
+  .door .cta .label { border-bottom: 2px solid var(--brand-accent-warm); padding-bottom: 2px; }
+}

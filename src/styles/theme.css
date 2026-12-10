@@ -1,0 +1,133 @@
+/* ======================================================================
+   Carte Design Tokens — single source of literal hex colours & tokens
+   Centre for Analytics & AI Engineering, University of Toronto
+   ====================================================================== */
+
+@layer tokens {
+  :root {
+    /* ---- Brand — primary & secondary ---- */
+    --color-uoft-blue:           #1e3765;
+    --color-secondary-blue:      #007894;
+    --color-secondary-blue-dark: #006279;
+
+    /* ---- Official accent colours — small details only ---- */
+    --color-accent-purple:      #6d247a;
+    --color-accent-warm-red:    #dc4633;
+    --color-accent-cool-blue:   #6fc7ea;
+    --color-accent-teal:        #00a189;
+    --color-accent-fuchsia:     #ab1368;
+    --color-accent-dark-green:  #0d534d;
+    --color-accent-yellow:      #f1c500;
+    --color-accent-light-green: #8dbf2e;
+
+    /* ---- Design-system names (carte-design-system/tokens/colors.css) ---- */
+    --color-uoft-secondary:      #007894;
+    --color-uoft-secondary-dark: #006279;
+    --color-uoft-purple:         #6d247a;
+    --color-uoft-warm-red:       #dc4633;
+    --color-uoft-cool-blue:      #6fc7ea;
+    --color-uoft-teal:           #00a189;
+    --color-uoft-fuchsia:        #ab1368;
+    --color-uoft-dark-green:     #0d534d;
+    --color-uoft-yellow:         #f1c500;
+    --color-uoft-light-green:    #8dbf2e;
+    --color-uoft-blue-900:       #12244a;
+    --color-uoft-blue-700:       var(--color-uoft-blue);
+    --color-uoft-blue-500:       #3e5a8f;
+    --color-uoft-blue-80:        #4b5f84; /* 80% tint, U of T minimum for U of T Blue */
+
+    /* ---- Neutrals: white canvas, Cool Gray 2 and permitted tints ---- */
+    --color-white:        #ffffff;
+    --color-black:        #000000;
+    --color-canvas:       #ffffff;
+    --color-cool-gray:    #d0d1c9; /* Cool Gray 2 (PMS) */
+    --color-cool-gray-50: #e7e8e4; /* 50% tint: hairlines */
+    --color-cool-gray-25: #f3f4f2; /* 25% tint: quiet panels and bands */
+
+    /* ---- Accent tint backgrounds (25% tints) ---- */
+    --color-bg-teal-100:    #d6f2ec;
+    --color-bg-yellow-100:  #fdf3c2;
+    --color-bg-purple-100:  #ecdbf0;
+    --color-bg-red-100:     #fadbd4;
+    --color-bg-fuchsia-100: #f5d0e3;
+    --color-bg-green-100:   #e6f2d0;
+
+    /* ---- Feedback ---- */
+    --color-success:    #0d6b4c;
+    --color-success-bg: #e6f2e5;
+    --color-warning:    #8a4b00;
+    --color-warning-bg: #fcebcc;
+    --color-danger:     #dc2626;
+    --color-danger-bg:  #fee2e2;
+    --color-info:       var(--color-uoft-secondary);
+    --color-info-bg:    var(--color-cool-gray-25);
+
+    /* ---- Type primitives ---- */
+    --font-sans: 'Host Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+    /* ---- Layout ---- */
+    --container-max: 1280px;
+    --header-h: 96px;
+
+    /* ---- Radii ---- */
+    --radius-sm:   6px;
+    --radius-md:   8px;
+    --radius-lg:  12px;
+    --radius-xl:  16px;
+    --radius-2xl: 20px;
+    --radius-3xl: 24px;
+    --radius-pill: 9999px;
+
+    /* ---- Spacing ---- */
+    --space-1:   4px;
+    --space-2:   8px;
+    --space-3:  12px;
+    --space-4:  16px;
+    --space-5:  20px;
+    --space-6:  24px;
+    --space-8:  32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+    --space-20: 80px;
+    --space-28: 112px;
+
+    /* ---- Motion ---- */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-std: cubic-bezier(0.4, 0, 0.2, 1);
+    --dur-fast: 150ms;
+    --dur-base: 300ms;
+    --dur-slow: 500ms;
+
+    /* ---- Semantic surfaces ---- */
+    --surface-page:    var(--color-canvas);
+    --surface-card:    var(--color-white);
+    --surface-sunken:  var(--color-cool-gray-25);
+    --surface-warm:    var(--color-cool-gray-25);
+    --surface-info:    var(--color-cool-gray-25);
+    --surface-inverse: var(--color-uoft-blue);
+
+    /* ---- Semantic text ---- */
+    --text-strong:           var(--color-uoft-blue-900);
+    --text-body:             var(--color-uoft-blue);
+    --text-muted:            var(--color-uoft-blue-500);
+    --text-subtle:           var(--color-uoft-blue-80);
+    --text-on-inverse:       var(--color-white);
+    --text-on-inverse-muted: rgba(255, 255, 255, 0.78);
+    --text-link:             var(--color-uoft-secondary);
+
+    /* ---- Semantic borders ---- */
+    --border-subtle:  var(--color-cool-gray-50);
+    --border-warm:    var(--color-cool-gray-50);
+    --border-control: var(--color-uoft-blue-80); /* 3:1 on white for input boundaries */
+    --border-strong:  var(--color-uoft-blue);
+    --border-focus:   var(--color-uoft-secondary);
+
+    /* ---- Brand roles ---- */
+    --brand-primary:     var(--color-uoft-blue);
+    --brand-secondary:   var(--color-uoft-secondary);
+    --brand-accent-warm: var(--color-uoft-yellow);
+    --brand-accent-cool: var(--color-uoft-cool-blue);
+  }
+}

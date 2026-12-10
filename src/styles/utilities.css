@@ -1,0 +1,39 @@
+/* ======================================================================
+   Semantic utility classes (plain CSS, no framework)
+   ====================================================================== */
+
+@layer utilities {
+  /* Semantic text colours */
+  .text-strong           { color: var(--text-strong); }
+  .text-body             { color: var(--text-body); }
+  .text-muted            { color: var(--text-muted); }
+  .text-subtle           { color: var(--text-subtle); }
+  .text-link             { color: var(--text-link); }
+  .text-on-inverse       { color: var(--text-on-inverse); }
+  .text-on-inverse-muted { color: var(--text-on-inverse-muted); }
+
+  /* Semantic surfaces */
+  .bg-page    { background-color: var(--surface-page); }
+  .bg-card    { background-color: var(--surface-card); }
+  .bg-sunken  { background-color: var(--surface-sunken); }
+  .bg-warm    { background-color: var(--surface-warm); }
+  .bg-info    { background-color: var(--surface-info); }
+  .bg-inverse { background-color: var(--surface-inverse); }
+
+  /* Semantic borders */
+  .border-subtle { border-color: var(--border-subtle); }
+  .border-warm   { border-color: var(--border-warm); }
+  .border-top    { border-top: 1px solid var(--border-subtle); }
+  .border-y      { border-top: 1px solid var(--border-subtle); border-bottom: 1px solid var(--border-subtle); }
+
+  /* Helpers */
+  .scroll-target { scroll-margin-top: 7rem; }
+  .tabular-nums  { font-variant-numeric: tabular-nums; }
+  .inline-link {
+    color: var(--text-link);
+    font-weight: 600;
+    text-decoration: underline;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+  .inline-link:hover { color: var(--color-secondary-blue-dark); }
+}
