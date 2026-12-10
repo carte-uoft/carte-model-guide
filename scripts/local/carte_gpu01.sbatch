@@ -41,4 +41,5 @@ VLLM_ENV="${VLLM_ENV:-/data/envs/vllm}"
 source "$VLLM_ENV/bin/activate"
 export HF_HUB_OFFLINE=1
 
-srun -n 1 python scripts/bench/smoke_test.py "$@"
+BENCH_SCRIPT="${BENCH_SCRIPT:-scripts/bench/smoke_test.py}"
+srun -n 1 python "$BENCH_SCRIPT" "$@"
