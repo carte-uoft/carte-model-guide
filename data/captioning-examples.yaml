@@ -1,6 +1,7 @@
 # Carte Model Guide — Side-by-Side Image Captioning Examples
 #
-# Unedited captions generated from samples/captioning.jsonl across completed tiers.
+# Unedited captions generated from samples/captioning.jsonl across all
+# completed hardware and API tiers (Research Cluster on Nibi pending).
 
 schema_version: 1
 prompt_template: |-
@@ -23,6 +24,26 @@ inputs:
     reference_job_estimate: 10.1 hr
     text: |-
       This line graph illustrates the degradation of electric bus battery pack capacity retention across different charging and operating regimes in cold climates. The y-axis represents "Pack Capacity Retention (% of nominal)," while the x-axis denotes "Equivalent Full Cycles (EFC)." Three distinct datasets are plotted with shaded 95% confidence intervals: a green line for "Preconditioned + 70% overnight SoC," a blue line for "No preconditioning, >92% overnight SoC," and an orange line for "Sub-zero regen braking, pack <5 °C." A horizontal dashed line marks the "80% End-of-Life threshold." A key visual takeaway is the orange line's "plating knee" occurring at approximately 1,400 cycles, where capacity retention drops more sharply than the other regimes.
+  - tier: desktop_gpu
+    model_name: Qwen3.5 2B
+    model_id: Qwen/Qwen3.5-2B
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 4.2 GB weights
+    speed: 67 tok/s
+    reference_job_estimate: 4.6 hr
+    text: |-
+      This is a line chart titled “Cold-Climate Electric Bus Pack Capacity Retention by Charging Regime,” designed for technical researchers analyzing battery degradation under varying operational conditions. The vertical axis (y-axis) represents “Pack Capacity Retention (% of nominal),” while the horizontal axis (x-axis) denotes “Equivalent Full Cycles (EFC).” Three distinct curves—each corresponding to a different charging regime—are plotted with shaded confidence intervals around them. Key features include a “Plating knee (~1,400 cycles)” marked by a red dotted line, indicating accelerated capacity loss at high cycle counts. A dashed gray line at 80% retention serves as an end-of-life threshold. The legend identifies three regimes: preconditioned + 70% overnight SoC (n=42), no preconditioning with >92% overnight SoC (n=39), and sub-zero regen braking with pack <5°C (n=37). Spatially, the green curve (preconditioned) retains capacity longest, followed by the orange (sub-zero regen), then the blue (no preconditioning). This visualization enables comparative analysis of battery health across different charging strategies in cold climates.
+  - tier: workstation
+    model_name: Qwen3.8 27B FP8
+    model_id: Qwen/Qwen3.8-27B-FP8
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 42 GB VRAM
+    speed: 39 tok/s
+    reference_job_estimate: 7.2 hr
+    text: |-
+      This line graph illustrates cold-climate electric bus pack capacity retention (%) versus equivalent full cycles (EFC), ranging from 0 to 2,400. Three charging regimes are plotted: preconditioned + 70% overnight SoC (green), no preconditioning with >92% overnight SoC (blue), and sub-zero regen braking with pack <5°C (red). Shaded bands indicate 95% confidence intervals. A vertical dotted line marks the “Plating knee (~1,400 cycles)”, where degradation accelerates for the red curve. A horizontal dashed line at 80% denotes the end-of-life threshold. The green curve retains highest capacity; the red curve degrades fastest, crossing 80% near 1,800 EFC. All curves show progressive decline, with steeper slopes post-knee for sub-zero conditions.
   - tier: budget_api
     model_name: OpenAI GPT-6 Luna
     model_id: gpt-6-luna
@@ -62,6 +83,34 @@ inputs:
       This technical architecture diagram illustrates an "Air-Gapped Alliance HPC Batch Inference Architecture," detailing a workflow split between a "LOGIN NODE" with internet access and an "AIR-GAPPED" "COMPUTE NODE." The spatial structure uses a left-to-right flow, transitioning from data preparation on the login node to execution on the compute node.
 
       The workflow begins with two parallel processes on the login node: "1. Prefetch Weights" and "2. Build Offline Venv." These feed into the compute node via "3. Load Local Cache," which leads to "4. Slurm GPU Array" (utilizing H100 80 GB or MIG slice). The process concludes with "5. Checkpoint" and "6. Post-Run Verification & Resume Safety," ensuring data integrity and efficient re-runs.
+  - tier: desktop_gpu
+    model_name: Qwen3.5 2B
+    model_id: Qwen/Qwen3.5-2B
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 4.2 GB weights
+    speed: 67 tok/s
+    reference_job_estimate: 4.6 hr
+    text: |-
+      This image is a technical architecture diagram titled “Air-Gapped Alliance HPC Batch Inference Architecture,” designed for researchers in high-performance computing (HPC) and distributed training. It visually maps a two-node workflow: a login node (with internet access) and an air-gapped compute node (no internet), emphasizing offline inference via Slurm.
+
+      Spatially, the diagram uses color-coded zones — teal for login, orange for compute, green for GPU array, purple for checkpointing — to denote functional domains. Key steps include prefetching model weights, building offline environments, loading local caches, running GPU arrays, and post-run verification. Arrows indicate data flow and dependencies, such as cache loading feeding into GPU execution.
+
+      Quantitatively, the system leverages H100 80GB or MIG GPUs with vLLM for pooling batching, and includes incremental checkpointing to resume interrupted runs safely. The CC0-1.0 test diagram label suggests it’s part of a formalized test suite, likely for reproducibility and safety validation in large-scale inference pipelines.
+
+      No numerical values are provided — focus remains on structural logic and architectural intent.
+  - tier: workstation
+    model_name: Qwen3.8 27B FP8
+    model_id: Qwen/Qwen3.8-27B-FP8
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 42 GB VRAM
+    speed: 39 tok/s
+    reference_job_estimate: 7.2 hr
+    text: |-
+      This is a flowchart illustrating an air-gapped HPC batch inference architecture. The diagram is spatially divided into two main zones: a "LOGIN NODE" (left, blue border) with internet access, and a "COMPUTE NODE" (right, orange dashed border) that is air-gapped.
+
+      The workflow proceeds in six numbered steps. On the login node, Step 1 prefetches model weights using `hf download`, and Step 2 builds an offline virtual environment with `pip --no-index`. These feed into the compute node, where Step 3 loads the local cache from `$SCRATCH/hf`. Step 4 executes a Slurm GPU array on H100s or MIG slices. Step 5 appends results to a JSONL checkpoint file with a config-hash guard. Finally, Step 6 performs post-run verification and ensures resume safety by re-running interrupted shards without duplicating completed IDs. Arrows indicate the directional flow of data and processes between these stages.
   - tier: budget_api
     model_name: OpenAI GPT-6 Luna
     model_id: gpt-6-luna
@@ -99,6 +148,26 @@ inputs:
     reference_job_estimate: 10.1 hr
     text: |-
       This satellite imagery provides a top-down view of the Great Lakes region, specifically focusing on Lake Ontario and portions of Lake Erie. The spatial structure is defined by the large, turquoise-hued expanse of Lake Ontario, which dominates the center of the frame. Key geographic labels include "Lake Ontario," "Lake Erie," "Kingston," "Syracuse," and the "Adirondack Mountains." The visual takeaway is the prominent display of sediment plumes or varying water depths within Lake Ontario, indicated by swirling light-blue and teal patterns. The image uses a north-up orientation, as indicated by the compass icon in the bottom right corner.
+  - tier: desktop_gpu
+    model_name: Qwen3.5 2B
+    model_id: Qwen/Qwen3.5-2B
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 4.2 GB weights
+    speed: 67 tok/s
+    reference_job_estimate: 4.6 hr
+    text: |-
+      This is a high-resolution satellite image centered on Lake Ontario, with adjacent Lake Erie visible to the south. The scene captures a broad expanse of turquoise water surrounded by dense green forested landmasses, with snow-covered regions in the northwest. Key labeled features include Kingston (north), Syracuse (southeast), and the Adirondack Mountains (northeast). Spatially, the image emphasizes the elongated shape of Lake Ontario and its connection to Lake Erie via the St. Lawrence River system. Visual elements include cloud formations over land, river channels, and topographic relief indicated by terrain shading. No quantitative data or numerical values are present; instead, the focus lies on geographic scale, land-water boundaries, and regional topography. The compass rose in the lower right indicates cardinal orientation. This composition serves as a regional overview of North American Great Lakes and surrounding ecosystems.
+  - tier: workstation
+    model_name: Qwen3.8 27B FP8
+    model_id: Qwen/Qwen3.8-27B-FP8
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 42 GB VRAM
+    speed: 39 tok/s
+    reference_job_estimate: 7.2 hr
+    text: |-
+      This is a satellite image of the Great Lakes region, specifically highlighting Lake Ontario. The main visual elements include the turquoise waters of Lake Ontario, with Kingston labeled on its northern shore and Syracuse to the southeast. The Adirondack Mountains are visible to the northeast. Lake Erie appears in the lower left corner. The spatial structure shows the lake’s elongated shape, oriented roughly east-west, surrounded by varied terrain including urban areas and forested regions. Key takeaways include the clear demarcation of water bodies against land, the presence of major cities near the lake, and the geographical context provided by nearby mountain ranges and other lakes.
   - tier: budget_api
     model_name: OpenAI GPT-6 Luna
     model_id: gpt-6-luna
@@ -136,6 +205,26 @@ inputs:
     reference_job_estimate: 10.1 hr
     text: |-
       This image is a multi-panel evaluation figure consisting of a confusion matrix (Panel A) and a grouped bar chart (Panel B). Panel A, titled "External Site Confusion (Unadapted)," displays true versus predicted categories for four classes: Patient Name, Clinician Name, Clinic Address, and Clinical Eponym. The heatmap uses a color gradient to represent accuracy, showing high diagonal values (up to 0.99) indicating strong classification performance. Panel B, "Recall Recovery Across Sites (n=3,250)," compares a "Baseline hybrid model" against a "+42 hospital header regex rules" model across three sites: Academic A, Academic B, and Community Net. The key takeaway is that while baseline performance is high for in-domain sites, the regex-enhanced model significantly recovers recall on the external Community Net site.
+  - tier: desktop_gpu
+    model_name: Qwen3.5 2B
+    model_id: Qwen/Qwen3.5-2B
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 4.2 GB weights
+    speed: 67 tok/s
+    reference_job_estimate: 4.6 hr
+    text: |-
+      This is a synthetic multi-panel evaluation figure (CC0-1.0 test fixture for Carte Model Guide), designed to assess model performance across different clinical domains. Panel A displays a confusion matrix for external site data, with rows labeled “True Category” (Patient Name, Clinician Name, Clinic Address, Clinical Eponym) and columns for “Predicted Category.” The diagonal elements show high recall (e.g., 0.99 for Patient Name), while off-diagonal values indicate misclassification rates. Panel B presents bar charts comparing “Token-Level PHI Recall” between two model variants: “Baseline hybrid model” (gray bars) and “+42 hospital header regex rules” (dark blue bars). Spatially, Panel B groups results by site type—Academic A/B (in-domain) and Community Net (external)—showing that the enhanced model consistently outperforms the baseline, especially in external settings. The color scale in Panel A ranges from 0.0 to 1.0, indicating confidence or precision levels. Overall, the figure evaluates model robustness and accuracy under varying data conditions.
+  - tier: workstation
+    model_name: Qwen3.8 27B FP8
+    model_id: Qwen/Qwen3.8-27B-FP8
+    runtime: vLLM
+    tested_date: '2026-12-10'
+    memory_needed: 42 GB VRAM
+    speed: 39 tok/s
+    reference_job_estimate: 7.2 hr
+    text: |-
+      This synthetic multi-panel figure comprises two distinct visualizations. Panel A is a confusion matrix titled "External Site Confusion (Unadapted)," with "True Category" on the y-axis and "Predicted Category" on the x-axis, both listing Patient Name, Clinician Name, Clinic Address, and Clinical Eponym. A color bar indicates values from 0.0 to 1.0. Panel B is a grouped bar chart titled "Recall Recovery Across Sites (n=3,250)," plotting "Token-Level PHI Recall" (y-axis, 0.88–1.00) against three sites: Academic A (In-Domain), Academic B (In-Domain), and Community Net (External). The legend distinguishes "Baseline hybrid model" (gray) from "+42 hospital header regex rules" (blue). Key takeaways include high diagonal values in Panel A (e.g., 0.99, 0.92) and recall improvements in Panel B, particularly for the external site (0.924 to 0.983).
   - tier: budget_api
     model_name: OpenAI GPT-6 Luna
     model_id: gpt-6-luna

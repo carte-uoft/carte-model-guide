@@ -8,10 +8,10 @@ entries:
     scope: "Image embeddings, image captioning, hardware tiers"
     summary: >-
       Renamed local/cluster tiers to MacBook Pro, Gaming PC, ML Workstation, and
-      Research Cluster. Added ViDoRe ArXivQA image-embedding benchmarks (starting
-      with Gemini Embedding 2) and unedited image captioning comparisons across
-      MacBook Pro, Budget API, and Frontier API; local GPU and cluster runs in
-      progress.
+      Research Cluster and added a local test systems table. Populated ViDoRe
+      ArXivQA image-embedding picks and unedited image captioning comparisons
+      across all 5 non-Alliance tiers (MacBook Pro, Gaming PC, ML Workstation,
+      Budget API, Frontier API); Research Cluster (Nibi) runs pending.
 
   - date: "2026-12-10"
     title: "Published v1 picks for 5 of 6 tiers"

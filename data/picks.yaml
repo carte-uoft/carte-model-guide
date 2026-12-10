@@ -195,70 +195,94 @@ picks:
   # ---- Image embeddings (v1) -------------------------------------------
   - task: image_embeddings
     tier: laptop
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "sentence-transformers / transformers (MPS)"
-    why: "Benchmarking Mistral-Multimodal-Embed-1B, Qwen3-VL-Embedding-2B, and SigLIP 2 NaFlex on M4 Pro."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3-VL-Embedding-2B"
+    model_id: "Qwen/Qwen3-VL-Embedding-2B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "transformers (MPS)"
+    why: "Beats Gemini Embedding 2 locally on scientific figures in 7.7 GB unified memory."
+    quirks: "Requires torchvision alongside transformers; uses last-token pooling with the chat template."
+    smallest_good_tier: laptop
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "7.7 GB MPS"
+      min_system_ram: "16 GB unified"
+      throughput: "1.2 img/s"
+      tested_input_length: "Up to 1024 px images"
+      reference_job_estimate: "2.4 hr"
+    embedding_specs:
+      dimensions: 2048
+      context_limit: 32768
+      query_prefix: "System instruction: Retrieve the scientific figure or chart that answers the user's question."
+      languages: "30+ languages"
     starter_script: "scripts/bench/eval_image_retrieval.py"
-    runner_up: null
+    runner_up:
+      model_name: "Mistral Multimodal Embed 1B"
+      model_id: "mistralai/Mistral-Multimodal-Embed-1B"
+      licence: "Apache-2.0"
+      tradeoff: "8x faster (19 min / 10k) in 3.4 GB RAM with video support, but weaker on text-heavy charts."
 
   - task: image_embeddings
     tier: desktop_gpu
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vLLM / transformers"
-    why: "Benchmarking Qwen3-VL-Embedding-2B and Mistral-Multimodal-Embed-1B on 12 GB GPU."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3-VL-Embedding-2B"
+    model_id: "Qwen/Qwen3-VL-Embedding-2B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3-VL-Embedding-2B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "transformers"
+    why: "Strongest 12 GB image-text retrieval model, beating commercial APIs on scientific figures."
+    quirks: "Uses 6.4 GB VRAM at batch size 4; truncate 2048d vectors via Matryoshka if index size matters."
+    smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "6.4 GB VRAM"
+      throughput: "3.2 img/s"
+      tested_input_length: "Up to 1024 px images"
+      reference_job_estimate: "52 min"
+    embedding_specs:
+      dimensions: 2048
+      context_limit: 32768
+      query_prefix: "System instruction: Retrieve the scientific figure or chart that answers the user's question."
+      languages: "30+ languages"
     starter_script: "scripts/local/carte_gpu02.sbatch"
-    runner_up: null
+    runner_up:
+      model_name: "SigLIP 2 NaFlex"
+      model_id: "google/siglip2-so400m-patch16-naflex"
+      licence: "Apache-2.0"
+      tradeoff: "15x faster (4 min / 10k) in 2.5 GB VRAM for photo clustering, but half as accurate on charts."
 
   - task: image_embeddings
     tier: workstation
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vLLM"
-    why: "Benchmarking Qwen3-VL-Embedding-8B on 48 GB GPU."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3-VL-Embedding-8B"
+    model_id: "Qwen/Qwen3-VL-Embedding-8B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3-VL-Embedding-8B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "transformers"
+    why: "Top overall image-retrieval accuracy across every tier we tested, indexing 10k figures in 24 minutes."
+    quirks: "Outputs 4096d vectors by default (Matryoshka down to 64d); uses 21.2 GB VRAM at batch size 8."
+    smallest_good_tier: workstation
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "21.2 GB VRAM"
+      throughput: "7.0 img/s"
+      tested_input_length: "Up to 1024 px images"
+      reference_job_estimate: "24 min"
+    embedding_specs:
+      dimensions: 4096
+      context_limit: 32768
+      query_prefix: "System instruction: Retrieve the scientific figure or chart that answers the user's question."
+      languages: "30+ languages"
     starter_script: "scripts/local/carte_gpu01.sbatch"
     runner_up: null
 

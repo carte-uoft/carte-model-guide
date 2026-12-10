@@ -74,6 +74,23 @@ tasks:
     scale_max: 1.0
     description: "500 technical queries against 500 scientific figures from arXiv papers."
     rows:
+      - model_name: "Qwen3-VL-Embedding-8B"
+        model_id: "Qwen/Qwen3-VL-Embedding-8B"
+        tier: workstation
+        is_pick: true
+        score: 0.879
+        score_display: "0.88"
+        secondary_label: "83% R@1 · 94% R@10"
+        cost_or_time: "24 min"
+      - model_name: "Qwen3-VL-Embedding-2B"
+        model_id: "Qwen/Qwen3-VL-Embedding-2B"
+        tier: desktop_gpu
+        is_pick: true
+        score: 0.833
+        score_display: "0.83"
+        secondary_label: "77% R@1 · 90% R@10"
+        cost_or_time: "52 min"
+        note: "2.4 hr on MacBook Pro"
       - model_name: "Google Gemini Embedding 2"
         model_id: "gemini-embedding-2"
         tier: budget_api
@@ -83,6 +100,23 @@ tasks:
         secondary_label: "74% R@1 · 90% R@10"
         cost_or_time: "$1.20"
         note: "Shared pick for Frontier API"
+      - model_name: "Mistral Multimodal Embed 1B"
+        model_id: "mistralai/Mistral-Multimodal-Embed-1B"
+        tier: laptop
+        is_pick: false
+        score: 0.559
+        score_display: "0.56"
+        secondary_label: "44% R@1 · 68% R@10"
+        cost_or_time: "19 min"
+      - model_name: "SigLIP 2 NaFlex"
+        model_id: "google/siglip2-so400m-patch16-naflex"
+        tier: desktop_gpu
+        is_pick: false
+        score: 0.435
+        score_display: "0.43"
+        secondary_label: "34% R@1 · 55% R@10"
+        cost_or_time: "4 min"
+        note: "7 min on MacBook Pro"
 
   extraction:
     benchmark_name: "ExtractBench-Text-15"
