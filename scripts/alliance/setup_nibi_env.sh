@@ -32,15 +32,22 @@ pip install --no-index --upgrade pip
 echo "==> Available vLLM wheels in current StdEnv:"
 avail_wheels 'vllm*' || true
 
-echo "==> Installing Python packages (preferring Alliance wheelhouse)"
-pip install --no-index vllm sentence-transformers huggingface_hub pyyaml pydantic \
-  || pip install vllm sentence-transformers huggingface_hub pyyaml pydantic
+echo "==> Installing vLLM strictly from the Alliance wheelhouse (--no-index)"
+pip install --no-index vllm pyyaml pydantic
+
+if ! command -v hf >/dev/null 2>&1; then
+  echo "==> Note: 'hf' CLI not on PATH; falling back to 'huggingface-cli' or python -m huggingface_hub"
+fi
 
 if [ "$#" -gt 0 ]; then
   echo "==> Prefetching Hugging Face model weights to $HF_HOME"
   for model_id in "$@"; do
     echo "    Downloading: $model_id"
-    HF_HUB_DISABLE_XET=1 hf download --max-workers=1 "$model_id"
+    if command -v hf >/dev/null 2>&1; then
+      HF_HUB_DISABLE_XET=1 hf download --max-workers=1 "$model_id"
+    else
+      HF_HUB_DISABLE_XET=1 python -c "from huggingface_hub import snapshot_download; snapshot_download('$model_id', max_workers=1)"
+    fi
   done
 else
   echo "==> No MODEL_ID arguments provided. Prefetch weights before submitting jobs:"
