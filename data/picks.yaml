@@ -287,47 +287,63 @@ picks:
 
   - task: image_embeddings
     tier: budget_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Google Gemini Embedding 2"
+    model_id: "gemini-embedding-2"
+    provider: "Google"
+    repo_url: "https://ai.google.dev/gemini-api/docs/embeddings"
+    licence: "Commercial API"
+    commercial_use: true
     quantization: null
     runtime: "Gemini API"
-    why: "Benchmarking Gemini Embedding 2 on ViDoRe ArXivQA."
-    quirks: null
-    smallest_good_tier: null
+    api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY, 3072d (MRL down to 768d)"
+    why: "Strong scientific figure retrieval at budget cost ($1.20 per 10k images standard, $0.60 batch)."
+    quirks: "Native text, image, audio, video, and PDF vectors; neither OpenAI nor Anthropic offers image embeddings."
+    smallest_good_tier: budget_api
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "Hosted"
+      throughput: "10.2 img/s"
+      tested_input_length: "Up to 1024 px images"
+      reference_job_estimate: "$1.20"
+      api_pricing: "$0.00012 / image (50% off Batch)"
+      pricing_checked: "2026-12-10"
+    embedding_specs:
+      dimensions: 3072
+      context_limit: 8192
+      query_prefix: "Use taskType=RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for images"
+      languages: "100+ languages"
     starter_script: "scripts/bench/eval_image_retrieval.py"
     runner_up: null
 
   - task: image_embeddings
     tier: frontier_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Google Gemini Embedding 2"
+    model_id: "gemini-embedding-2"
+    provider: "Google"
+    repo_url: "https://ai.google.dev/gemini-api/docs/embeddings"
+    licence: "Commercial API"
+    commercial_use: true
     quantization: null
     runtime: "Gemini API"
-    why: "Benchmarking Gemini Embedding 2 on ViDoRe ArXivQA."
-    quirks: null
-    smallest_good_tier: null
+    api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY, 3072d (MRL down to 768d)"
+    why: "Frontier multimodal retrieval at budget pricing; no need to pay more among tested APIs."
+    quirks: "Voyage Multimodal and Cohere Embed v4 are not yet tested; neither OpenAI nor Anthropic offers image embeddings."
+    smallest_good_tier: budget_api
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "Hosted"
+      throughput: "10.2 img/s"
+      tested_input_length: "Up to 1024 px images"
+      reference_job_estimate: "$1.20"
+      api_pricing: "$0.00012 / image (50% off Batch)"
+      pricing_checked: "2026-12-10"
+    embedding_specs:
+      dimensions: 3072
+      context_limit: 8192
+      query_prefix: "Use taskType=RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for images"
+      languages: "100+ languages"
     starter_script: "scripts/bench/eval_image_retrieval.py"
     runner_up: null
 

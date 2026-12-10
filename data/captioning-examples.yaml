@@ -1,36 +1,158 @@
 # Carte Model Guide — Side-by-Side Image Captioning Examples
 #
-# Unedited captions generated from samples/captioning.jsonl across tiers.
+# Unedited captions generated from samples/captioning.jsonl across completed tiers.
 
 schema_version: 1
 prompt_template: |-
   Describe this image for a technical researcher in 80-120 words. State what kind of visual it is, the main axes, labels, or spatial structure visible, and the key quantitative or visual takeaways without inventing any numbers or labels not shown.
 inputs:
-  - id: cap01
-    title: Cold-climate electric bus battery capacity retention chart
-    category: Scientific line chart
-    image_url: /examples/captioning/cap01_battery_chart.png
-    source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/public/examples/captioning/cap01_battery_chart.png
-    licence: CC0-1.0
-    outputs: []
-  - id: cap02
-    title: Air-gapped Alliance HPC batch inference architecture
-    category: Technical diagram
-    image_url: /examples/captioning/cap02_hpc_pipeline.png
-    source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/public/examples/captioning/cap02_hpc_pipeline.png
-    licence: CC0-1.0
-    outputs: []
-  - id: cap03
-    title: Lake Ontario calcium carbonate whiting event from ISS (NASA)
-    category: Earth observation photo
-    image_url: /examples/captioning/cap03_lake_ontario_whiting.jpg
-    source_url: https://commons.wikimedia.org/wiki/File:Lake_Ontario_Whiting_NASA_Satellite_Image.jpg
-    licence: Public domain (NASA)
-    outputs: []
-  - id: cap04
-    title: Multi-panel pathology de-identification confusion matrix and site recall
-    category: Multi-panel heatmap & bar figure
-    image_url: /examples/captioning/cap04_clinical_panels.png
-    source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/public/examples/captioning/cap04_clinical_panels.png
-    licence: CC0-1.0
-    outputs: []
+- id: cap01
+  title: Cold-climate electric bus battery capacity retention chart
+  category: Scientific line chart
+  image_url: /examples/captioning/cap01_battery_chart.png
+  source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/public/examples/captioning/cap01_battery_chart.png
+  licence: CC0-1.0
+  outputs:
+  - tier: laptop
+    model_name: Gemma 4 26B-A4B (MXFP4)
+    model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
+    runtime: mlx-vlm
+    tested_date: '2026-12-10'
+    memory_needed: 14.6 GB MLX
+    speed: 28 tok/s
+    reference_job_estimate: 10.1 hr
+    text: |-
+      This line graph illustrates the degradation of electric bus battery pack capacity retention across different charging and operating regimes in cold climates. The y-axis represents "Pack Capacity Retention (% of nominal)," while the x-axis denotes "Equivalent Full Cycles (EFC)." Three distinct datasets are plotted with shaded 95% confidence intervals: a green line for "Preconditioned + 70% overnight SoC," a blue line for "No preconditioning, >92% overnight SoC," and an orange line for "Sub-zero regen braking, pack <5 °C." A horizontal dashed line marks the "80% End-of-Life threshold." A key visual takeaway is the orange line's "plating knee" occurring at approximately 1,400 cycles, where capacity retention drops more sharply than the other regimes.
+  - tier: budget_api
+    model_name: OpenAI GPT-6 Luna
+    model_id: gpt-6-luna
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 24 tok/s
+    reference_job_estimate: $1.64
+    text: |-
+      This is a line chart titled “Cold-Climate Electric Bus Pack Capacity Retention by Charging Regime.” The x-axis shows Equivalent Full Cycles (EFC), and the y-axis shows pack capacity retention as a percentage of nominal. Three colored series compare preconditioned overnight charging, no preconditioning with high overnight SoC, and sub-zero regenerative braking; shaded bands indicate 95% confidence intervals. All begin near 100% and decline, but the preconditioned series retains the most capacity. A dashed horizontal line marks the 80% end-of-life threshold, while a dotted vertical line and annotation identify a plating knee near 1,400 cycles. The other two series fall below the threshold at higher cycle counts.
+  - tier: frontier_api
+    model_name: OpenAI GPT-6.2 Sol
+    model_id: gpt-6.2-sol
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 37 tok/s
+    reference_job_estimate: $29
+    text: |-
+      This line chart shows cold-climate electric bus battery pack capacity retention (% of nominal) versus equivalent full cycles (EFC), from 0 to 2,400. Three curves compare preconditioning with 70% overnight state of charge (SoC), no preconditioning with >92% overnight SoC, and sub-zero regenerative braking with pack temperature below 5 °C. Shaded bands denote 95% confidence intervals across a synthetic sample of 118 buses. All three curves start near 100%. The preconditioned curve remains highest and stays above the dashed 80% end-of-life threshold through 2,400 EFC. The sub-zero braking curve steepens at the annotated plating knee (~1,400 cycles), then crosses 80% before the unpreconditioned curve.
+- id: cap02
+  title: Air-gapped Alliance HPC batch inference architecture
+  category: Technical diagram
+  image_url: /examples/captioning/cap02_hpc_pipeline.png
+  source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/public/examples/captioning/cap02_hpc_pipeline.png
+  licence: CC0-1.0
+  outputs:
+  - tier: laptop
+    model_name: Gemma 4 26B-A4B (MXFP4)
+    model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
+    runtime: mlx-vlm
+    tested_date: '2026-12-10'
+    memory_needed: 14.6 GB MLX
+    speed: 28 tok/s
+    reference_job_estimate: 10.1 hr
+    text: |-
+      This technical architecture diagram illustrates an "Air-Gapped Alliance HPC Batch Inference Architecture," detailing a workflow split between a "LOGIN NODE" with internet access and an "AIR-GAPPED" "COMPUTE NODE." The spatial structure uses a left-to-right flow, transitioning from data preparation on the login node to execution on the compute node.
+
+      The workflow begins with two parallel processes on the login node: "1. Prefetch Weights" and "2. Build Offline Venv." These feed into the compute node via "3. Load Local Cache," which leads to "4. Slurm GPU Array" (utilizing H100 80 GB or MIG slice). The process concludes with "5. Checkpoint" and "6. Post-Run Verification & Resume Safety," ensuring data integrity and efficient re-runs.
+  - tier: budget_api
+    model_name: OpenAI GPT-6 Luna
+    model_id: gpt-6-luna
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 24 tok/s
+    reference_job_estimate: $1.64
+    text: |-
+      This is a workflow architecture diagram, not a quantitative plot; it has no axes or scale. A blue-bordered login-node area on the left contains steps 1–2: prefetch weights and build an offline virtual environment. Arrows lead into a larger orange dashed compute-node area, labeled air-gapped with no internet and read-only /home and /project. There, step 3 loads the local cache, step 4 runs a Slurm GPU array, and step 5 checkpoints results. A wide step 6 box below covers post-run verification and safe resumption, with arrows connecting it to the array and checkpoint stages. The visual emphasizes separation of online preparation from offline, restartable batch inference.
+  - tier: frontier_api
+    model_name: OpenAI GPT-6.2 Sol
+    model_id: gpt-6.2-sol
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 37 tok/s
+    reference_job_estimate: $29
+    text: |-
+      This architecture flowchart has no quantitative axes. It separates an internet-enabled login node on the left from an air-gapped compute node inside a dashed boundary on the right. Two stacked login-node steps—prefetching model weights and building an offline virtual environment—feed the compute node’s local-cache step. The workflow then runs left to right through a Slurm GPU array labeled “H100 80 GB or MIG slice” and a checkpoint step that appends JSONL with a config-hash guard. Below, post-run verification uses `seff` to check actual GPU, RAM, and walltime. A return arrow to the GPU array shows how interrupted shards can be rerun without duplicating completed IDs.
+- id: cap03
+  title: Lake Ontario calcium carbonate whiting event from ISS (NASA)
+  category: Earth observation photo
+  image_url: /examples/captioning/cap03_lake_ontario_whiting.jpg
+  source_url: https://commons.wikimedia.org/wiki/File:Lake_Ontario_Whiting_NASA_Satellite_Image.jpg
+  licence: Public domain (NASA)
+  outputs:
+  - tier: laptop
+    model_name: Gemma 4 26B-A4B (MXFP4)
+    model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
+    runtime: mlx-vlm
+    tested_date: '2026-12-10'
+    memory_needed: 14.6 GB MLX
+    speed: 28 tok/s
+    reference_job_estimate: 10.1 hr
+    text: |-
+      This satellite imagery provides a top-down view of the Great Lakes region, specifically focusing on Lake Ontario and portions of Lake Erie. The spatial structure is defined by the large, turquoise-hued expanse of Lake Ontario, which dominates the center of the frame. Key geographic labels include "Lake Ontario," "Lake Erie," "Kingston," "Syracuse," and the "Adirondack Mountains." The visual takeaway is the prominent display of sediment plumes or varying water depths within Lake Ontario, indicated by swirling light-blue and teal patterns. The image uses a north-up orientation, as indicated by the compass icon in the bottom right corner.
+  - tier: budget_api
+    model_name: OpenAI GPT-6 Luna
+    model_id: gpt-6-luna
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 24 tok/s
+    reference_job_estimate: $1.64
+    text: |-
+      This is a satellite image rather than a chart, with no plotted axes or numerical scale. Lake Ontario dominates the center, labeled in white, and appears bright turquoise against the darker surrounding land. Swirling, uneven blue-green patterns cover much of the lake’s surface, with a lighter area near its eastern end. Lake Erie is partly visible along the lower-left edge. The labels Kingston, Syracuse, and Adirondack Mountains provide geographic reference points around Lake Ontario. Shorelines, rivers, land-cover patterns, and scattered clouds are visible; the image’s main visual takeaway is the strong contrast between the lake’s vivid color and the surrounding terrain.
+  - tier: frontier_api
+    model_name: OpenAI GPT-6.2 Sol
+    model_id: gpt-6.2-sol
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 37 tok/s
+    reference_job_estimate: $29
+    text: |-
+      This annotated satellite image shows Lake Ontario and the surrounding region. There are no plotted axes or scale bar; a north arrow appears in the lower-right corner. Lake Ontario dominates the center, with broad, swirling bands of turquoise and darker blue across much of its surface. Lake Erie is partially visible at lower left and appears predominantly darker blue. Kingston is labeled near Lake Ontario’s northeastern outlet, Syracuse lies southeast of the lake, and the Adirondack Mountains are labeled in the upper-right portion of the image. Scattered bright clouds are concentrated to the west, and several narrow, elongated lakes are visible south of Lake Ontario.
+- id: cap04
+  title: Multi-panel pathology de-identification confusion matrix and site recall
+  category: Multi-panel heatmap & bar figure
+  image_url: /examples/captioning/cap04_clinical_panels.png
+  source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/public/examples/captioning/cap04_clinical_panels.png
+  licence: CC0-1.0
+  outputs:
+  - tier: laptop
+    model_name: Gemma 4 26B-A4B (MXFP4)
+    model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
+    runtime: mlx-vlm
+    tested_date: '2026-12-10'
+    memory_needed: 14.6 GB MLX
+    speed: 28 tok/s
+    reference_job_estimate: 10.1 hr
+    text: |-
+      This image is a multi-panel evaluation figure consisting of a confusion matrix (Panel A) and a grouped bar chart (Panel B). Panel A, titled "External Site Confusion (Unadapted)," displays true versus predicted categories for four classes: Patient Name, Clinician Name, Clinic Address, and Clinical Eponym. The heatmap uses a color gradient to represent accuracy, showing high diagonal values (up to 0.99) indicating strong classification performance. Panel B, "Recall Recovery Across Sites (n=3,250)," compares a "Baseline hybrid model" against a "+42 hospital header regex rules" model across three sites: Academic A, Academic B, and Community Net. The key takeaway is that while baseline performance is high for in-domain sites, the regex-enhanced model significantly recovers recall on the external Community Net site.
+  - tier: budget_api
+    model_name: OpenAI GPT-6 Luna
+    model_id: gpt-6-luna
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 24 tok/s
+    reference_job_estimate: $1.64
+    text: |-
+      This is a two-panel evaluation figure. Panel A is a 4×4 confusion matrix: true categories are on the vertical axis and predicted categories on the horizontal axis, covering Patient Name, Clinician Name, Clinic Address, and Clinical Eponym. The color scale runs from 0 to 1. Values are concentrated on the diagonal (0.92–0.99), indicating strong category-level classification; the largest off-diagonal value is 0.05 for Clinician Name predicted as Clinic Address. Panel B is a grouped bar chart of token-level PHI recall across two in-domain academic sites and the external Community Net site. Adding 42 hospital-header regex rules raises external recall from 0.924 to 0.983, with small gains at both academic sites.
+  - tier: frontier_api
+    model_name: OpenAI GPT-6.2 Sol
+    model_id: gpt-6.2-sol
+    runtime: OpenAI API
+    tested_date: '2026-12-10'
+    memory_needed: Hosted
+    speed: 37 tok/s
+    reference_job_estimate: $29
+    text: |-
+      This two-panel evaluation figure pairs a confusion-matrix heatmap with a grouped bar chart. Panel A shows unadapted external-site performance, with true categories on rows and predicted categories on columns: Patient Name, Clinician Name, Clinic Address, and Clinical Eponym. Diagonal values range from 0.92 to 0.99; the largest off-diagonal value is 0.05 for Clinician Name predicted as Clinic Address. Panel B (n=3,250) plots token-level PHI recall by site, comparing the baseline hybrid model with the addition of 42 hospital header regex rules. Recall changes from 0.988 to 0.989 at Academic A, 0.984 to 0.985 at Academic B, and 0.924 to 0.983 at Community Net, the external site.

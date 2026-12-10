@@ -39,7 +39,7 @@ tasks:
         score_display: "0.79"
         secondary_label: "92% Recall@10"
         cost_or_time: "3.8 hr"
-        note: "2.2 days on laptop"
+        note: "2.2 days on MacBook Pro"
       - model_name: "OpenAI text-embedding-3-large"
         model_id: "text-embedding-3-large"
         tier: frontier_api
@@ -56,7 +56,7 @@ tasks:
         score_display: "0.76"
         secondary_label: "89% Recall@10"
         cost_or_time: "38 min"
-        note: "13 hr on laptop"
+        note: "13 hr on MacBook Pro"
       - model_name: "OpenAI text-embedding-3-small"
         model_id: "text-embedding-3-small"
         tier: budget_api
@@ -65,6 +65,24 @@ tasks:
         score_display: "0.72"
         secondary_label: "85% Recall@10"
         cost_or_time: "$1.00"
+
+  image_embeddings:
+    benchmark_name: "ViDoRe ArXivQA"
+    benchmark_url: "https://huggingface.co/datasets/mteb/VidoreArxivQARetrieval"
+    metric_label: "nDCG@10"
+    unit_label: "Approx. per 10k images"
+    scale_max: 1.0
+    description: "500 technical queries against 500 scientific figures from arXiv papers."
+    rows:
+      - model_name: "Google Gemini Embedding 2"
+        model_id: "gemini-embedding-2"
+        tier: budget_api
+        is_pick: true
+        score: 0.813
+        score_display: "0.81"
+        secondary_label: "74% R@1 · 90% R@10"
+        cost_or_time: "$1.20"
+        note: "Shared pick for Frontier API"
 
   extraction:
     benchmark_name: "ExtractBench-Text-15"
