@@ -4,6 +4,17 @@ schema_version: 1
 
 entries:
   - date: "2026-12-10"
+    title: "Added Teaching & Classroom Guide (8 GB CPU laptops) and empirical Pareto dominance"
+    scope: "Teaching guide, benchmarks, document parsing"
+    summary: >-
+      Added a separate /teaching page with empirically benchmarked CPU-only picks
+      for 8 GB student laptops (Granite Embedding Small R2, SigLIP 2 Base NaFlex,
+      ModernBERT-base, PyMuPDF4LLM + RapidOCR, and Qwen3.5 2B). Promoted standout
+      CPU/edge contenders into the main benchmark tables, computed strict empirical
+      Pareto dominance automatically (including Budget API beating Frontier API),
+      and verified LightOnOCR-2 1B empirically beats LightOnOCR-3 4B on ML Workstation.
+
+  - date: "2026-12-10"
     title: "Added classification, document parsing, and outperformed model disclosures"
     scope: "All 7 tasks (5 of 6 tiers complete)"
     summary: >-

@@ -265,6 +265,43 @@ export interface BenchmarksData {
   tasks: Record<string, TaskBenchmarkTable>;
 }
 
+export interface TeachingPick {
+  task: string;
+  task_name: string;
+  model_name: string;
+  model_id: string;
+  licence: string;
+  runtime: string;
+  download_size: string;
+  ram_needed: string;
+  assignment_scale: string;
+  assignment_time: string;
+  measured_score: string;
+  setup_command: string;
+  why: string;
+  caveat: string;
+  repo_url: string;
+}
+
+export interface TeachingComparisonRow {
+  task_name: string;
+  model_name: string;
+  score: string;
+  speed: string;
+  ram: string;
+  outcome: string;
+}
+
+export interface TeachingData {
+  schema_version: number;
+  last_checked: string;
+  target_hardware: string;
+  summary: string;
+  instructor_tips: string[];
+  picks: TeachingPick[];
+  comparisons?: TeachingComparisonRow[];
+}
+
 export interface GuideBundle {
   hardware: HardwareData;
   tasks: TasksData;
@@ -272,6 +309,7 @@ export interface GuideBundle {
   benchmarks: BenchmarksData;
   summarization: SummarizationData;
   captioning: CaptioningData;
+  teaching: TeachingData;
   changelog: ChangelogData;
 }
 
@@ -434,6 +472,90 @@ export function validateGuideData(bundle: GuideBundle, repoRoot: string = REPO_R
   return errors;
 }
 
+export function parseCostOrTime(raw: string): { kind: 'usd' | 'seconds'; value: number } | null {
+  const s = raw.trim();
+  const usd = s.match(/^\$([\d,.]+)$/);
+  if (usd) {
+    return { kind: 'usd', value: Number(usd[1].replace(/,/g, '')) };
+  }
+  const dur = s.match(/^([\d.]+)\s*(s|sec|min|hr|day|days)$/i);
+  if (dur) {
+    const num = Number(dur[1]);
+    const unit = dur[2].toLowerCase();
+    const mult =
+      unit === 's' || unit === 'sec'
+        ? 1
+        : unit === 'min'
+          ? 60
+          : unit === 'hr'
+            ? 3600
+            : 86400;
+    return { kind: 'seconds', value: num * mult };
+  }
+  return null;
+}
+
+/**
+ * Exact empirical Pareto dominance:
+ * - Same tier: directly measured on the exact same hardware/API tier.
+ * - Cross-tier API: anyone calling Frontier API can certainly call Budget API
+ *   at the exact measured USD cost.
+ * - Local hardware tiers are never extrapolated across GPUs; to check whether a
+ *   smaller model beats a larger-tier model, we benchmark it on that higher GPU.
+ */
+export function canDominateTier(dominatorTier: string, targetTier: string): boolean {
+  if (dominatorTier === targetTier) return true;
+  if (dominatorTier === 'budget_api' && targetTier === 'frontier_api') return true;
+  return false;
+}
+
+export function applyEmpiricalParetoDominance(
+  benchmarks: BenchmarksData,
+  tierMap: Map<string, HardwareTier>,
+): void {
+  for (const table of Object.values(benchmarks.tasks)) {
+    const parsed = table.rows.map((r) => parseCostOrTime(r.cost_or_time));
+    for (let i = 0; i < table.rows.length; i++) {
+      const target = table.rows[i];
+      const targetMetric = parsed[i];
+      if (!targetMetric) continue;
+
+      let bestIdx = -1;
+      for (let j = 0; j < table.rows.length; j++) {
+        if (i === j) continue;
+        const cand = table.rows[j];
+        const candMetric = parsed[j];
+        if (!candMetric || candMetric.kind !== targetMetric.kind) continue;
+        if (!canDominateTier(cand.tier, target.tier)) continue;
+
+        const betterOrEqScore = cand.score >= target.score;
+        const cheaperOrEq = candMetric.value <= targetMetric.value;
+        const strictlyBetter = cand.score > target.score || candMetric.value < targetMetric.value;
+        if (betterOrEqScore && cheaperOrEq && strictlyBetter) {
+          if (bestIdx === -1) {
+            bestIdx = j;
+          } else {
+            const prev = table.rows[bestIdx];
+            const prevMetric = parsed[bestIdx]!;
+            if (cand.score > prev.score || (cand.score === prev.score && candMetric.value < prevMetric.value)) {
+              bestIdx = j;
+            }
+          }
+        }
+      }
+
+      if (bestIdx !== -1) {
+        const winner = table.rows[bestIdx];
+        if (!target.dominated_by) {
+          const tierLabel = tierMap.get(winner.tier)?.short_name ?? winner.tier;
+          target.dominated_by =
+            winner.tier === target.tier ? winner.model_name : `${winner.model_name} (${tierLabel})`;
+        }
+      }
+    }
+  }
+}
+
 export function loadGuideData(): GuideBundle {
   const bundle: GuideBundle = {
     hardware: readYaml<HardwareData>('data/hardware.yaml'),
@@ -442,8 +564,12 @@ export function loadGuideData(): GuideBundle {
     benchmarks: readYaml<BenchmarksData>('data/benchmarks.yaml'),
     summarization: readYaml<SummarizationData>('data/summarization-examples.yaml'),
     captioning: readYaml<CaptioningData>('data/captioning-examples.yaml'),
+    teaching: readYaml<TeachingData>('data/teaching.yaml'),
     changelog: readYaml<ChangelogData>('data/changelog.yaml'),
   };
+
+  const tierMap = new Map(bundle.hardware.tiers.map((t) => [t.id, t]));
+  applyEmpiricalParetoDominance(bundle.benchmarks, tierMap);
 
   const errors = validateGuideData(bundle);
   if (errors.length > 0) {
@@ -481,6 +607,7 @@ export function buildJsonExport(bundle: GuideBundle, siteUrl: string) {
     benchmarks: bundle.benchmarks,
     summarization_examples: bundle.summarization,
     captioning_examples: bundle.captioning,
+    teaching_guide: bundle.teaching,
     changelog: bundle.changelog.entries,
   };
 }

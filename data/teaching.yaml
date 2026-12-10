@@ -1,0 +1,252 @@
+# Carte Model Guide — Teaching & Classroom Guide (8 GB CPU-Only Student Laptops)
+#
+# Dedicated standardized picks for professors and instructors who want every
+# student in a course to run the exact same local model on an 8 GB RAM laptop
+# with zero GPU, zero API keys, and zero gated Hugging Face logins.
+
+schema_version: 1
+last_checked: "2026-12-10"
+target_hardware: "8 GB RAM laptop (CPU-only, Windows / macOS / Linux)"
+summary: >-
+  One standardized local model per task that every student in a class can run on
+  an 8 GB CPU-only laptop without a GPU, API keys, or gated model logins. Kept
+  separate from the main research matrix because accuracy is lower and workloads
+  are sized for classroom assignments rather than 10k-item research batches.
+
+instructor_tips:
+  - "Pre-specify exact model IDs and batch_size=8 in starter notebooks so 8 GB Windows laptops stay under 4 GB of RAM with a browser and VS Code open."
+  - "Force float32 on CPU for PyTorch encoders (Granite R2, ModernBERT); several 2026 checkpoints default to bfloat16, which runs 5–10x slower on laptop CPUs."
+  - "Avoid gated Hugging Face repositories (such as EmbeddingGemma) and packages requiring xformers or system binaries (poppler) in large undergraduate courses."
+  - "Keep generative assignment sets small (20–50 abstracts or 10–20 PDF pages) so students on older dual-core laptops finish comfortably inside a 50-minute lab."
+  - "If a course already uses Ollama and prioritizes classification over nested JSON extraction, swap qwen3.5:2b for gemma4:e2b (71.1% vs 55.1% on BioRxiv-10) with num_ctx capped at 4096."
+
+picks:
+  - task: embeddings
+    task_name: "Text embeddings & retrieval"
+    model_name: "Granite Embedding Small R2"
+    model_id: "ibm-granite/granite-embedding-small-english-r2"
+    licence: "Apache-2.0 · Ungated"
+    runtime: "sentence-transformers (CPU)"
+    download_size: "95 MB"
+    ram_needed: "1.1 GB RAM"
+    assignment_scale: "1,000 passages"
+    assignment_time: "16 sec"
+    measured_score: "0.74 nDCG@10 (SciFact)"
+    setup_command: "pip install sentence-transformers"
+    why: >-
+      Outperforms OpenAI text-embedding-3-small (0.72) on SciFact with 8k context,
+      zero query prefixes, and 1.1 GB peak RAM on CPU.
+    caveat: >-
+      Pass batch_size=8 and model_kwargs={"torch_dtype": torch.float32}; batch_size=64
+      with 8k context spikes RAM to 6.8 GB, and default bfloat16 slows CPU inference.
+    repo_url: "https://huggingface.co/ibm-granite/granite-embedding-small-english-r2"
+
+  - task: image_embeddings
+    task_name: "Image embeddings"
+    model_name: "SigLIP 2 Base NaFlex"
+    model_id: "google/siglip2-base-patch16-naflex"
+    licence: "Apache-2.0 · Ungated"
+    runtime: "transformers (CPU)"
+    download_size: "1.5 GB"
+    ram_needed: "2.1 GB RAM"
+    assignment_scale: "500 images"
+    assignment_time: "14 sec"
+    measured_score: "0.35 nDCG@10 (ArXivQA)"
+    setup_command: "pip install transformers pillow torch"
+    why: >-
+      Native aspect-ratio patching preserves diagram text far better than fixed
+      224 px encoders (0.35 vs 0.23) while staying at 2.1 GB RAM on CPU.
+    caveat: >-
+      Good for teaching multimodal retrieval on photos and clean figures, but well
+      behind Qwen3-VL-Embedding (0.83–0.88) on dense scientific plots with tiny text.
+    repo_url: "https://huggingface.co/google/siglip2-base-patch16-naflex"
+
+  - task: extraction
+    task_name: "Information extraction"
+    model_name: "Qwen3.5 2B (Q4)"
+    model_id: "Qwen/Qwen3.5-2B (ollama: qwen3.5:2b)"
+    licence: "Apache-2.0 · Ungated"
+    runtime: "Ollama (CPU Q4)"
+    download_size: "2.5 GB"
+    ram_needed: "4 GB RAM"
+    assignment_scale: "50 abstracts"
+    assignment_time: "3–6 min"
+    measured_score: "10/10 flat schema · 34% nested F1"
+    setup_command: "ollama pull qwen3.5:2b"
+    why: >-
+      Reliable on flat 5–8 field abstract schemas (10/10 valid schema, 35/40 checks)
+      and more than doubles Gemma 4 E2B (16%) on nested ExtractBench documents.
+    caveat: >-
+      Keep assignment schemas flat and concise; deeply nested multi-table schemas
+      drop to 33.6% F1, and larger batches take too long on CPU-only laptops.
+    repo_url: "https://huggingface.co/Qwen/Qwen3.5-2B"
+
+  - task: classification
+    task_name: "Classification & labelling"
+    model_name: "ModernBERT-base Zero-Shot"
+    model_id: "MoritzLaurer/ModernBERT-base-zeroshot-v2.0"
+    licence: "Apache-2.0 · Ungated"
+    runtime: "transformers (CPU)"
+    download_size: "300 MB"
+    ram_needed: "1.4 GB RAM"
+    assignment_scale: "200 abstracts"
+    assignment_time: "87 sec"
+    measured_score: "57.7% Macro F1 (BioRxiv-10)"
+    setup_command: "pip install transformers torch"
+    why: >-
+      Pure-Python 149M NLI classifier that beats Qwen3.5 2B (55.1%) on 10-class
+      scientific abstracts using 1.4 GB RAM and no Ollama installation.
+    caveat: >-
+      Pass dtype=torch.float32 on CPU (default bfloat16 is 5–8x slower on laptop CPUs);
+      if students already run Ollama, gemma4:e2b scores 71.1% Macro F1.
+    repo_url: "https://huggingface.co/MoritzLaurer/ModernBERT-base-zeroshot-v2.0"
+
+  - task: document_parsing
+    task_name: "Document parsing"
+    model_name: "PyMuPDF4LLM + RapidOCR"
+    model_id: "pymupdf4llm 2.2 + rapidocr 3.10"
+    licence: "AGPL-3.0 / Apache-2.0"
+    runtime: "Python + ONNX (CPU)"
+    download_size: "115 MB"
+    ram_needed: "2.5 GB RAM"
+    assignment_scale: "20 PDF pages"
+    assignment_time: "35 sec"
+    measured_score: "30.4% (olmOCR-Bench-30)"
+    setup_command: "pip install pymupdf4llm rapidocr"
+    why: >-
+      Pure-Python install on Windows, macOS, and Linux that outputs structured
+      Markdown (68% multi-column, 29% tables) and runs local CPU OCR on scans.
+    caveat: >-
+      Drops LaTeX equations (0%) and struggles with noisy archival scans (22%); drop
+      rapidocr for 0.8 GB RAM on clean born-digital PDFs (28.6% pass rate).
+    repo_url: "https://github.com/pymupdf/RAG"
+
+  - task: summarization_captioning
+    task_name: "Summarization & image captioning"
+    model_name: "Qwen3.5 2B (Q4)"
+    model_id: "Qwen/Qwen3.5-2B (ollama: qwen3.5:2b)"
+    licence: "Apache-2.0 · Ungated"
+    runtime: "Ollama (CPU Q4)"
+    download_size: "2.5 GB (shared)"
+    ram_needed: "4 GB RAM"
+    assignment_scale: "10 docs or images"
+    assignment_time: "1–2 min"
+    measured_score: "4/4 docs & 4/4 figures tested"
+    setup_command: "ollama pull qwen3.5:2b"
+    why: >-
+      Natively multimodal checkpoint so students reuse one single Ollama download for
+      extraction, document summarization, and scientific figure captioning.
+    caveat: >-
+      Cap context to 4k–8k tokens on 8 GB machines; Gemma 4 E2B is comparable on
+      summaries and captions but its 128k default context can exceed 7 GB RAM if uncapped.
+    repo_url: "https://huggingface.co/Qwen/Qwen3.5-2B"
+
+comparisons:
+  - task_name: "Text embeddings"
+    model_name: "Granite Embedding Small R2 (47M)"
+    score: "0.74 nDCG@10"
+    speed: "64.6 pass/s (16s / 1k)"
+    ram: "1.1 GB"
+    outcome: "Classroom pick (3.2x faster than 149M)"
+  - task_name: "Text embeddings"
+    model_name: "Granite Embedding English R2 (149M)"
+    score: "0.75 nDCG@10"
+    speed: "20.3 pass/s (49s / 1k)"
+    ram: "1.6 GB"
+    outcome: "Stronger upgrade if extra CPU time is fine"
+  - task_name: "Text embeddings"
+    model_name: "BGE-small-en-v1.5 (33M)"
+    score: "0.71 nDCG@10"
+    speed: "78.5 pass/s (13s / 1k)"
+    ram: "1.9 GB"
+    outcome: "Lower accuracy and more RAM than Granite Small R2"
+  - task_name: "Text embeddings"
+    model_name: "EmbeddingGemma 300M"
+    score: "Not run"
+    speed: "Gated on HF"
+    ram: "—"
+    outcome: "Excluded: manual HF token login per student"
+  - task_name: "Text embeddings"
+    model_name: "Snowflake Arctic Embed M v2.0"
+    score: "Failed on CPU"
+    speed: "Crashes"
+    ram: "—"
+    outcome: "Excluded: requires xformers and hits remote-code IndexError"
+  - task_name: "Text embeddings"
+    model_name: "LiquidAI LFM2.5-Embedding-350M"
+    score: "Timed out (>8 min)"
+    speed: "Too slow"
+    ram: "—"
+    outcome: "Excluded: lacks CPU causal_conv1d kernel"
+  - task_name: "Text embeddings"
+    model_name: "Qwen3-Embedding-0.6B (fp32 CPU)"
+    score: "Timed out (>12 min)"
+    speed: "Too slow"
+    ram: "—"
+    outcome: "Excluded: 0.6B decoder too slow for CPU classrooms"
+  - task_name: "Image embeddings"
+    model_name: "SigLIP 2 Base NaFlex"
+    score: "0.35 nDCG@10"
+    speed: "36.5 img/s (14s / 500)"
+    ram: "2.1 GB"
+    outcome: "Classroom pick (fits 8 GB laptops easily)"
+  - task_name: "Image embeddings"
+    model_name: "SigLIP 2 So400m NaFlex"
+    score: "0.43 nDCG@10"
+    speed: "9.4 img/s (53s / 500)"
+    ram: "4.4 GB"
+    outcome: "Tight on 8 GB Windows laptops with browser open"
+  - task_name: "Image embeddings"
+    model_name: "SigLIP 2 Base 224"
+    score: "0.23 nDCG@10"
+    speed: "44.7 img/s (11s / 500)"
+    ram: "2.8 GB"
+    outcome: "Fixed 224 px crushes scientific figure labels"
+  - task_name: "Classification"
+    model_name: "ModernBERT-base Zero-Shot (149M)"
+    score: "57.7% Macro F1"
+    speed: "2.3 abs/s (87s / 200)"
+    ram: "1.4 GB"
+    outcome: "Classroom pick (pure Python, beats Qwen3.5 2B)"
+  - task_name: "Classification"
+    model_name: "Gemma 4 E2B (Ollama Q4)"
+    score: "71.1% Macro F1"
+    speed: "GPU-measured quality"
+    ram: "3–4 GB (capped ctx)"
+    outcome: "Best accuracy if class already uses Ollama"
+  - task_name: "Classification"
+    model_name: "Qwen3.5 2B (Ollama Q4)"
+    score: "55.1% Macro F1"
+    speed: "GPU-measured quality"
+    ram: "3–4 GB"
+    outcome: "Weaker on classification than ModernBERT-base and Gemma 4 E2B"
+  - task_name: "Extraction"
+    model_name: "Qwen3.5 2B"
+    score: "33.6% Short F1 · 10/10 flat"
+    speed: "GPU-measured quality"
+    ram: "3–4 GB (Q4)"
+    outcome: "Classroom pick (2.1x Gemma 4 E2B on nested schemas)"
+  - task_name: "Extraction"
+    model_name: "Gemma 4 E2B"
+    score: "16.0% Short F1 · 10/10 flat"
+    speed: "GPU-measured quality"
+    ram: "3–4 GB (Q4)"
+    outcome: "Much weaker on nested JSON schemas (5/8 valid JSON)"
+  - task_name: "Document parsing"
+    model_name: "PyMuPDF4LLM + RapidOCR"
+    score: "30.4% pass rate"
+    speed: "0.58 pg/s (35s / 20p)"
+    ram: "2.5 GB"
+    outcome: "Classroom pick (structured Markdown + local CPU OCR)"
+  - task_name: "Document parsing"
+    model_name: "PyMuPDF4LLM (no RapidOCR)"
+    score: "28.6% pass rate"
+    speed: "1.03 pg/s (19s / 20p)"
+    ram: "0.8 GB"
+    outcome: "Lighter option for born-digital PDFs only"
+  - task_name: "Document parsing"
+    model_name: "pdftotext (Poppler)"
+    score: "11.8% pass rate"
+    speed: "30.1 pg/s (1s / 20p)"
+    ram: "0.04 GB"
+    outcome: "Strips structure (0% multi-column, 0% tables) and needs system binary"

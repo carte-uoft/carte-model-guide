@@ -765,10 +765,10 @@ picks:
       reference_job_estimate: "4.6 hr"
     starter_script: "scripts/local/carte_gpu01.sbatch"
     runner_up:
-      model_name: "LightOnOCR-3 4B"
-      model_id: "lightonai/LightOnOCR-3-4B"
+      model_name: "LightOnOCR-2 1B"
+      model_id: "lightonai/LightOnOCR-2-1B"
       licence: "Apache-2.0"
-      tradeoff: "Faster (3.3 hr / 500 PDFs) and stronger on math (55% vs 48%), but keeps running headers verbatim."
+      tradeoff: "More than 2x faster (2.1 hr / 500 PDFs) with stronger math (62% vs 48%), beating LightOnOCR-3 4B in both speed and pass rate."
 
   - task: document_parsing
     tier: single_h100

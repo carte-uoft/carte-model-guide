@@ -57,6 +57,24 @@ tasks:
         secondary_label: "89% Recall@10"
         cost_or_time: "38 min"
         note: "13 hr on MacBook Pro"
+      - model_name: "Granite Embedding English R2"
+        model_id: "ibm-granite/granite-embedding-english-r2"
+        tier: laptop
+        is_pick: false
+        score: 0.754
+        score_display: "0.75"
+        secondary_label: "89% Recall@10"
+        cost_or_time: "1.4 hr"
+        note: "CPU-only · 1.6 GB RAM"
+      - model_name: "Granite Embedding Small R2"
+        model_id: "ibm-granite/granite-embedding-small-english-r2"
+        tier: laptop
+        is_pick: false
+        score: 0.745
+        score_display: "0.74"
+        secondary_label: "87% Recall@10"
+        cost_or_time: "26 min"
+        note: "CPU-only · 1.1 GB RAM"
       - model_name: "OpenAI text-embedding-3-small"
         model_id: "text-embedding-3-small"
         tier: budget_api
@@ -334,6 +352,15 @@ tasks:
         score_display: "74.5%"
         secondary_label: "75.5% acc · 100% valid"
         cost_or_time: "27 min"
+      - model_name: "Google Gemma 4 E2B"
+        model_id: "google/gemma-4-E2B-it"
+        tier: workstation
+        is_pick: false
+        score: 71.1
+        score_display: "71.1%"
+        secondary_label: "72.0% acc · 100% valid"
+        cost_or_time: "2 min"
+        note: "6x faster than 27B on 48 GB"
       - model_name: "ModernBERT-large Zero-Shot"
         model_id: "MoritzLaurer/ModernBERT-large-zeroshot-v2.0"
         tier: desktop_gpu
@@ -427,6 +454,14 @@ tasks:
         score_display: "60.2%"
         secondary_label: "55% math · 94% tables · 25% tiny"
         cost_or_time: "$13"
+      - model_name: "LightOnOCR-2 1B"
+        model_id: "lightonai/LightOnOCR-2-1B"
+        tier: workstation
+        is_pick: false
+        score: 59.6
+        score_display: "59.6%"
+        secondary_label: "62% math · 94% tables · 56% scans"
+        cost_or_time: "2.1 hr"
       - model_name: "LightOnOCR-3 4B"
         model_id: "lightonai/LightOnOCR-3-4B"
         tier: workstation
@@ -435,6 +470,14 @@ tasks:
         score_display: "57.8%"
         secondary_label: "55% math · 94% tables · keeps headers"
         cost_or_time: "3.3 hr"
+      - model_name: "LightOnOCR-3 1B"
+        model_id: "lightonai/LightOnOCR-3-1B"
+        tier: workstation
+        is_pick: false
+        score: 57.1
+        score_display: "57.1%"
+        secondary_label: "62% math · 94% tables · keeps headers"
+        cost_or_time: "2.4 hr"
       - model_name: "Qwen3.8 27B FP8"
         model_id: "Qwen/Qwen3.8-27B-FP8"
         tier: workstation

@@ -64,6 +64,21 @@ test('staleness detection flags picks older than stale_after_days', () => {
   assert.equal(isPickStale({ ...base, status: 'pending', last_checked: null }, 60, ref), false);
 });
 
+test('no recommended pick is Pareto-dominated in benchmarks', () => {
+  const guide = loadGuideData();
+  for (const [taskId, table] of Object.entries(guide.benchmarks.tasks)) {
+    for (const row of table.rows) {
+      if (row.is_pick) {
+        assert.equal(
+          row.dominated_by,
+          undefined,
+          `Recommended pick ${row.model_name} (${taskId} × ${row.tier}) is Pareto-dominated by ${row.dominated_by}`,
+        );
+      }
+    }
+  }
+});
+
 test('JSON and plain-text exports render cleanly', () => {
   const guide = loadGuideData();
   const siteUrl = 'https://carte-uoft.github.io/carte-model-guide/';
@@ -72,6 +87,7 @@ test('JSON and plain-text exports render cleanly', () => {
   assert.equal(json.title, 'Carte Model Guide');
   assert.equal(json.picks.length, guide.picks.picks.length);
   assert.equal(json.captioning_examples.inputs.length, guide.captioning.inputs.length);
+  assert.ok(json.teaching_guide.picks.length >= 6);
 
   const txt = buildPlainTextExport(guide, siteUrl);
   assert.match(txt, /# Carte Model Guide/);
