@@ -9,9 +9,7 @@ const guide = loadGuideData();
 const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main';
 
 const v1Tiers = guide.hardware.tiers.filter((t) => t.target === 'v1');
-const v2Tiers = guide.hardware.tiers.filter((t) => t.target !== 'v1');
 const v1Tasks = guide.tasks.tasks.filter((t) => t.target === 'v1');
-const v2Tasks = guide.tasks.tasks.filter((t) => t.target === 'v2');
 
 const tierMap = new Map(guide.hardware.tiers.map((t) => [t.id, t]));
 const pickByPair = new Map(guide.picks.picks.map((p) => [`${p.task}:${p.tier}`, p]));
@@ -117,9 +115,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                     {task.approach === 'side_by_side' ? (
                       <td colspan={v1Tiers.length}>
                         <a href={`#${task.id}`} class="matrix-cell-link">
-                          <span class="matrix-cell-model">Side-by-side unedited outputs</span>
+                          <span class="matrix-cell-model">Side-by-side outputs</span>
                           <span class="matrix-cell-meta">
-                            Reuses the language models tested for information extraction on shared openly licensed documents.
+                            Unedited summaries from the extraction models below.
                           </span>
                         </a>
                       </td>
@@ -161,10 +159,6 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               </tbody>
             </table>
           </div>
-
-          <p class="carte-small text-subtle matrix-footnote">
-            <strong>Planned for v2:</strong> {v2Tasks.map((t) => t.name).join(', ')} · {v2Tiers.map((t) => t.name).join(', ')}.
-          </p>
         </section>
 
         <!-- Embeddings & retrieval -->

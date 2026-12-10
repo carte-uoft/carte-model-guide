@@ -91,10 +91,6 @@ if (pick.resources.throughput) quickStats.push(pick.resources.throughput);
                 {pick.commercial_use === false && ' (non-commercial)'}
               </dd>
             </div>
-            <div>
-              <dt>{referenceLabel}</dt>
-              <dd>{pick.resources.reference_job_estimate ?? 'TBD'}</dd>
-            </div>
             {pick.embedding_specs && (pick.embedding_specs.dimensions || pick.embedding_specs.context_limit) && (
               <div>
                 <dt>Dimensions</dt>

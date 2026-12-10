@@ -18,7 +18,7 @@ tiers:
     short_name: Laptop
     category: local
     memory_gb: 24
-    memory_label: "24 GB unified memory"
+    memory_label: "24 GB unified"
     test_hardware: "Apple M4 Pro MacBook Pro (24 GB unified memory)"
     runtimes: ["mlx", "llama.cpp"]
     target: v1
@@ -29,7 +29,7 @@ tiers:
 
   - id: desktop_gpu
     name: Desktop GPU
-    short_name: Desktop 12 GB
+    short_name: Desktop GPU
     category: local
     memory_gb: 12
     memory_label: "12 GB VRAM"
@@ -42,7 +42,7 @@ tiers:
 
   - id: workstation
     name: Workstation
-    short_name: Workstation 48 GB
+    short_name: Workstation
     category: local
     memory_gb: 48
     memory_label: "48 GB VRAM"
@@ -73,7 +73,7 @@ tiers:
     short_name: Single H100
     category: alliance
     memory_gb: 80
-    memory_label: "80 GB HBM3"
+    memory_label: "80 GB"
     test_hardware: "Nibi (1x H100 SXM 80 GB)"
     runtimes: ["vllm", "sentence-transformers"]
     target: v1
@@ -103,7 +103,7 @@ tiers:
     short_name: Budget API
     category: api
     memory_gb: null
-    memory_label: "Commercial API"
+    memory_label: "Hosted"
     test_hardware: "Task-dependent low-cost commercial endpoint"
     runtimes: ["api"]
     target: v1
@@ -116,7 +116,7 @@ tiers:
     short_name: Frontier API
     category: api
     memory_gb: null
-    memory_label: "Commercial API"
+    memory_label: "Hosted"
     test_hardware: "Frontier commercial endpoint"
     runtimes: ["api"]
     target: v1

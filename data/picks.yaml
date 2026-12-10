@@ -54,7 +54,7 @@ picks:
     quirks: "Use --enforce-eager on 12 GB cards and runner=\"pooling\" on vLLM >= 0.34."
     smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: "10.2 / 12 GB VRAM"
+      memory_needed: "10.2 GB VRAM"
       throughput: "3,700 tok/s"
       tested_input_length: "Up to 4,096 tokens"
       reference_job_estimate: "~3.8 hr"
@@ -237,7 +237,7 @@ picks:
     quirks: "Disable multimodal profiling (limit_mm_per_prompt image/video=0) so it fits in 12 GB."
     smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: "10.0 / 12 GB VRAM"
+      memory_needed: "10.0 GB VRAM"
       throughput: "188 tok/s"
       tested_input_length: "Up to 9k tokens"
       reference_job_estimate: "~3.6 hr"
@@ -260,7 +260,7 @@ picks:
     quirks: "Cap --max-num-seqs at 64 on 48 GB; requires Ada, Hopper, or Blackwell for native FP8."
     smallest_good_tier: workstation
     resources:
-      memory_needed: "42.6 / 48 GB VRAM"
+      memory_needed: "42.6 GB VRAM"
       throughput: "223 tok/s"
       tested_input_length: "Up to 24k tokens"
       reference_job_estimate: "~2.9 hr"
