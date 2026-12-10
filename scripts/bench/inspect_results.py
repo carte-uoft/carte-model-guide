@@ -37,7 +37,14 @@ def main(paths: list[str]) -> None:
             speed = f"{summary['output_tokens_per_sec']} out tok/s"
 
         mem = summary.get("memory", {})
-        vram = f"{mem['nvidia_smi_used_gb']}/{mem['nvidia_smi_total_gb']} GB" if "nvidia_smi_used_gb" in mem else f"RSS {mem.get('process_max_rss_gb', '?')} GB"
+        if "nvidia_smi_used_gb" in mem:
+            vram = f"{mem['nvidia_smi_used_gb']}/{mem['nvidia_smi_total_gb']} GB"
+        elif "mlx_peak_gb" in mem:
+            vram = f"MLX {mem['mlx_peak_gb']} GB"
+        elif "mps_allocated_gb" in mem:
+            vram = f"MPS {mem['mps_allocated_gb']} GB (RSS {mem.get('process_max_rss_gb', '?')} GB)"
+        else:
+            vram = f"RSS {mem.get('process_max_rss_gb', '?')} GB"
         ref = summary.get("reference_job", {})
         ref_str = ref.get("cost_human") or ref.get("runtime_human") or "—"
         print(f"| `{f.name}` | {task} | {summary['tier']} | `{summary['model']}` | {qual} | {speed} | {summary['load_seconds']}s | {vram} | {ref_str} |")

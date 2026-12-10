@@ -123,6 +123,17 @@ def detect_peak_memory() -> dict[str, Any]:
             reserved_bytes = torch.cuda.max_memory_reserved()
             info["cuda_peak_allocated_gb"] = round(peak_bytes / (1024**3), 2)
             info["cuda_peak_reserved_gb"] = round(reserved_bytes / (1024**3), 2)
+        elif hasattr(torch, "mps") and torch.backends.mps.is_available():
+            info["mps_allocated_gb"] = round(torch.mps.current_allocated_memory() / (1024**3), 2)
+    except Exception:
+        pass
+
+    try:
+        import mlx.core as mx  # type: ignore
+
+        peak_mlx = mx.get_peak_memory()
+        if peak_mlx:
+            info["mlx_peak_gb"] = round(peak_mlx / (1024**3), 2)
     except Exception:
         pass
 
@@ -612,17 +623,28 @@ class TextGenerator:
                 template_kwargs.pop("enable_thinking", None)
                 prompt = self._mlx_tokenizer.apply_chat_template(messages, **template_kwargs)
 
-            text = mlx_generate(
-                self._mlx_model,
-                self._mlx_tokenizer,
-                prompt=prompt,
-                max_tokens=max_tokens,
-                verbose=False,
-            )
+            mlx_kwargs: dict[str, Any] = {
+                "prompt": prompt,
+                "max_tokens": max_tokens,
+                "verbose": False,
+            }
+            try:
+                from mlx_lm.sample_utils import make_sampler  # type: ignore
+
+                mlx_kwargs["sampler"] = make_sampler(temp=0.0)
+            except Exception:
+                pass
+            text = mlx_generate(self._mlx_model, self._mlx_tokenizer, **mlx_kwargs)
+            try:
+                in_tok = len(self._mlx_tokenizer.encode(prompt))
+                out_tok = len(self._mlx_tokenizer.encode(text))
+            except Exception:
+                in_tok = approx_tokens(prompt)
+                out_tok = approx_tokens(text)
             return {
                 "text": text,
-                "input_tokens": approx_tokens(prompt),
-                "output_tokens": approx_tokens(text),
+                "input_tokens": in_tok,
+                "output_tokens": out_tok,
                 "reasoning_tokens": 0,
                 "latency_sec": time.perf_counter() - t0,
             }
@@ -632,15 +654,28 @@ class TextGenerator:
             api_key = os.environ.get(args.api_key_env or "OPENAI_API_KEY", "")
             if not api_key and "127.0.0.1" not in base_url and "localhost" not in base_url:
                 raise RuntimeError(f"Set {args.api_key_env or 'OPENAI_API_KEY'} before running openai backend")
+            is_modern_openai = any(
+                args.model.startswith(p) for p in ("gpt-5", "gpt-6", "o1", "o3", "o4")
+            )
             payload: dict[str, Any] = {
                 "model": args.model,
-                "temperature": 0,
-                "max_tokens": max_tokens,
                 "messages": [
                     {"role": "system", "content": system_prompt},
                     {"role": "user", "content": user_prompt},
                 ],
             }
+            if is_modern_openai:
+                payload["max_completion_tokens"] = max_tokens
+                if args.reasoning_effort:
+                    payload["reasoning_effort"] = args.reasoning_effort
+                    if args.reasoning_effort == "none":
+                        payload["temperature"] = 0
+                elif args.disable_thinking:
+                    payload["reasoning_effort"] = "none"
+                    payload["temperature"] = 0
+            else:
+                payload["max_tokens"] = max_tokens
+                payload["temperature"] = 0
             if self.json_schema is not None:
                 payload["response_format"] = {
                     "type": "json_schema",
@@ -651,7 +686,17 @@ class TextGenerator:
                     },
                 }
             headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-            resp = http_post_json(f"{base_url}/chat/completions", payload, headers)
+            try:
+                resp = http_post_json(f"{base_url}/chat/completions", payload, headers)
+            except RuntimeError as exc:
+                # Some reasoning snapshots reject temperature or reasoning_effort="none".
+                if "HTTP 400" in str(exc) and ("temperature" in str(exc) or "reasoning_effort" in str(exc)):
+                    payload.pop("temperature", None)
+                    if "reasoning_effort" in str(exc):
+                        payload.pop("reasoning_effort", None)
+                    resp = http_post_json(f"{base_url}/chat/completions", payload, headers)
+                else:
+                    raise
             msg = resp["choices"][0]["message"]["content"]
             usage = resp.get("usage", {})
             comp_details = usage.get("completion_tokens_details") or {}
@@ -990,6 +1035,7 @@ def main() -> None:
     parser.add_argument("--query-prefix", default="", help="Optional instruction/prefix prepended to embedding queries.")
     parser.add_argument("--query-prompt-name", default=None, help="Optional sentence-transformers prompt_name for queries.")
     parser.add_argument("--disable-thinking", action="store_true", help="Disable reasoning/thinking mode when supported.")
+    parser.add_argument("--reasoning-effort", default=None, help="Optional OpenAI reasoning_effort (e.g. none, minimal, low, medium).")
     parser.add_argument("--trust-remote-code", action="store_true")
     parser.add_argument(
         "--vllm-extra-json",
