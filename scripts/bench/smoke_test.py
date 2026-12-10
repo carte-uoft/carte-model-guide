@@ -449,6 +449,8 @@ class TextGenerator:
                 llm_kwargs["dtype"] = args.dtype
             if args.kv_cache_dtype:
                 llm_kwargs["kv_cache_dtype"] = args.kv_cache_dtype
+            if args.max_num_seqs:
+                llm_kwargs["max_num_seqs"] = args.max_num_seqs
             if args.enforce_eager:
                 llm_kwargs["enforce_eager"] = True
             if args.tensor_parallel_size > 1:
@@ -461,6 +463,57 @@ class TextGenerator:
 
             self._mlx_model, self._mlx_tokenizer = mlx_load(args.model)
             self.load_seconds = time.perf_counter() - t0
+
+    def generate_batch(
+        self, system_prompt: str, user_prompts: list[str], max_tokens: int
+    ) -> tuple[list[dict[str, Any]], float]:
+        """Run a batch of prompts in one vLLM .chat() call when supported; else loop."""
+        if self.args.backend == "vllm" and len(user_prompts) > 1:
+            from vllm import SamplingParams  # type: ignore
+
+            sp_kwargs: dict[str, Any] = {"temperature": 0.0, "max_tokens": max_tokens}
+            if self.json_schema is not None:
+                try:
+                    from vllm.sampling_params import StructuredOutputsParams  # type: ignore
+
+                    sp_kwargs["structured_outputs"] = StructuredOutputsParams(json=self.json_schema)
+                except ImportError:
+                    from vllm.sampling_params import GuidedDecodingParams  # type: ignore
+
+                    sp_kwargs["guided_decoding"] = GuidedDecodingParams(json=self.json_schema)
+
+            conversations = [
+                [
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": up},
+                ]
+                for up in user_prompts
+            ]
+            chat_kwargs: dict[str, Any] = {}
+            if self.args.disable_thinking:
+                chat_kwargs["chat_template_kwargs"] = {"enable_thinking": False}
+
+            t0 = time.perf_counter()
+            outputs = self._vllm.chat(conversations, SamplingParams(**sp_kwargs), **chat_kwargs)  # type: ignore[union-attr]
+            wall_sec = time.perf_counter() - t0
+            per_item_sec = wall_sec / max(len(outputs), 1)
+            results = [
+                {
+                    "text": out.outputs[0].text,
+                    "input_tokens": len(out.prompt_token_ids),
+                    "output_tokens": len(out.outputs[0].token_ids),
+                    "reasoning_tokens": 0,
+                    "latency_sec": per_item_sec,
+                }
+                for out in outputs
+            ]
+            return results, wall_sec
+
+        results = []
+        t0 = time.perf_counter()
+        for up in user_prompts:
+            results.append(self.generate(system_prompt, up, max_tokens))
+        return results, time.perf_counter() - t0
 
     def generate(self, system_prompt: str, user_prompt: str, max_tokens: int) -> dict[str, Any]:
         args = self.args
@@ -682,6 +735,7 @@ def run_extraction(args: argparse.Namespace) -> dict[str, Any]:
         "quantization": args.quantization,
         "disable_thinking": args.disable_thinking,
         "max_tokens": args.max_tokens,
+        "batched": args.batched,
     }
     input_hash = sha256_json([sha256_file(fixture_path), sha256_file(schema_path)])
     output_path = Path(args.output)
@@ -704,11 +758,24 @@ def run_extraction(args: argparse.Namespace) -> dict[str, Any]:
     sanity_total = 0
     processed_now = 0
 
-    for row in rows:
+    pending_rows = [row for row in rows if str(row["id"]) not in completed]
+    if args.batched and pending_rows:
+        batch_results, wall_sec = gen.generate_batch(
+            EXTRACTION_SYSTEM_PROMPT,
+            [schema_prompt + r["text"] for r in pending_rows],
+            args.max_tokens,
+        )
+        pairs = list(zip(pending_rows, batch_results))
+        total_sec = wall_sec
+    else:
+        pairs = []
+        for row in pending_rows:
+            res = gen.generate(EXTRACTION_SYSTEM_PROMPT, schema_prompt + row["text"], args.max_tokens)
+            total_sec += res["latency_sec"]
+            pairs.append((row, res))
+
+    for row, res in pairs:
         item_id = str(row["id"])
-        if item_id in completed:
-            continue
-        res = gen.generate(EXTRACTION_SYSTEM_PROMPT, schema_prompt + row["text"], args.max_tokens)
         cleaned = strip_code_fences(res["text"])
         parsed = None
         parse_error = None
@@ -729,7 +796,6 @@ def run_extraction(args: argparse.Namespace) -> dict[str, Any]:
         total_in += res["input_tokens"]
         total_out += res["output_tokens"]
         total_reasoning += res["reasoning_tokens"]
-        total_sec += res["latency_sec"]
         processed_now += 1
 
         append_jsonl(
@@ -797,6 +863,7 @@ def run_summarization(args: argparse.Namespace) -> dict[str, Any]:
         "quantization": args.quantization,
         "disable_thinking": args.disable_thinking,
         "max_tokens": args.max_tokens,
+        "batched": args.batched,
     }
     output_path = Path(args.output)
     completed = ensure_jsonl_header(output_path, cfg, sha256_file(fixture_path))
@@ -809,20 +876,32 @@ def run_summarization(args: argparse.Namespace) -> dict[str, Any]:
     total_sec = 0.0
     processed_now = 0
 
-    for row in rows:
-        item_id = str(row["id"])
-        if item_id in completed:
-            continue
-        res = gen.generate(
+    pending_rows = [row for row in rows if str(row["id"]) not in completed]
+    if args.batched and pending_rows:
+        batch_results, wall_sec = gen.generate_batch(
             "You are a concise technical research assistant.",
-            f"{SUMMARIZATION_PROMPT}\n\nDocument:\n{row['text']}",
+            [f"{SUMMARIZATION_PROMPT}\n\nDocument:\n{r['text']}" for r in pending_rows],
             args.max_tokens,
         )
+        pairs = list(zip(pending_rows, batch_results))
+        total_sec = wall_sec
+    else:
+        pairs = []
+        for row in pending_rows:
+            res = gen.generate(
+                "You are a concise technical research assistant.",
+                f"{SUMMARIZATION_PROMPT}\n\nDocument:\n{row['text']}",
+                args.max_tokens,
+            )
+            total_sec += res["latency_sec"]
+            pairs.append((row, res))
+
+    for row, res in pairs:
+        item_id = str(row["id"])
         cleaned = strip_code_fences(res["text"])
         total_in += res["input_tokens"]
         total_out += res["output_tokens"]
         total_reasoning += res["reasoning_tokens"]
-        total_sec += res["latency_sec"]
         processed_now += 1
 
         append_jsonl(
@@ -890,7 +969,9 @@ def main() -> None:
     parser.add_argument("--quantization", default=None, help="vLLM quantization flag (e.g. awq, fp8).")
     parser.add_argument("--dtype", default=None, help="vLLM dtype override (e.g. bfloat16, float16).")
     parser.add_argument("--kv-cache-dtype", default=None, help="vLLM KV cache dtype (e.g. fp8, nvfp4, auto).")
+    parser.add_argument("--max-num-seqs", type=int, default=64, help="vLLM max_num_seqs (default 64; avoids Mamba cache block errors).")
     parser.add_argument("--enforce-eager", action="store_true", help="Disable CUDA graph capture in vLLM to save VRAM.")
+    parser.add_argument("--batched", action="store_true", help="Submit all pending prompts in one vLLM batch call.")
     parser.add_argument("--max-model-len", type=int, default=8192)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.90)
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
