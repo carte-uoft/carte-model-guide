@@ -1,10 +1,4 @@
 # Carte Model Guide — Model Recommendations
-#
-# Status values:
-#   - tested:            Tested by Carte on this exact tier
-#   - expected_to_work:  Same weights and runtime verified on a smaller/sibling tier
-#   - pending:           In v1 scope; awaiting test
-#   - unavailable:       Withdrawn, deprecated, or not feasible on this tier
 
 schema_version: 1
 stale_after_days: 60
@@ -23,12 +17,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "sentence-transformers (MPS)"
-    why: >-
-      Strongest local retrieval quality on a laptop (0.79 nDCG@10 on BEIR
-      SciFact, ahead of OpenAI text-embedding-3-large). Practical up to ~20k
-      passages; move to a GPU or Budget API for larger corpora.
-    quirks: >-
-      Use prompt_name="query" for queries only, not documents.
+    why: "Strongest local retrieval on a laptop; switch to a GPU or API above ~20k passages."
+    quirks: "Pass prompt_name=\"query\" for queries only, not documents."
     smallest_good_tier: laptop
     resources:
       memory_needed: "7.6 GB MPS"
@@ -46,9 +36,7 @@ picks:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
       licence: "MIT"
-      tradeoff: >-
-        4x faster (~13 hr / 100k) in 1.1 GB RAM at 0.76 nDCG@10. Better choice
-        on 8–16 GB laptops or larger local runs.
+      tradeoff: "4x faster in 1.1 GB RAM; better on 8–16 GB laptops."
 
   - task: embeddings
     tier: desktop_gpu
@@ -62,12 +50,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: >-
-      Same 0.79 nDCG@10 scientific retrieval quality as the laptop pick, running
-      14x faster on a 12 GB GPU. Fits cleanly in VRAM with no quantization.
-    quirks: >-
-      Use --enforce-eager on 12 GB cards, runner="pooling" on vLLM >= 0.34, and
-      the query instruction prefix on queries only.
+    why: "High-accuracy local embeddings in 12 GB with no quantization."
+    quirks: "Use --enforce-eager on 12 GB cards and runner=\"pooling\" on vLLM >= 0.34."
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "10.2 / 12 GB VRAM"
@@ -84,9 +68,7 @@ picks:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
       licence: "MIT"
-      tradeoff: >-
-        6x faster (~38 min / 100k, 1024d) at 0.76 nDCG@10. Pick it for
-        million-scale indexing on a 12 GB card.
+      tradeoff: "6x faster (~38 min / 100k); best for million-scale indexing on 12 GB."
 
   - task: embeddings
     tier: workstation
@@ -100,15 +82,11 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: >-
-      Top local embedding model on 48 GB (0.79 nDCG@10 on SciFact, ~75.2 MTEB
-      English v2), indexing 100k passages in under an hour.
-    quirks: >-
-      Supports Matryoshka truncation from 4096d down to 512–1024d if index size
-      is tight. Prepend the query prefix to queries only.
+    why: "Best local embedding model on 48 GB, indexing 100k passages in under an hour."
+    quirks: "Truncate vectors from 4096d to 512–1024d (Matryoshka) if index size matters."
     smallest_good_tier: workstation
     resources:
-      memory_needed: "~16 GB weights (42 GB vLLM)"
+      memory_needed: "~16 GB weights"
       throughput: "14,000 tok/s"
       tested_input_length: "Up to 4,096 tokens"
       reference_job_estimate: "~54 min"
@@ -132,7 +110,7 @@ picks:
     commercial_use: null
     quantization: null
     runtime: "vLLM"
-    why: "Awaiting Nibi H100 comparison of Harrier-OSS v1 27B and Qwen3-Embedding-8B."
+    why: "Testing Harrier-OSS v1 27B vs Qwen3-Embedding-8B on Nibi."
     quirks: null
     smallest_good_tier: null
     resources:
@@ -161,19 +139,15 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "Batch 128 texts/request; Batch API halves price"
-    why: >-
-      Simplest low-cost hosted option (~$1 per 100k passages, 0.72 nDCG@10 on
-      SciFact) with zero local setup. Use local Qwen3-Embedding or Frontier
-      Gemini Embedding 2 if recall matters more than convenience.
-    quirks: >-
-      8,191-token limit per input. OpenAI Batch API cuts cost in half (~$0.50).
+    why: "Lowest-effort hosted option when convenience matters more than peak recall."
+    quirks: "8,191-token limit per input; Batch API cuts cost in half."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
       throughput: "27,400 tok/s"
       tested_input_length: "Up to 8,191 tokens"
       reference_job_estimate: "~$1.00"
-      api_pricing: "$0.02 / 1M tokens (50% off Batch)"
+      api_pricing: "$0.02 / 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
     embedding_specs:
       dimensions: 1536
@@ -196,20 +170,15 @@ picks:
     quantization: null
     runtime: "Gemini API"
     api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY; Batch API 50% off"
-    why: >-
-      Clear retrieval leader across every model tested (0.90 nDCG@10 on SciFact,
-      +11 points ahead of text-embedding-3-large and Qwen3-Embedding-8B). Also
-      natively multimodal.
-    quirks: >-
-      Set taskType to RETRIEVAL_DOCUMENT vs RETRIEVAL_QUERY. Requires billing
-      enabled on Google AI Studio (Free Tier caps at 100 RPM).
+    why: "Highest retrieval accuracy of any model we tested, plus native multimodal support."
+    quirks: "Set taskType for documents vs queries; requires billing enabled on Google AI Studio."
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
       throughput: "17,700 tok/s"
       tested_input_length: "Up to 8,192 tokens"
       reference_job_estimate: "~$10"
-      api_pricing: "$0.20 / 1M tokens (50% off Batch)"
+      api_pricing: "$0.20 / 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
     embedding_specs:
       dimensions: 3072
@@ -221,8 +190,7 @@ picks:
       model_name: "OpenAI text-embedding-3-large"
       model_id: "text-embedding-3-large"
       licence: "Commercial API"
-      tradeoff: >-
-        Cheaper (~$6.50 / 100k) and faster if already on OpenAI, at 0.78 nDCG@10.
+      tradeoff: "Cheaper (~$6.50 / 100k) and faster if already on OpenAI."
 
   # ---- Information extraction (v1) -------------------------------------
   - task: extraction
@@ -237,13 +205,8 @@ picks:
     commercial_use: true
     quantization: "4-bit QAT"
     runtime: "mlx-lm"
-    why: >-
-      Fast sparse MoE (4B active) that reached 84% F1 on ExtractBench-Text — 16
-      points ahead of Qwen3.5 9B on pre-extracted text and 33% faster on Apple
-      Silicon.
-    quirks: >-
-      Needs a 24 GB Mac (~14.6 GB peak memory). Over-extracts optional fields
-      more often than Qwen; weaker on raw PDF image OCR.
+    why: "Fastest and most accurate local text-extraction model that fits a 24 GB Mac."
+    quirks: "Uses ~14.6 GB unified RAM; over-extracts optional fields more often than Qwen."
     smallest_good_tier: laptop
     resources:
       memory_needed: "14.6 GB MLX peak"
@@ -256,9 +219,7 @@ picks:
       model_name: "Qwen3.5 9B (4-bit MLX)"
       model_id: "mlx-community/Qwen3.5-9B-4bit"
       licence: "Apache-2.0"
-      tradeoff: >-
-        Uses half the memory (8 GB peak, fits 16 GB Macs) with stricter null
-        abstention, at 68% F1 on complex schemas.
+      tradeoff: "Uses half the RAM (8 GB, fits 16 GB Macs) with stricter null handling."
 
   - task: extraction
     tier: desktop_gpu
@@ -272,13 +233,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: >-
-      Good for flat abstract schemas on 12 GB GPUs (10/10 schema compliance,
-      ~3.6 hr / 10k). Accuracy drops sharply on deeply nested tables (48% Short
-      F1) — step up to a larger GPU or Budget API for complex schemas.
-    quirks: >-
-      Disable multimodal profiling (limit_mm_per_prompt image/video=0) so it
-      fits in 12 GB. Larger 9B W4A16 models leave too little KV cache on 12 GB.
+    why: "Works for simple flat schemas; step up to a larger GPU or Budget API for nested tables."
+    quirks: "Disable multimodal profiling (limit_mm_per_prompt image/video=0) so it fits in 12 GB."
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "10.0 / 12 GB VRAM"
@@ -300,13 +256,8 @@ picks:
     commercial_use: true
     quantization: "FP8"
     runtime: "vLLM"
-    why: >-
-      Most accurate local extraction model on 48 GB (86% F1 on ExtractBench-Text,
-      #1 open-weights on official ExtractBench at 90.7%) and runs on stable
-      vLLM without nightlies.
-    quirks: >-
-      Cap --max-num-seqs at 64 on 48 GB to avoid a Mamba cache error. Requires
-      Ada, Hopper, or Blackwell GPU for native FP8.
+    why: "Most accurate local model on 48 GB, especially on multi-page documents."
+    quirks: "Cap --max-num-seqs at 64 on 48 GB; requires Ada, Hopper, or Blackwell for native FP8."
     smallest_good_tier: workstation
     resources:
       memory_needed: "42.6 / 48 GB VRAM"
@@ -318,9 +269,7 @@ picks:
       model_name: "Qwen4 35B-A3B FP8"
       model_id: "Qwen/Qwen4-35B-A3B-FP8"
       licence: "Apache-2.0"
-      tradeoff: >-
-        Nearly 2x faster (~89 min / 10k) and stronger on short docs (87% vs
-        85%), but trails on multi-page docs (79% vs 87%) and needs vLLM nightly.
+      tradeoff: "Nearly 2x faster (~89 min / 10k) and strong on short docs, but requires vLLM nightly."
 
   - task: extraction
     tier: single_h100
@@ -334,7 +283,7 @@ picks:
     commercial_use: null
     quantization: null
     runtime: "vLLM"
-    why: "Awaiting Nibi H100 run for Qwen3.8 27B FP8 on Alliance vLLM."
+    why: "Testing Qwen3.8 27B FP8 on Nibi."
     quirks: null
     smallest_good_tier: null
     resources:
@@ -358,29 +307,22 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), reasoning_effort=none"
-    why: >-
-      Best value across all tiers: 88% F1 on ExtractBench-Text (ahead of every
-      local 27B–35B model) for ~$2.23 per 10k abstracts with zero reasoning
-      overhead.
-    quirks: >-
-      Use max_completion_tokens instead of max_tokens. Pass service_tier="flex"
-      or use Batch API for 50% off.
+    why: "Best value overall: beats every local model we tested for pennies per thousand documents."
+    quirks: "Use max_completion_tokens (not max_tokens); Flex or Batch cuts cost by 50%."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
       throughput: "30–80 tok/s"
       tested_input_length: "Up to ~12k tokens"
       reference_job_estimate: "~$2.23"
-      api_pricing: "$0.10 / $0.50 per 1M (50% off Flex/Batch)"
+      api_pricing: "$0.10 / $0.50 per 1M (50% off Flex)"
       pricing_checked: "2026-12-10"
     starter_script: "scripts/api/run_api_smoke.sh"
     runner_up:
       model_name: "Anthropic Claude Haiku 5.5"
       model_id: "claude-haiku-5-5"
       licence: "Commercial API"
-      tradeoff: >-
-        Slightly higher accuracy (90% F1) at the same nominal rate, but bills
-        3.5x more output tokens for thinking and truncates unless max_tokens >= 16k.
+      tradeoff: "Slightly higher accuracy, but bills 3.5x more output tokens and needs max_tokens >= 16k."
 
   - task: extraction
     tier: frontier_api
@@ -395,26 +337,19 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), max_completion_tokens=4096"
-    why: >-
-      Highest accuracy across all 14 models tested (92.5% F1, 93% on multi-page
-      docs) — beating $8/$40 flagships (GPT-6.2 Astra, Claude Fable 5.2) at a
-      quarter of the price.
-    quirks: >-
-      Only worth the ~20x jump over Budget API on complex multi-page schemas.
-      Use service_tier="flex" or Batch API for 50% off.
+    why: "Top accuracy on complex multi-page documents, beating $8/$40 flagships at a quarter of the price."
+    quirks: "Worth the jump over Budget API mainly for dense multi-page schemas; 50% off on Flex/Batch."
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
       throughput: "32–75 tok/s"
       tested_input_length: "Up to ~12k tokens"
       reference_job_estimate: "~$45"
-      api_pricing: "$2.00 / $10.00 per 1M (50% off Flex/Batch)"
+      api_pricing: "$2.00 / $10.00 per 1M (50% off Flex)"
       pricing_checked: "2026-12-10"
     starter_script: "scripts/api/run_api_smoke.sh"
     runner_up:
       model_name: "Anthropic Claude Opus 5.5"
       model_id: "claude-opus-5-5"
       licence: "Commercial API"
-      tradeoff: >-
-        Matches Sol at 92% F1 ($4 / $20 std, 50% off Batch). Use native
-        output_config json_schema, omit temperature, and set max_tokens >= 16k.
+      tradeoff: "Matches Sol at 2x the price; use output_config json_schema and max_tokens >= 16k."

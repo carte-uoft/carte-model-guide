@@ -172,20 +172,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">{embeddingsTask.name}</h2>
             <p class="carte-body">
-              {embeddingsTask.job}. Estimates are per <strong>100k passages</strong> (500 tokens each).{' '}
-              {embeddingsTask.benchmarks && embeddingsTask.benchmarks.length > 0 && (
-                <>
-                  Benchmarks:{' '}
-                  {embeddingsTask.benchmarks.map((b, i) => (
-                    <>
-                      {i > 0 && ' · '}
-                      <a href={b.url} target="_blank" rel="noopener noreferrer" class="inline-link">
-                        {b.name}
-                      </a>
-                    </>
-                  ))}.
-                </>
-              )}
+              Vectorize text for search and clustering. Estimates are per 100k passages.
             </p>
           </div>
 
@@ -214,20 +201,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">{extractionTask.name}</h2>
             <p class="carte-body">
-              {extractionTask.job}. Estimates are per <strong>10k abstracts</strong> (500 in / 200 out).{' '}
-              {extractionTask.benchmarks && extractionTask.benchmarks.length > 0 && (
-                <>
-                  Benchmarks:{' '}
-                  {extractionTask.benchmarks.map((b, i) => (
-                    <>
-                      {i > 0 && ' · '}
-                      <a href={b.url} target="_blank" rel="noopener noreferrer" class="inline-link">
-                        {b.name}
-                      </a>
-                    </>
-                  ))}.
-                </>
-              )}
+              Extract structured JSON fields from text. Estimates are per 10k abstracts.
             </p>
           </div>
 
@@ -256,8 +230,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Summarization examples</h2>
             <p class="carte-body">
-              Unedited outputs from the recommended extraction models on shared documents. Estimates
-              are per <strong>1k reports</strong> (10k in / 500 out).
+              Unedited summaries on shared documents. Estimates are per 1k reports.
             </p>
           </div>
 

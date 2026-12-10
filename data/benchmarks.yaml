@@ -13,8 +13,7 @@ tasks:
     metric_label: "nDCG@10"
     unit_label: "Per 100k passages"
     scale_max: 1.0
-    description: >-
-      300 scientific claim queries against 5,183 PubMed abstracts. Higher is better.
+    description: "300 scientific claims against 5,183 PubMed abstracts."
     rows:
       - model_name: "Google Gemini Embedding 2"
         model_id: "gemini-embedding-2"
@@ -73,9 +72,7 @@ tasks:
     metric_label: "Value F1"
     unit_label: "Per 10k abstracts"
     scale_max: 100
-    description: >-
-      15 real ExtractBench documents (8 short, 7 multi-page medium; 915 nested
-      gold fields) pre-extracted with pdftotext so every model sees identical text.
+    description: "15 real documents from ExtractBench (text extracted with pdftotext)."
     rows:
       - model_name: "OpenAI GPT-6.2 Sol"
         model_id: "gpt-6.2-sol"

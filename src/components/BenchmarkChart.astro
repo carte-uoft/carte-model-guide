@@ -14,13 +14,13 @@ const hasExtras = sortedRows.length > pickRows.length;
 
 <div class="bench-block">
   <div class="bench-head">
-    <h3 class="carte-h4">Relative performance ({table.benchmark_name})</h3>
-    <p class="carte-small text-muted">
-      {table.description}{' '}
+    <h3 class="carte-h4">
+      Relative performance ·{' '}
       <a href={table.benchmark_url} target="_blank" rel="noopener noreferrer" class="inline-link">
-        Dataset
+        {table.benchmark_name}
       </a>
-    </p>
+    </h3>
+    <p class="carte-small text-muted">{table.description}</p>
   </div>
 
   <div class="table-scroll" tabindex="0" role="region" aria-label={`Relative performance of recommended picks on ${table.benchmark_name}`}>
