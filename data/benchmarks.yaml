@@ -142,6 +142,7 @@ tasks:
         score_display: "92.2%"
         secondary_label: "91% short · 93% med"
         cost_or_time: "$89"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "OpenAI GPT-6.2 Astra"
         model_id: "gpt-6.2-astra"
         tier: frontier_api
@@ -150,6 +151,7 @@ tasks:
         score_display: "91.2%"
         secondary_label: "92% short · 91% med"
         cost_or_time: "$178"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "OpenAI GPT-6.1 Terra"
         model_id: "gpt-6.1-terra"
         tier: frontier_api
@@ -167,6 +169,7 @@ tasks:
         secondary_label: "92% short · 88% med"
         cost_or_time: "$250"
         note: "2.4x billed output tokens"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "Anthropic Claude Sonnet 5.5"
         model_id: "claude-sonnet-5-5"
         tier: frontier_api
@@ -175,6 +178,7 @@ tasks:
         score_display: "89.7%"
         secondary_label: "92% short · 87% med"
         cost_or_time: "$45"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "Anthropic Claude Haiku 5.5"
         model_id: "claude-haiku-5-5"
         tier: budget_api
@@ -193,6 +197,7 @@ tasks:
         secondary_label: "91% short · 87% med"
         cost_or_time: "$104"
         note: "5x thinking token cost"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "OpenAI GPT-6 Luna"
         model_id: "gpt-6-luna"
         tier: budget_api
@@ -210,6 +215,7 @@ tasks:
         secondary_label: "91% short · 84% med"
         cost_or_time: "$320"
         note: "10x thinking token cost"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "Qwen3.8 27B FP8"
         model_id: "Qwen/Qwen3.8-27B-FP8"
         tier: workstation
@@ -227,6 +233,7 @@ tasks:
         secondary_label: "93% short · 73% med"
         cost_or_time: "$300"
         note: "6.8x thinking tok; 14/15 JSON"
+        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "Gemma 4 26B-A4B (MXFP4)"
         model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
         tier: laptop
@@ -252,6 +259,7 @@ tasks:
         score_display: "67.7%"
         secondary_label: "67% short · 69% med"
         cost_or_time: "21.4 hr"
+        dominated_by: "Gemma 4 26B-A4B (24 GB Mac)"
       - model_name: "Qwen3.5 4B (BF16)"
         model_id: "Qwen/Qwen3.5-4B"
         tier: desktop_gpu
@@ -260,3 +268,87 @@ tasks:
         score_display: "47.7%"
         secondary_label: "Short split only (6/8 JSON)"
         cost_or_time: "3.6 hr"
+
+  classification:
+    benchmark_name: "BioRxiv-10"
+    benchmark_url: "https://huggingface.co/datasets/mteb/biorxiv-clustering-p2p"
+    metric_label: "Macro F1"
+    unit_label: "Approx. per 10k abstracts"
+    scale_max: 100
+    description: "200 scientific abstracts across 10 overlapping bioRxiv disciplines."
+    rows:
+      - model_name: "OpenAI GPT-6.2 Sol"
+        model_id: "gpt-6.2-sol"
+        tier: frontier_api
+        is_pick: true
+        score: 82.4
+        score_display: "82.4%"
+        secondary_label: "82.5% acc · 100% valid"
+        cost_or_time: "$12"
+      - model_name: "Anthropic Claude Opus 5.5"
+        model_id: "claude-opus-5-5"
+        tier: frontier_api
+        is_pick: false
+        score: 80.0
+        score_display: "80.0%"
+        secondary_label: "78.0% acc · 94% valid"
+        cost_or_time: "$31"
+        dominated_by: "OpenAI GPT-6.2 Sol"
+      - model_name: "Qwen3.8 27B FP8"
+        model_id: "Qwen/Qwen3.8-27B-FP8"
+        tier: workstation
+        is_pick: true
+        score: 79.9
+        score_display: "79.9%"
+        secondary_label: "80.0% acc · 100% valid"
+        cost_or_time: "12 min"
+      - model_name: "Gemma 4 26B-A4B (MXFP4)"
+        model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+        tier: laptop
+        is_pick: true
+        score: 76.5
+        score_display: "76.5%"
+        secondary_label: "77.0% acc · 100% valid"
+        cost_or_time: "2.2 hr"
+      - model_name: "Anthropic Claude Haiku 5.5"
+        model_id: "claude-haiku-5-5"
+        tier: budget_api
+        is_pick: false
+        score: 76.3
+        score_display: "76.3%"
+        secondary_label: "76.0% acc · 100% valid"
+        cost_or_time: "$1.50"
+      - model_name: "OpenAI GPT-6 Luna"
+        model_id: "gpt-6-luna"
+        tier: budget_api
+        is_pick: true
+        score: 75.4
+        score_display: "75.4%"
+        secondary_label: "76.0% acc · 100% valid"
+        cost_or_time: "$0.81"
+      - model_name: "Qwen3.5 4B (BF16)"
+        model_id: "Qwen/Qwen3.5-4B"
+        tier: desktop_gpu
+        is_pick: true
+        score: 74.5
+        score_display: "74.5%"
+        secondary_label: "75.5% acc · 100% valid"
+        cost_or_time: "27 min"
+      - model_name: "ModernBERT-large Zero-Shot"
+        model_id: "MoritzLaurer/ModernBERT-large-zeroshot-v2.0"
+        tier: desktop_gpu
+        is_pick: false
+        score: 66.4
+        score_display: "66.4%"
+        secondary_label: "68.0% acc · 1.9 GB VRAM"
+        cost_or_time: "35 min"
+        dominated_by: "Qwen3.5 4B (Gaming PC)"
+      - model_name: "ModernBERT-large Zero-Shot"
+        model_id: "MoritzLaurer/ModernBERT-large-zeroshot-v2.0"
+        tier: laptop
+        is_pick: false
+        score: 66.0
+        score_display: "66.0%"
+        secondary_label: "67.5% acc · 2.0 GB MPS"
+        cost_or_time: "1.5 hr"
+        note: "Fits 8–16 GB Macs"

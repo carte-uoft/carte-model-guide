@@ -10,6 +10,7 @@ const { table, tierMap } = Astro.props;
 const sortedRows = [...table.rows].sort((a, b) => b.score - a.score);
 const pickRows = sortedRows.filter((r) => r.is_pick);
 const hasExtras = sortedRows.length > pickRows.length;
+const hasDominated = sortedRows.some((r) => Boolean(r.dominated_by));
 ---
 
 <div class="bench-block">
@@ -68,6 +69,11 @@ const hasExtras = sortedRows.length > pickRows.length;
         Compare all {sortedRows.length} tested models
       </summary>
       <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`All ${sortedRows.length} models tested on ${table.benchmark_name}`}>
+        {hasDominated && (
+          <p class="bench-dom-legend">
+            Shaded rows are outperformed by a faster or cheaper model with a higher score.
+          </p>
+        )}
         <table class="carte-table bench-table">
           <thead>
             <tr>
@@ -81,11 +87,24 @@ const hasExtras = sortedRows.length > pickRows.length;
             {sortedRows.map((row) => {
               const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
               const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+              const isDom = Boolean(row.dominated_by);
+              const rowClass = row.is_pick
+                ? 'bench-row--pick'
+                : isDom
+                  ? 'bench-row--dominated'
+                  : undefined;
+              const barClass = row.is_pick
+                ? 'bench-bar-fill bench-bar-fill--pick'
+                : isDom
+                  ? 'bench-bar-fill bench-bar-fill--dominated'
+                  : 'bench-bar-fill';
               return (
-                <tr data-tier={row.tier} class={row.is_pick ? 'bench-row--pick' : undefined}>
+                <tr data-tier={row.tier} class={rowClass}>
                   <td>
                     <span class="bench-model-name">{row.model_name}</span>
                     {row.is_pick && <span class="bench-pick-tag">Pick</span>}
+                    {isDom && <span class="bench-dom-tag">Outperformed</span>}
+                    {isDom && <span class="bench-note">Beaten by {row.dominated_by}</span>}
                     {row.note && <span class="bench-note">{row.note}</span>}
                   </td>
                   <td>
@@ -98,7 +117,7 @@ const hasExtras = sortedRows.length > pickRows.length;
                     <div class="bench-bar-row">
                       <div class="bench-bar-track" aria-hidden="true">
                         <div
-                          class={row.is_pick ? 'bench-bar-fill bench-bar-fill--pick' : 'bench-bar-fill'}
+                          class={barClass}
                           style={`width: ${pct.toFixed(1)}%`}
                         />
                       </div>

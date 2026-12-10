@@ -536,70 +536,75 @@ picks:
   # ---- Classification & labelling (v1) ---------------------------------
   - task: classification
     tier: laptop
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "transformers / mlx-lm"
-    why: "Benchmarking ModernBERT-large-zeroshot and Gemma 4 26B-A4B on BioRxiv-10."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Gemma 4 26B-A4B (MXFP4)"
+    model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+    provider: "Google"
+    repo_url: "https://huggingface.co/mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "4-bit MXFP4 (QAT)"
+    runtime: "mlx-lm"
+    why: "Beats both Budget APIs locally on 10-class scientific abstract labelling in 2.2 hours."
+    quirks: "Needs 13.4 GB unified memory (24 GB Mac recommended); constrain output to a JSON enum."
+    smallest_good_tier: laptop
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "13.4 GB MLX"
+      min_system_ram: "24 GB unified"
+      throughput: "1.3 abs/s"
+      tested_input_length: "Up to 2,800 chars"
+      reference_job_estimate: "2.2 hr"
     starter_script: "scripts/bench/eval_classification.py"
-    runner_up: null
+    runner_up:
+      model_name: "ModernBERT-large Zero-Shot"
+      model_id: "MoritzLaurer/ModernBERT-large-zeroshot-v2.0"
+      licence: "Apache-2.0"
+      tradeoff: "Fits in 2.0 GB RAM (1.5 hr / 10k) for 8–16 GB Macs, but 10 pts lower F1 on nuanced labels."
 
   - task: classification
     tier: desktop_gpu
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vLLM / transformers"
-    why: "Benchmarking Qwen3.5 4B and ModernBERT-large-zeroshot on 12 GB GPU."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3.5 4B"
+    model_id: "Qwen/Qwen3.5-4B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3.5-4B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "vLLM"
+    why: "Strong 12 GB classifier: faster and +8 pts more accurate than a 10-label NLI encoder."
+    quirks: "Pass --disable-thinking, --enforce-eager, and limit_mm_per_prompt={image:0,video:0} on 12 GB."
+    smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "10.5 GB VRAM"
+      throughput: "6.2 abs/s"
+      tested_input_length: "Up to 4,096 tokens"
+      reference_job_estimate: "27 min"
     starter_script: "scripts/local/carte_gpu02.sbatch"
     runner_up: null
 
   - task: classification
     tier: workstation
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3.8 27B FP8"
+    model_id: "Qwen/Qwen3.8-27B-FP8"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3.8-27B-FP8"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "FP8"
     runtime: "vLLM"
-    why: "Benchmarking Qwen3.8 27B FP8 and Qwen4 35B-A3B FP8 on 48 GB GPU."
-    quirks: null
-    smallest_good_tier: null
+    why: "Matches Claude Opus 5.5 accuracy locally and labels 10k abstracts in 12 minutes."
+    quirks: "Use vLLM guided JSON enum output with --disable-thinking and --max-num-seqs 64."
+    smallest_good_tier: workstation
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "42.4 GB VRAM"
+      throughput: "14.3 abs/s"
+      tested_input_length: "Up to 4,096 tokens"
+      reference_job_estimate: "12 min"
     starter_script: "scripts/local/carte_gpu01.sbatch"
     runner_up: null
 
@@ -628,47 +633,57 @@ picks:
 
   - task: classification
     tier: budget_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "OpenAI GPT-6 Luna"
+    model_id: "gpt-6-luna"
+    provider: "OpenAI"
+    repo_url: "https://platform.openai.com/docs/models"
+    licence: "Commercial API"
+    commercial_use: true
     quantization: null
-    runtime: "OpenAI / Anthropic API"
-    why: "Benchmarking GPT-6 Luna and Claude Haiku 5.5 on BioRxiv-10."
-    quirks: null
-    smallest_good_tier: null
+    runtime: "OpenAI API"
+    api_settings: "strict json_schema enum, max_completion_tokens=256"
+    why: "Labels 10k abstracts for under a dollar with 100% schema adherence."
+    quirks: "Set max_completion_tokens >= 256 so internal reasoning never truncates the JSON enum."
+    smallest_good_tier: budget_api
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "Hosted"
+      throughput: "7.5 abs/s"
+      tested_input_length: "Up to 2,800 chars"
+      reference_job_estimate: "$0.81"
+      api_pricing: "$0.10 / $0.50 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-10"
     starter_script: "scripts/bench/eval_classification.py"
-    runner_up: null
+    runner_up:
+      model_name: "Anthropic Claude Haiku 5.5"
+      model_id: "claude-haiku-5-5"
+      licence: "Commercial API"
+      tradeoff: "Slightly higher Macro F1 (76.3% vs 75.4%) at roughly 2x the cost ($1.50 / 10k)."
 
   - task: classification
     tier: frontier_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "OpenAI GPT-6.2 Sol"
+    model_id: "gpt-6.2-sol"
+    provider: "OpenAI"
+    repo_url: "https://platform.openai.com/docs/models"
+    licence: "Commercial API"
+    commercial_use: true
     quantization: null
-    runtime: "OpenAI / Anthropic API"
-    why: "Benchmarking GPT-6.2 Sol and Claude Opus 5.5 on BioRxiv-10."
-    quirks: null
-    smallest_good_tier: null
+    runtime: "OpenAI API"
+    api_settings: "strict json_schema enum, max_completion_tokens=256"
+    why: "Highest accuracy on overlapping scientific disciplines, beating Opus 5.5 at under half the cost."
+    quirks: "Use Batch API (50% off) for async runs; Chat Completions rejects service_tier=flex on Sol."
+    smallest_good_tier: frontier_api
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "Hosted"
+      throughput: "5.6 abs/s"
+      tested_input_length: "Up to 2,800 chars"
+      reference_job_estimate: "$12"
+      api_pricing: "$2.00 / $10.00 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-10"
     starter_script: "scripts/bench/eval_classification.py"
     runner_up: null
 

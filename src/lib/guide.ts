@@ -246,6 +246,7 @@ export interface BenchmarkRow {
   secondary_label?: string;
   cost_or_time: string;
   note?: string;
+  dominated_by?: string;
 }
 
 export interface TaskBenchmarkTable {
@@ -543,8 +544,9 @@ export function buildPlainTextExport(bundle: GuideBundle, siteUrl: string): stri
       for (const row of benchTable.rows) {
         const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
         const pickMark = row.is_pick ? ' [Pick]' : '';
+        const domMark = row.dominated_by ? ` [outperformed by ${row.dominated_by}]` : '';
         const extra = row.note ? ` (${row.note})` : '';
-        lines.push(`- ${row.model_name} [${tierName}]${pickMark}: ${row.score_display} · ${row.cost_or_time}${extra}`);
+        lines.push(`- ${row.model_name} [${tierName}]${pickMark}${domMark}: ${row.score_display} · ${row.cost_or_time}${extra}`);
       }
       lines.push('');
     }
