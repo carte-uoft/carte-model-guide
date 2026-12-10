@@ -78,6 +78,8 @@ test('JSON and plain-text exports render cleanly', () => {
   assert.match(txt, /Embeddings & retrieval/);
   assert.match(txt, /Image embeddings/);
   assert.match(txt, /Information extraction/);
+  assert.match(txt, /Classification & labelling/);
+  assert.match(txt, /Document parsing/);
   assert.match(txt, /Image captioning/);
   assert.match(txt, /security\.utoronto\.ca/);
 });

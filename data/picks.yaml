@@ -532,3 +532,281 @@ picks:
       model_id: "claude-opus-5-5"
       licence: "Commercial API"
       tradeoff: "Matches Sol at 2x the price; use output_config json_schema and max_tokens >= 16k."
+
+  # ---- Classification & labelling (v1) ---------------------------------
+  - task: classification
+    tier: laptop
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "transformers / mlx-lm"
+    why: "Benchmarking ModernBERT-large-zeroshot and Gemma 4 26B-A4B on BioRxiv-10."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/bench/eval_classification.py"
+    runner_up: null
+
+  - task: classification
+    tier: desktop_gpu
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM / transformers"
+    why: "Benchmarking Qwen3.5 4B and ModernBERT-large-zeroshot on 12 GB GPU."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/local/carte_gpu02.sbatch"
+    runner_up: null
+
+  - task: classification
+    tier: workstation
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM"
+    why: "Benchmarking Qwen3.8 27B FP8 and Qwen4 35B-A3B FP8 on 48 GB GPU."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/local/carte_gpu01.sbatch"
+    runner_up: null
+
+  - task: classification
+    tier: single_h100
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM"
+    why: "Testing Qwen3.8 27B FP8 on Nibi."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/alliance/nibi_h100_vllm.sbatch"
+    runner_up: null
+
+  - task: classification
+    tier: budget_api
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "OpenAI / Anthropic API"
+    why: "Benchmarking GPT-6 Luna and Claude Haiku 5.5 on BioRxiv-10."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/bench/eval_classification.py"
+    runner_up: null
+
+  - task: classification
+    tier: frontier_api
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "OpenAI / Anthropic API"
+    why: "Benchmarking GPT-6.2 Sol and Claude Opus 5.5 on BioRxiv-10."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/bench/eval_classification.py"
+    runner_up: null
+
+  # ---- Document parsing (v1) -------------------------------------------
+  - task: document_parsing
+    tier: laptop
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "mlx-vlm"
+    why: "Benchmarking GLM-OCR, LightOnOCR-2 1B, and Gemma 4 26B-A4B on olmOCR-Bench-30."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/bench/eval_doc_parsing.py"
+    runner_up: null
+
+  - task: document_parsing
+    tier: desktop_gpu
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM"
+    why: "Benchmarking LightOnOCR-3 1B, GLM-OCR, and MinerU2.5-Pro 1.2B on 12 GB GPU."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/local/carte_gpu02.sbatch"
+    runner_up: null
+
+  - task: document_parsing
+    tier: workstation
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM"
+    why: "Benchmarking LightOnOCR-3 4B, olmOCR-2 7B, and Chandra OCR 2 on 48 GB GPU."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/local/carte_gpu01.sbatch"
+    runner_up: null
+
+  - task: document_parsing
+    tier: single_h100
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM"
+    why: "Testing top open-weight OCR parser on Nibi H100."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/alliance/nibi_h100_vllm.sbatch"
+    runner_up: null
+
+  - task: document_parsing
+    tier: budget_api
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "OpenAI / Anthropic API"
+    why: "Benchmarking GPT-6 Luna and Claude Haiku 5.5 on olmOCR-Bench-30."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/bench/eval_doc_parsing.py"
+    runner_up: null
+
+  - task: document_parsing
+    tier: frontier_api
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "OpenAI / Anthropic API"
+    why: "Benchmarking GPT-6.2 Sol and Claude Opus 5.5 on olmOCR-Bench-30."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/bench/eval_doc_parsing.py"
+    runner_up: null

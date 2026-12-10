@@ -18,12 +18,16 @@ const pickByPair = new Map(guide.picks.picks.map((p) => [`${p.task}:${p.tier}`, 
 const embeddingsTask = guide.tasks.tasks.find((t) => t.id === 'embeddings')!;
 const imageEmbeddingsTask = guide.tasks.tasks.find((t) => t.id === 'image_embeddings')!;
 const extractionTask = guide.tasks.tasks.find((t) => t.id === 'extraction')!;
+const classificationTask = guide.tasks.tasks.find((t) => t.id === 'classification')!;
+const documentParsingTask = guide.tasks.tasks.find((t) => t.id === 'document_parsing')!;
 const summarizationTask = guide.tasks.tasks.find((t) => t.id === 'summarization')!;
 const captioningTask = guide.tasks.tasks.find((t) => t.id === 'image_captioning')!;
 
 const embeddingsPicks = guide.picks.picks.filter((p) => p.task === 'embeddings');
 const imageEmbeddingsPicks = guide.picks.picks.filter((p) => p.task === 'image_embeddings');
 const extractionPicks = guide.picks.picks.filter((p) => p.task === 'extraction');
+const classificationPicks = guide.picks.picks.filter((p) => p.task === 'classification');
+const documentParsingPicks = guide.picks.picks.filter((p) => p.task === 'document_parsing');
 const allianceClusters = Object.entries(guide.hardware.alliance_clusters);
 
 const sections = [
@@ -31,6 +35,8 @@ const sections = [
   { id: 'embeddings', label: 'Text embeddings' },
   { id: 'image_embeddings', label: 'Image embeddings' },
   { id: 'extraction', label: 'Information extraction' },
+  { id: 'classification', label: 'Classification' },
+  { id: 'document_parsing', label: 'Document parsing' },
   { id: 'summarization', label: 'Summarization' },
   { id: 'image_captioning', label: 'Image captioning' },
   { id: 'hardware', label: 'Hardware and Alliance' },
@@ -52,7 +58,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         </p>
         <div class="page-hero-meta tabular-nums">
           <span>Updated {latestDate}</span>
-          <span>Embeddings · Extraction · Summarization · Captioning</span>
+          <span>7 batch research tasks · 6 hardware &amp; API tiers</span>
           <span>Reviewed monthly</span>
         </div>
         <div class="page-hero-exports">
@@ -110,11 +116,13 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                       ? 'Approximate time or cost per 100k passages'
                       : task.id === 'image_embeddings'
                         ? 'Approximate time or cost per 10k images'
-                        : task.id === 'extraction'
+                        : task.id === 'extraction' || task.id === 'classification'
                           ? 'Approximate time or cost per 10k abstracts'
-                          : task.id === 'image_captioning'
-                            ? 'Approximate time or cost per 10k images'
-                            : 'Approximate per 1k reports'}
+                          : task.id === 'document_parsing'
+                            ? 'Approximate time or cost per 500 PDFs (10k pages)'
+                            : task.id === 'image_captioning'
+                              ? 'Approximate time or cost per 10k images'
+                              : 'Approximate per 1k reports'}
                   </span>
                 </th>
                 {task.approach === 'side_by_side' ? (
@@ -255,6 +263,64 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   staleAfterDays={guide.picks.stale_after_days}
                   repoBlobBase={repoBlobBase}
                   referenceLabel="Per 10k abstracts"
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Classification & labelling -->
+        <section id="classification" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">{classificationTask.name}</h2>
+            <p class="carte-body">
+              Assign documents to fixed labels. Approximate time or cost per 10k abstracts.
+            </p>
+          </div>
+
+          {guide.benchmarks.tasks.classification && (
+            <BenchmarkChart table={guide.benchmarks.tasks.classification} tierMap={tierMap} />
+          )}
+
+          <div class="pick-grid">
+            {classificationPicks.map((pick) => {
+              const tier = tierMap.get(pick.tier)!;
+              return (
+                <PickCard
+                  pick={pick}
+                  tier={tier}
+                  staleAfterDays={guide.picks.stale_after_days}
+                  repoBlobBase={repoBlobBase}
+                  referenceLabel="Per 10k abstracts"
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Document parsing -->
+        <section id="document_parsing" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">{documentParsingTask.name}</h2>
+            <p class="carte-body">
+              Convert PDFs, scans, tables, and equations into clean Markdown. Approximate time or cost per 500 PDFs (10k pages).
+            </p>
+          </div>
+
+          {guide.benchmarks.tasks.document_parsing && (
+            <BenchmarkChart table={guide.benchmarks.tasks.document_parsing} tierMap={tierMap} />
+          )}
+
+          <div class="pick-grid">
+            {documentParsingPicks.map((pick) => {
+              const tier = tierMap.get(pick.tier)!;
+              return (
+                <PickCard
+                  pick={pick}
+                  tier={tier}
+                  staleAfterDays={guide.picks.stale_after_days}
+                  repoBlobBase={repoBlobBase}
+                  referenceLabel="Per 500 PDFs"
                 />
               );
             })}

@@ -101,5 +101,55 @@ def main() -> None:
         print()
 
 
+    clf_files = sorted(res_dir.glob("clf_*.json"))
+    ocr_files = sorted(res_dir.glob("ocr_*.json"))
+
+    if clf_files:
+        print("## BioRxiv-10 Classification (200 scientific abstracts x 10 disciplines)\n")
+        print("| File | Tier | Model | Macro F1 | Acc | Valid | Speed | Mem | 10k est |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        rows = []
+        for f in clf_files:
+            d = json.loads(f.read_text("utf-8"))
+            rows.append((d["metrics"]["macro_f1"], f.name, d))
+        for _, name, d in sorted(rows, reverse=True):
+            m = d["metrics"]
+            mem = d["memory"]
+            mem_str = (
+                f"{mem['nvidia_smi_used_gb']} GB VRAM"
+                if mem.get("nvidia_smi_used_gb")
+                else (f"{mem['mlx_peak_gb']} GB MLX" if mem.get("mlx_peak_gb") else (f"{mem['mps_peak_gb']} GB MPS" if mem.get("mps_peak_gb") else "Hosted"))
+            )
+            est = d["reference_job"].get("cost_human") or d["reference_job"].get("runtime_human")
+            print(
+                f"| `{name}` | {d['tier']} | `{d['model']}` | **{m['macro_f1']:.1f}%** | "
+                f"{m['accuracy']:.1f}% | {m['valid_label_pct']:.0f}% | {d['items_per_sec']} abs/s | {mem_str} | {est} |"
+            )
+        print()
+
+    if ocr_files:
+        print("## olmOCR-Bench-30 Document Parsing (30 pages across 6 categories)\n")
+        print("| File | Tier | Model | Pass % | Tests | Speed | Mem | 500 PDFs (10k pg) | Breakdown |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        rows = []
+        for f in ocr_files:
+            d = json.loads(f.read_text("utf-8"))
+            rows.append((d["pass_rate"], f.name, d))
+        for _, name, d in sorted(rows, reverse=True):
+            mem = d["memory"]
+            mem_str = (
+                f"{mem['nvidia_smi_used_gb']} GB VRAM"
+                if mem.get("nvidia_smi_used_gb")
+                else (f"{mem['mlx_peak_gb']} GB MLX" if mem.get("mlx_peak_gb") else "Hosted")
+            )
+            est = d["reference_job"].get("cost_human") or d["reference_job"].get("runtime_human")
+            cats = " ".join(f"{k[:3]}:{v:.0f}%" for k, v in d.get("by_category", {}).items())
+            print(
+                f"| `{name}` | {d['tier']} | `{d['model']}` | **{d['pass_rate']:.1f}%** | "
+                f"{d['tests_passed']}/{d['num_tests']} | {d['pages_per_sec']} pg/s | {mem_str} | {est} | {cats} |"
+            )
+        print()
+
+
 if __name__ == "__main__":
     main()

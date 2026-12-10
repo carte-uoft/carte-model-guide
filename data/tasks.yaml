@@ -84,19 +84,22 @@ tasks:
     short_name: Classification
     job: "Assign items to fixed categories"
     approach: recommended_pick
-    target: v2
+    target: v1
     reference_job:
       label: "10k abstracts (500 in / 20 out)"
       items: 10000
       input_tokens_per_item: 500
       output_tokens_per_item: 20
+    benchmarks:
+      - name: "BioRxiv-10 (10-class scientific abstract classification, Macro F1)"
+        url: "https://huggingface.co/datasets/mteb/biorxiv-clustering-p2p"
 
   - id: document_parsing
     name: Document parsing
     short_name: Document parsing
     job: "Turn PDFs, scans, tables, and figures into clean text or data"
     approach: recommended_pick
-    target: v2
+    target: v1
     reference_job:
       label: "500 PDFs (20 pages each)"
       items: 500
@@ -104,6 +107,8 @@ tasks:
     benchmarks:
       - name: "olmOCR-Bench (AI2)"
         url: "https://huggingface.co/datasets/allenai/olmOCR-bench"
+      - name: "OmniDocBench (OpenDataLab)"
+        url: "https://huggingface.co/datasets/opendatalab/OmniDocBench"
 
   - id: image_captioning
     name: Image captioning
