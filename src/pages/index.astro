@@ -50,13 +50,13 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
       <div class="lead-measure">
         <h1 class="carte-h1 page-hero-title">Carte Model Guide</h1>
         <p class="carte-lead text-muted">
-          Practical AI model recommendations for batch, programmatic research workflows across
-          laptops, lab GPUs, Digital Research Alliance of Canada clusters, and commercial APIs.
+          Model picks for batch, programmatic research workflows across laptops, lab GPUs,
+          Alliance clusters, and commercial APIs.
         </p>
         <div class="page-hero-meta tabular-nums">
           <span>Updated {latestDate}</span>
-          <span>Scope: v1 (embeddings, extraction, summarization)</span>
-          <span>Reviewed monthly · flagged stale after {guide.picks.stale_after_days} days</span>
+          <span>Embeddings · Extraction · Summarization</span>
+          <span>Reviewed monthly</span>
         </div>
         <div class="page-hero-exports">
           <a href="/recommendations.json" class="export-link">
@@ -90,9 +90,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Recommendations grid</h2>
             <p class="carte-body">
-              Each cell links to one recommended model for batch programmatic use (code over your
-              own data, skipping interactive chatbots and coding assistants). Neighbouring tiers
-              often share a pick when bigger hardware does not require a larger model.
+              One pick per task and tier for batch programmatic runs. Click any cell for details.
             </p>
           </div>
 
@@ -186,10 +184,10 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">{embeddingsTask.name}</h2>
             <p class="carte-body">
-              {embeddingsTask.job}. Reference workload: <strong>{embeddingsTask.reference_job.label}</strong>.
+              {embeddingsTask.job}. Estimates are per <strong>100k passages</strong> (500 tokens each).{' '}
               {embeddingsTask.benchmarks && embeddingsTask.benchmarks.length > 0 && (
                 <>
-                  {' '}Task benchmark:{' '}
+                  Benchmarks:{' '}
                   {embeddingsTask.benchmarks.map((b, i) => (
                     <>
                       {i > 0 && ' · '}
@@ -197,8 +195,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                         {b.name}
                       </a>
                     </>
-                  ))}
-                  .
+                  ))}.
                 </>
               )}
             </p>
@@ -225,10 +222,10 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">{extractionTask.name}</h2>
             <p class="carte-body">
-              {extractionTask.job}. Reference workload: <strong>{extractionTask.reference_job.label}</strong>.
+              {extractionTask.job}. Estimates are per <strong>10k abstracts</strong> (500 in / 200 out).{' '}
               {extractionTask.benchmarks && extractionTask.benchmarks.length > 0 && (
                 <>
-                  {' '}Point-in-time references:{' '}
+                  Benchmarks:{' '}
                   {extractionTask.benchmarks.map((b, i) => (
                     <>
                       {i > 0 && ' · '}
@@ -236,8 +233,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                         {b.name}
                       </a>
                     </>
-                  ))}
-                  .
+                  ))}.
                 </>
               )}
             </p>
@@ -264,42 +260,40 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Summarization examples</h2>
             <p class="carte-body">
-              {summarizationTask.notes} Reference workload: <strong>{summarizationTask.reference_job.label}</strong>.
+              Unedited outputs from the recommended extraction models on shared documents. Estimates
+              are per <strong>1k reports</strong> (10k in / 500 out).
             </p>
           </div>
 
           {guide.summarization.inputs.length === 0 ? (
             <div class="quiet-panel">
-              <h3 class="carte-h4">Side-by-side corpus pending v1 model runs</h3>
+              <h3 class="carte-h4">Side-by-side corpus pending</h3>
               <p class="carte-small text-muted">
-                Once the v1 information extraction models are smoke-tested across local machines,
-                Nibi H100, and API tiers, their unedited outputs on 4–5 shared openly licensed
-                documents will appear here alongside observed memory, speed, and reference-job cost.
+                Unedited outputs across tiers will appear here once runs complete.
               </p>
             </div>
           ) : (
-            <div class="stack stack--lg">
-              {guide.summarization.inputs.map((item) => (
-                <article class="example-card">
-                  <h3 class="carte-h4">{item.title}</h3>
-                  <p class="carte-small text-muted tabular-nums">
-                    {item.category} · {item.licence} · ~{item.approx_tokens.toLocaleString()} tokens ·{' '}
-                    <a href={item.source_url} target="_blank" rel="noopener noreferrer" class="inline-link">
-                      Source
-                    </a>
-                  </p>
+            <div class="stack stack--md">
+              {guide.summarization.inputs.map((item, idx) => (
+                <details class="example-card" open={idx === 0}>
+                  <summary class="example-summary">
+                    <span class="carte-h4">{item.title}</span>
+                    <span class="carte-small text-muted tabular-nums">
+                      {item.category} · {item.licence} · ~{item.approx_tokens.toLocaleString()} tok · {item.outputs.length} tiers
+                    </span>
+                  </summary>
                   <div class="example-outputs">
                     {item.outputs.map((out) => (
                       <div class="example-output-item">
                         <p class="pick-model-name">{out.model_name}</p>
                         <p class="carte-small text-subtle tabular-nums">
-                          {tierMap.get(out.tier)?.name ?? out.tier} · {out.runtime} · {out.memory_needed} · {out.speed} · {out.reference_job_estimate} / 1k reports
+                          {tierMap.get(out.tier)?.short_name ?? out.tier} · {out.memory_needed} · {out.speed} · {out.reference_job_estimate}
                         </p>
                         <div class="example-output-text">{out.text}</div>
                       </div>
                     ))}
                   </div>
-                </article>
+                </details>
               ))}
             </div>
           )}
@@ -310,8 +304,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Hardware and Alliance clusters</h2>
             <p class="carte-body">
-              Tiers are grouped by usable model memory rather than specific GPU models so guidance
-              holds up as cluster hardware rotates. Cluster specs below are rendered directly from{' '}
+              Tiers map to usable GPU or unified memory. Cluster specs come directly from{' '}
               <a href="/hardware.yaml" class="inline-link"><code>hardware.yaml</code></a>.
             </p>
           </div>
@@ -319,20 +312,14 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="stack stack--lg">
             <ul class="plain-list prose-measure">
               <li>
-                <strong>Portability:</strong> Mac (MLX / <code>llama.cpp</code>) and NVIDIA (<code>vLLM</code>)
-                setups do not carry over to each other, and 4×H100 tensor parallelism does not behave
-                like a single 320 GB GPU.
+                <strong>Alliance Slurm jobs:</strong> Request GPUs with{' '}
+                <code>--gpus-per-node=&lt;spec&gt;:&lt;count&gt;</code>, prefetch weights on a login
+                node into <code>$SCRATCH/hf</code>, and run compute jobs with{' '}
+                <code>HF_HUB_OFFLINE=1</code>.
               </li>
               <li>
-                <strong>Standard Slurm GPU flag:</strong> Starter scripts standardize on{' '}
-                <code>--gpus-per-node=&lt;spec&gt;:&lt;count&gt;</code> rather than bare{' '}
-                <code>--gpus=N</code> to prevent cross-node scatter.
-              </li>
-              <li>
-                <strong>Offline compute nodes:</strong> Prefetch Hugging Face weights on a login node
-                into <code>$SCRATCH/hf</code> with <code>HF_HUB_DISABLE_XET=1</code> and run compute
-                jobs with <code>HF_HUB_OFFLINE=1</code> so scripts work identically on air-gapped
-                clusters (Rorqual, Trillium, Narval).
+                <strong>Mac vs NVIDIA:</strong> Apple Silicon (<code>mlx-lm</code>) and NVIDIA
+                (<code>vLLM</code>) weights and flags do not carry over to each other.
               </li>
             </ul>
 
@@ -395,69 +382,42 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Costs, licences, and data rules</h2>
             <p class="carte-body">
-              Always test any pick on a small sample of your own data before scaling up. Model
-              loading, Slurm queue wait, system prompts, and reasoning tokens can shift both
-              wall-clock time and API spend materially.
+              Test any pick on a small sample of your own data before scaling up. Model loading,
+              queue wait, and reasoning tokens can shift runtime and API spend significantly.
             </p>
           </div>
 
-          <div class="stack stack--lg">
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Reference workloads for cost and runtime estimates, scrolls sideways">
-              <table class="carte-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Task</th>
-                    <th scope="col">Reference workload</th>
-                    <th scope="col">Target</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {guide.tasks.tasks.map((task) => (
-                    <tr>
-                      <td><strong>{task.name}</strong></td>
-                      <td class="tabular-nums">{task.reference_job.label}</td>
-                      <td>{task.target}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-
-            <div class="quiet-panel prose-measure">
-              <h3 class="carte-h4">Data residency and university guidelines</h3>
-              <ul class="plain-list">
-                <li>
-                  Follow U of T InfoSec's{' '}
-                  <a
-                    href="https://security.utoronto.ca/governance/guidelines/use-ai-intelligently/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-link"
-                  >
-                    Use artificial intelligence intelligently
-                  </a>{' '}
-                  guideline and{' '}
-                  <a
-                    href="https://security.utoronto.ca/governance/standards/data-classification-standard/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="inline-link"
-                  >
-                    Data Classification Standard
-                  </a>
-                  .
-                </li>
-                <li>
-                  Commercial APIs count as external tools. Running models locally or on an Alliance
-                  cluster still requires following university, REB/ethics, and partner rules for
-                  restricted data.
-                </li>
-                <li>
-                  Non-commercial model licences are flagged explicitly so industry partners can
-                  spot restrictions before adopting a model.
-                </li>
-              </ul>
-            </div>
+          <div class="quiet-panel prose-measure">
+            <ul class="plain-list">
+              <li>
+                Follow U of T InfoSec's{' '}
+                <a
+                  href="https://security.utoronto.ca/governance/guidelines/use-ai-intelligently/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-link"
+                >
+                  Use artificial intelligence intelligently
+                </a>{' '}
+                guideline and{' '}
+                <a
+                  href="https://security.utoronto.ca/governance/standards/data-classification-standard/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-link"
+                >
+                  Data Classification Standard
+                </a>.
+              </li>
+              <li>
+                Commercial APIs count as external tools; local and Alliance runs still require
+                following REB and partner rules for restricted data.
+              </li>
+              <li>
+                Standard API list prices are shown in the grid. Batch and Flex tiers cut API spend
+                by 50% for asynchronous jobs.
+              </li>
+            </ul>
           </div>
         </section>
 

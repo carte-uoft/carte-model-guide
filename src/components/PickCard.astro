@@ -12,6 +12,7 @@ interface Props {
 
 const { pick, tier, staleAfterDays, repoBlobBase, referenceLabel = 'Reference job' } = Astro.props;
 const stale = isPickStale(pick, staleAfterDays);
+const isApi = tier.category === 'api';
 
 const chipClass =
   pick.status === 'tested'
@@ -52,7 +53,7 @@ const chipClass =
         {pick.model_id && <span class="pick-model-id">{pick.model_id}</span>}
       </>
     ) : (
-      <p class="pick-model-name text-subtle">Candidate pending v1 smoke test</p>
+      <p class="pick-model-name text-subtle">Pending test</p>
     )}
   </div>
 
@@ -68,47 +69,34 @@ const chipClass =
         {pick.commercial_use === false && ' (non-commercial)'}
       </dd>
     </div>
-    <div>
-      <dt>Memory</dt>
-      <dd>
-        {pick.resources.memory_needed ?? 'TBD'}
-        {pick.resources.min_system_ram ? ` (min ${pick.resources.min_system_ram} RAM)` : ''}
-      </dd>
-    </div>
+    {isApi ? (
+      pick.resources.api_pricing && (
+        <div>
+          <dt>Pricing</dt>
+          <dd>{pick.resources.api_pricing}</dd>
+        </div>
+      )
+    ) : (
+      <div>
+        <dt>Memory</dt>
+        <dd>{pick.resources.memory_needed ?? 'TBD'}</dd>
+      </div>
+    )}
     <div>
       <dt>Speed</dt>
       <dd>{pick.resources.throughput ?? 'TBD'}</dd>
     </div>
     <div>
-      <dt>Tested input</dt>
-      <dd>{pick.resources.tested_input_length ?? 'TBD'}</dd>
-    </div>
-    <div>
       <dt>{referenceLabel}</dt>
       <dd>{pick.resources.reference_job_estimate ?? 'TBD'}</dd>
     </div>
-    {pick.resources.api_pricing && (
+    {pick.embedding_specs && (pick.embedding_specs.dimensions || pick.embedding_specs.context_limit) && (
       <div>
-        <dt>API pricing</dt>
+        <dt>Dimensions</dt>
         <dd>
-          {pick.resources.api_pricing}
-          {pick.resources.pricing_checked ? ` (${pick.resources.pricing_checked})` : ''}
+          {pick.embedding_specs.dimensions ?? '—'}d · {pick.embedding_specs.context_limit ? `${Math.round(pick.embedding_specs.context_limit / 1024)}k ctx` : '—'}
         </dd>
       </div>
-    )}
-    {pick.embedding_specs && (pick.embedding_specs.dimensions || pick.embedding_specs.context_limit) && (
-      <>
-        <div>
-          <dt>Vector / context</dt>
-          <dd>
-            {pick.embedding_specs.dimensions ?? '—'}d / {pick.embedding_specs.context_limit ?? '—'} tok
-          </dd>
-        </div>
-        <div>
-          <dt>Languages</dt>
-          <dd>{pick.embedding_specs.languages ?? '—'}</dd>
-        </div>
-      </>
     )}
   </dl>
 
@@ -116,19 +104,13 @@ const chipClass =
 
   {pick.quirks && (
     <p class="pick-quirk">
-      <strong>Quirks:</strong> {pick.quirks}
-    </p>
-  )}
-
-  {pick.embedding_specs?.query_prefix && (
-    <p class="pick-quirk">
-      <strong>Query prefix:</strong> <code>{pick.embedding_specs.query_prefix}</code>
+      <strong>Watch out:</strong> {pick.quirks}
     </p>
   )}
 
   {pick.runner_up && (
     <p class="pick-runner-up">
-      <strong>Runner-up:</strong> {pick.runner_up.model_name} (<code>{pick.runner_up.model_id}</code>, {pick.runner_up.licence}) — {pick.runner_up.tradeoff}
+      <strong>Alternative:</strong> {pick.runner_up.model_name} ({pick.runner_up.licence}) — {pick.runner_up.tradeoff}
     </p>
   )}
 
@@ -138,7 +120,7 @@ const chipClass =
     </span>
     {pick.starter_script && (
       <a href={`${repoBlobBase}/${pick.starter_script}`} target="_blank" rel="noopener noreferrer" class="link-arrow">
-        Starter script ({pick.starter_script.split('/').pop()}) →
+        Starter script →
       </a>
     )}
   </div>

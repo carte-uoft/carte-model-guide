@@ -249,8 +249,25 @@
     background: var(--surface-card);
     border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem;
   }
+  .example-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.35rem 1rem;
+    cursor: pointer;
+    list-style: none;
+  }
+  .example-summary::-webkit-details-marker { display: none; }
+  .example-summary::after {
+    content: '+';
+    font-weight: 600;
+    color: var(--text-subtle);
+    margin-left: auto;
+  }
+  details[open] > .example-summary::after { content: '−'; }
   .example-outputs {
     display: grid;
     grid-template-columns: 1fr;
