@@ -187,6 +187,34 @@ export interface SummarizationData {
   inputs: SummarizationInput[];
 }
 
+export interface CaptioningOutput {
+  tier: string;
+  model_name: string;
+  model_id: string;
+  runtime: string;
+  tested_date: string;
+  memory_needed: string;
+  speed: string;
+  reference_job_estimate: string;
+  text: string;
+}
+
+export interface CaptioningInput {
+  id: string;
+  title: string;
+  category: string;
+  image_url: string;
+  source_url: string;
+  licence: string;
+  outputs: CaptioningOutput[];
+}
+
+export interface CaptioningData {
+  schema_version: number;
+  prompt_template: string;
+  inputs: CaptioningInput[];
+}
+
 export interface ChangelogEntry {
   date: string;
   title: string;
@@ -233,6 +261,7 @@ export interface GuideBundle {
   picks: PicksData;
   benchmarks: BenchmarksData;
   summarization: SummarizationData;
+  captioning: CaptioningData;
   changelog: ChangelogData;
 }
 
@@ -380,6 +409,18 @@ export function validateGuideData(bundle: GuideBundle, repoRoot: string = REPO_R
     }
   }
 
+  for (const [idx, item] of bundle.captioning.inputs.entries()) {
+    const imgFile = path.join(repoRoot, 'public', item.image_url.replace(/^\//, ''));
+    if (!fs.existsSync(imgFile)) {
+      errors.push(`captioning.inputs[${idx}] (${item.id}): image "${item.image_url}" does not exist in public/`);
+    }
+    for (const [oIdx, out] of item.outputs.entries()) {
+      if (!tierIds.has(out.tier)) {
+        errors.push(`captioning.inputs[${idx}].outputs[${oIdx}]: unknown tier "${out.tier}"`);
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -390,6 +431,7 @@ export function loadGuideData(): GuideBundle {
     picks: readYaml<PicksData>('data/picks.yaml'),
     benchmarks: readYaml<BenchmarksData>('data/benchmarks.yaml'),
     summarization: readYaml<SummarizationData>('data/summarization-examples.yaml'),
+    captioning: readYaml<CaptioningData>('data/captioning-examples.yaml'),
     changelog: readYaml<ChangelogData>('data/changelog.yaml'),
   };
 
@@ -428,6 +470,7 @@ export function buildJsonExport(bundle: GuideBundle, siteUrl: string) {
     })),
     benchmarks: bundle.benchmarks,
     summarization_examples: bundle.summarization,
+    captioning_examples: bundle.captioning,
     changelog: bundle.changelog.entries,
   };
 }
@@ -464,11 +507,21 @@ export function buildPlainTextExport(bundle: GuideBundle, siteUrl: string): stri
 
     if (task.approach === 'side_by_side') {
       lines.push(task.notes ?? 'Side-by-side unedited outputs.');
-      if (bundle.summarization.inputs.length === 0) {
-        lines.push('Status: Side-by-side examples pending v1 extraction model runs.');
-      } else {
-        for (const item of bundle.summarization.inputs) {
-          lines.push(`- Input: ${item.title} (${item.category}, ${item.licence}, ${item.approx_tokens} tokens)`);
+      if (task.id === 'summarization') {
+        if (bundle.summarization.inputs.length === 0) {
+          lines.push('Status: Side-by-side examples pending v1 extraction model runs.');
+        } else {
+          for (const item of bundle.summarization.inputs) {
+            lines.push(`- Input: ${item.title} (${item.category}, ${item.licence}, ${item.approx_tokens} tokens)`);
+          }
+        }
+      } else if (task.id === 'image_captioning') {
+        if (bundle.captioning.inputs.length === 0) {
+          lines.push('Status: Side-by-side image examples pending runs.');
+        } else {
+          for (const item of bundle.captioning.inputs) {
+            lines.push(`- Image: ${item.title} (${item.category}, ${item.licence}, ${item.outputs.length} tiers)`);
+          }
         }
       }
       lines.push('');

@@ -55,5 +55,51 @@ def main() -> None:
             )
 
 
+    arxiv_files = sorted(res_dir.glob("arxivqa_*.json"))
+    cap_files = sorted(res_dir.glob("cap_*.jsonl"))
+
+    if arxiv_files:
+        print("## ViDoRe ArXivQA Image Retrieval (500 queries x 500 scientific figures)\n")
+        print("| File | Tier | Model | nDCG@10 | Recall@1 | Recall@5 | Recall@10 | Speed | Dim | 10k est |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |")
+        rows = []
+        for f in arxiv_files:
+            d = json.loads(f.read_text("utf-8"))
+            m = d["metrics"]
+            rows.append((m["ndcg_at_10"], f.name, d, m))
+        for _, name, d, m in sorted(rows, reverse=True):
+            est = d["reference_job"].get("cost_human") or d["reference_job"].get("runtime_human")
+            print(
+                f"| `{name}` | {d['tier']} | `{d['model']}` | **{m['ndcg_at_10']:.4f}** | "
+                f"{m['recall_at_1']:.4f} | {m['recall_at_5']:.4f} | {m['recall_at_10']:.4f} | "
+                f"{d['images_per_sec']} img/s | {d['embed_dim']}d | {est} |"
+            )
+        print()
+
+    if cap_files:
+        print("## Image Captioning (4 shared research images)\n")
+        print("| File | Tier | Model | Img/s | Tok/s | Avg In / Out+Reason | Mem | 10k est |")
+        print("| --- | --- | --- | --- | --- | --- | --- | --- |")
+        for f in cap_files:
+            lines = [json.loads(l) for l in f.read_text("utf-8").splitlines() if l.strip()]
+            s = next((r for r in reversed(lines) if r.get("__type__") == "summary"), None)
+            if not s:
+                print(f"| `{f.name}` | (no summary) | | | | | | |")
+                continue
+            mem = s["memory"]
+            mem_str = (
+                f"{mem['nvidia_smi_used_gb']}/{mem['nvidia_smi_total_gb']} GB"
+                if mem.get("nvidia_smi_used_gb")
+                else (f"{mem['mlx_peak_gb']} GB MLX" if mem.get("mlx_peak_gb") else "Hosted")
+            )
+            est = s["reference_job"].get("cost_human") or s["reference_job"].get("runtime_human")
+            toks = f"{s['avg_input_tokens']:.0f} / {s['avg_output_tokens']:.0f}+{s['avg_reasoning_tokens']:.0f}r"
+            print(
+                f"| `{f.name}` | {s['tier']} | `{s['model']}` | {s['images_per_sec']} img/s | "
+                f"{s['output_tokens_per_sec']} tok/s | {toks} | {mem_str} | {est} |"
+            )
+        print()
+
+
 if __name__ == "__main__":
     main()

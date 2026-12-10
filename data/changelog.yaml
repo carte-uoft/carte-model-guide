@@ -7,9 +7,9 @@ entries:
     title: "Published v1 picks for 5 of 6 tiers"
     scope: "Embeddings, extraction, summarization"
     summary: >-
-      Added tested picks and unedited side-by-side summaries for Laptop,
-      Desktop GPU, Workstation, Budget API, and Frontier API using BEIR SciFact
-      and a 15-document ExtractBench text slice. Single H100 (Nibi) picks are
+      Added tested picks and unedited side-by-side summaries for MacBook Pro,
+      Gaming PC, ML Workstation, Budget API, and Frontier API using BEIR SciFact
+      and a 15-document ExtractBench text slice. Research Cluster (Nibi) picks are
       pending.
 
   - date: "2026-12-10"

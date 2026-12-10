@@ -25,6 +25,26 @@ tasks:
       - "Query prefix / instruction"
       - "Language support"
 
+  - id: image_embeddings
+    name: Image embeddings
+    short_name: Image embeddings
+    job: "Vectorize images and text for visual search, clustering, and retrieval"
+    approach: recommended_pick
+    target: v1
+    reference_job:
+      label: "10k images"
+      items: 10000
+    benchmarks:
+      - name: "MIEB / MMEB (multimodal image-text retrieval)"
+        url: "https://huggingface.co/spaces/mteb/leaderboard"
+      - name: "ViDoRe ArXivQA (scientific figure retrieval, nDCG@10)"
+        url: "https://huggingface.co/datasets/mteb/VidoreArxivQARetrieval"
+    extra_fields:
+      - "Vector dimension"
+      - "Image resolution"
+      - "Query prefix / instruction"
+      - "Modalities"
+
   - id: extraction
     name: Information extraction
     short_name: Extraction
@@ -90,14 +110,16 @@ tasks:
     short_name: Image captioning
     job: "Describe images, charts, or diagrams"
     approach: side_by_side
-    target: v2
+    target: v1
     reference_job:
       label: "10k images (100 out)"
       items: 10000
       output_tokens_per_item: 100
+    notes: >-
+      Unedited captions from natively multimodal models across tiers on 4 openly
+      licensed scientific figures, diagrams, and satellite imagery.
 
 deferred_tasks:
-  - "Image embeddings"
   - "LLM-as-a-judge"
   - "Transcription"
   - "Synthetic data generation"

@@ -71,10 +71,13 @@ test('JSON and plain-text exports render cleanly', () => {
   const json = buildJsonExport(guide, siteUrl);
   assert.equal(json.title, 'Carte Model Guide');
   assert.equal(json.picks.length, guide.picks.picks.length);
+  assert.equal(json.captioning_examples.inputs.length, guide.captioning.inputs.length);
 
   const txt = buildPlainTextExport(guide, siteUrl);
   assert.match(txt, /# Carte Model Guide/);
   assert.match(txt, /Embeddings & retrieval/);
+  assert.match(txt, /Image embeddings/);
   assert.match(txt, /Information extraction/);
+  assert.match(txt, /Image captioning/);
   assert.match(txt, /security\.utoronto\.ca/);
 });
