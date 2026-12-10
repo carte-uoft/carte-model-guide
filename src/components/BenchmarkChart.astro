@@ -8,13 +8,13 @@ interface Props {
 
 const { table, tierMap } = Astro.props;
 const sortedRows = [...table.rows].sort((a, b) => b.score - a.score);
+const pickRows = sortedRows.filter((r) => r.is_pick);
+const hasExtras = sortedRows.length > pickRows.length;
 ---
 
 <div class="bench-block">
   <div class="bench-head">
-    <h3 class="carte-h4">
-      Relative performance ({table.benchmark_name})
-    </h3>
+    <h3 class="carte-h4">Relative performance ({table.benchmark_name})</h3>
     <p class="carte-small text-muted">
       {table.description}{' '}
       <a href={table.benchmark_url} target="_blank" rel="noopener noreferrer" class="inline-link">
@@ -23,7 +23,7 @@ const sortedRows = [...table.rows].sort((a, b) => b.score - a.score);
     </p>
   </div>
 
-  <div class="table-scroll" tabindex="0" role="region" aria-label={`Relative performance on ${table.benchmark_name}, scrolls sideways`}>
+  <div class="table-scroll" tabindex="0" role="region" aria-label={`Relative performance of recommended picks on ${table.benchmark_name}`}>
     <table class="carte-table bench-table">
       <thead>
         <tr>
@@ -34,30 +34,20 @@ const sortedRows = [...table.rows].sort((a, b) => b.score - a.score);
         </tr>
       </thead>
       <tbody>
-        {sortedRows.map((row) => {
+        {pickRows.map((row) => {
           const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
           const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
           return (
-            <tr class={row.is_pick ? 'bench-row--pick' : undefined}>
-              <td>
-                <span class="bench-model-name">{row.model_name}</span>
-                {row.is_pick && <span class="bench-pick-tag">Pick</span>}
-                {row.note && <span class="bench-note">{row.note}</span>}
-              </td>
+            <tr>
+              <td class="bench-model-name">{row.model_name}</td>
               <td class="text-muted">{tierName}</td>
               <td class="bench-score-cell tabular-nums">
                 <div class="bench-bar-row">
                   <div class="bench-bar-track" aria-hidden="true">
-                    <div
-                      class={row.is_pick ? 'bench-bar-fill bench-bar-fill--pick' : 'bench-bar-fill'}
-                      style={`width: ${pct.toFixed(1)}%`}
-                    />
+                    <div class="bench-bar-fill bench-bar-fill--pick" style={`width: ${pct.toFixed(1)}%`} />
                   </div>
                   <span class="bench-score-val">{row.score_display}</span>
                 </div>
-                {row.secondary_label && (
-                  <span class="bench-sub">{row.secondary_label}</span>
-                )}
               </td>
               <td class="tabular-nums">{row.cost_or_time}</td>
             </tr>
@@ -66,4 +56,53 @@ const sortedRows = [...table.rows].sort((a, b) => b.score - a.score);
       </tbody>
     </table>
   </div>
+
+  {hasExtras && (
+    <details class="disclosure">
+      <summary class="disclosure-summary">
+        Compare all {sortedRows.length} tested models
+      </summary>
+      <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`All ${sortedRows.length} models tested on ${table.benchmark_name}`}>
+        <table class="carte-table bench-table">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Tier</th>
+              <th scope="col">{table.metric_label}</th>
+              <th scope="col">{table.unit_label}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {sortedRows.map((row) => {
+              const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
+              const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+              return (
+                <tr class={row.is_pick ? 'bench-row--pick' : undefined}>
+                  <td>
+                    <span class="bench-model-name">{row.model_name}</span>
+                    {row.is_pick && <span class="bench-pick-tag">Pick</span>}
+                    {row.note && <span class="bench-note">{row.note}</span>}
+                  </td>
+                  <td class="text-muted">{tierName}</td>
+                  <td class="bench-score-cell tabular-nums">
+                    <div class="bench-bar-row">
+                      <div class="bench-bar-track" aria-hidden="true">
+                        <div
+                          class={row.is_pick ? 'bench-bar-fill bench-bar-fill--pick' : 'bench-bar-fill'}
+                          style={`width: ${pct.toFixed(1)}%`}
+                        />
+                      </div>
+                      <span class="bench-score-val">{row.score_display}</span>
+                    </div>
+                    {row.secondary_label && <span class="bench-sub">{row.secondary_label}</span>}
+                  </td>
+                  <td class="tabular-nums">{row.cost_or_time}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )}
 </div>

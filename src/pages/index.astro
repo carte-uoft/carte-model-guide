@@ -26,19 +26,11 @@ const allianceClusters = Object.entries(guide.hardware.alliance_clusters);
 
 const sections = [
   { id: 'matrix', label: 'Recommendations grid' },
-  {
-    id: 'embeddings',
-    label: 'Embeddings and retrieval',
-    children: v1Tiers.map((t) => ({ id: `pick-embeddings-${t.id}`, label: t.short_name })),
-  },
-  {
-    id: 'extraction',
-    label: 'Information extraction',
-    children: v1Tiers.map((t) => ({ id: `pick-extraction-${t.id}`, label: t.short_name })),
-  },
+  { id: 'embeddings', label: 'Embeddings and retrieval' },
+  { id: 'extraction', label: 'Information extraction' },
   { id: 'summarization', label: 'Summarization examples' },
-  { id: 'hardware', label: 'Hardware and Alliance clusters' },
-  { id: 'policy', label: 'Costs, licences, and data rules' },
+  { id: 'hardware', label: 'Hardware and Alliance' },
+  { id: 'policy', label: 'Policy and data rules' },
   { id: 'changelog', label: 'Changelog' },
 ];
 
@@ -170,14 +162,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
             </table>
           </div>
 
-          <div class="quiet-panel quiet-panel--spaced">
-            <h3 class="carte-h4">Planned for v2 and later</h3>
-            <p class="carte-small text-muted">
-              <strong>Next tasks:</strong> {v2Tasks.map((t) => t.name).join(', ')}.{' '}
-              <strong>Next tiers:</strong> {v2Tiers.map((t) => `${t.name} (${t.memory_label})`).join(', ')}.{' '}
-              <strong>Deferred:</strong> {guide.tasks.deferred_tasks.join(', ')}.
-            </p>
-          </div>
+          <p class="carte-small text-subtle matrix-footnote">
+            <strong>Planned for v2:</strong> {v2Tasks.map((t) => t.name).join(', ')} · {v2Tiers.map((t) => t.name).join(', ')}.
+          </p>
         </section>
 
         <!-- Embeddings & retrieval -->
@@ -283,12 +270,12 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
             </div>
           ) : (
             <div class="stack stack--md">
-              {guide.summarization.inputs.map((item, idx) => (
-                <details class="example-card" open={idx === 0}>
+              {guide.summarization.inputs.map((item) => (
+                <details class="example-card">
                   <summary class="example-summary">
                     <span class="carte-h4">{item.title}</span>
                     <span class="carte-small text-muted tabular-nums">
-                      {item.category} · {item.licence} · ~{item.approx_tokens.toLocaleString()} tok · {item.outputs.length} tiers
+                      {item.category} · {item.outputs.length} tiers
                     </span>
                   </summary>
                   <div class="example-outputs">
@@ -332,8 +319,12 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               </li>
             </ul>
 
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Alliance cluster GPU and Slurm reference, scrolls sideways">
-              <table class="carte-table">
+            <details class="disclosure">
+              <summary class="disclosure-summary">
+                Alliance cluster specs ({allianceClusters.length} clusters)
+              </summary>
+              <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="Alliance cluster GPU and Slurm reference, scrolls sideways">
+                <table class="carte-table">
                 <thead>
                   <tr>
                     <th scope="col">Cluster</th>
@@ -380,9 +371,10 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                       </tr>
                     );
                   })}
-                </tbody>
-              </table>
-            </div>
+                  </tbody>
+                </table>
+              </div>
+            </details>
           </div>
         </section>
 
