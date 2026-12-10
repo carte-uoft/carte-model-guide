@@ -9,8 +9,10 @@ interface Props {
 const { table, tierMap } = Astro.props;
 const sortedRows = [...table.rows].sort((a, b) => b.score - a.score);
 const pickRows = sortedRows.filter((r) => r.is_pick);
-const hasExtras = sortedRows.length > pickRows.length;
-const hasDominated = sortedRows.some((r) => Boolean(r.dominated_by));
+const frontierRows = sortedRows.filter((r) => !r.dominated_by);
+const dominatedRows = sortedRows.filter((r) => Boolean(r.dominated_by));
+const hasFrontierExtras = frontierRows.length > pickRows.length;
+const hasDominated = dominatedRows.length > 0;
 ---
 
 <div class="bench-block">
@@ -63,17 +65,14 @@ const hasDominated = sortedRows.some((r) => Boolean(r.dominated_by));
     </table>
   </div>
 
-  {hasExtras && (
+  {hasFrontierExtras && (
     <details class="disclosure">
       <summary class="disclosure-summary">
-        Compare all {sortedRows.length} tested models
+        {hasDominated
+          ? `Compare all ${frontierRows.length} contenders`
+          : `Compare all ${frontierRows.length} tested models`}
       </summary>
-      <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`All ${sortedRows.length} models tested on ${table.benchmark_name}`}>
-        {hasDominated && (
-          <p class="bench-dom-legend">
-            Shaded rows are outperformed by a faster or cheaper model with a higher score.
-          </p>
-        )}
+      <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`Contending models tested on ${table.benchmark_name}`}>
         <table class="carte-table bench-table">
           <thead>
             <tr>
@@ -84,27 +83,14 @@ const hasDominated = sortedRows.some((r) => Boolean(r.dominated_by));
             </tr>
           </thead>
           <tbody>
-            {sortedRows.map((row) => {
+            {frontierRows.map((row) => {
               const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
               const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
-              const isDom = Boolean(row.dominated_by);
-              const rowClass = row.is_pick
-                ? 'bench-row--pick'
-                : isDom
-                  ? 'bench-row--dominated'
-                  : undefined;
-              const barClass = row.is_pick
-                ? 'bench-bar-fill bench-bar-fill--pick'
-                : isDom
-                  ? 'bench-bar-fill bench-bar-fill--dominated'
-                  : 'bench-bar-fill';
               return (
-                <tr data-tier={row.tier} class={rowClass}>
+                <tr data-tier={row.tier} class={row.is_pick ? 'bench-row--pick' : undefined}>
                   <td>
                     <span class="bench-model-name">{row.model_name}</span>
                     {row.is_pick && <span class="bench-pick-tag">Pick</span>}
-                    {isDom && <span class="bench-dom-tag">Outperformed</span>}
-                    {isDom && <span class="bench-note">Beaten by {row.dominated_by}</span>}
                     {row.note && <span class="bench-note">{row.note}</span>}
                   </td>
                   <td>
@@ -117,7 +103,7 @@ const hasDominated = sortedRows.some((r) => Boolean(r.dominated_by));
                     <div class="bench-bar-row">
                       <div class="bench-bar-track" aria-hidden="true">
                         <div
-                          class={barClass}
+                          class={row.is_pick ? 'bench-bar-fill bench-bar-fill--pick' : 'bench-bar-fill'}
                           style={`width: ${pct.toFixed(1)}%`}
                         />
                       </div>
@@ -126,6 +112,58 @@ const hasDominated = sortedRows.some((r) => Boolean(r.dominated_by));
                     {row.secondary_label && <span class="bench-sub">{row.secondary_label}</span>}
                   </td>
                   <td class="tabular-nums">{row.cost_or_time}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </details>
+  )}
+
+  {hasDominated && (
+    <details class="disclosure">
+      <summary class="disclosure-summary">
+        Outperformed models ({dominatedRows.length} slower or pricier with lower score)
+      </summary>
+      <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`Outperformed models tested on ${table.benchmark_name}`}>
+        <table class="carte-table bench-table">
+          <thead>
+            <tr>
+              <th scope="col">Model</th>
+              <th scope="col">Tier</th>
+              <th scope="col">{table.metric_label}</th>
+              <th scope="col">{table.unit_label}</th>
+              <th scope="col">Beaten by</th>
+            </tr>
+          </thead>
+          <tbody>
+            {dominatedRows.map((row) => {
+              const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
+              const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+              return (
+                <tr data-tier={row.tier} class="bench-row--dominated">
+                  <td>
+                    <span class="bench-model-name">{row.model_name}</span>
+                    {row.note && <span class="bench-note">{row.note}</span>}
+                  </td>
+                  <td>
+                    <span class="tier-label">
+                      <span class="tier-dot" aria-hidden="true" />
+                      {tierName}
+                    </span>
+                  </td>
+                  <td class="bench-score-cell tabular-nums">
+                    <div class="bench-bar-row">
+                      <div class="bench-bar-track" aria-hidden="true">
+                        <div class="bench-bar-fill bench-bar-fill--dominated" style={`width: ${pct.toFixed(1)}%`} />
+                      </div>
+                      <span class="bench-score-val">{row.score_display}</span>
+                    </div>
+                    {row.secondary_label && <span class="bench-sub">{row.secondary_label}</span>}
+                  </td>
+                  <td class="tabular-nums">{row.cost_or_time}</td>
+                  <td>{row.dominated_by}</td>
                 </tr>
               );
             })}
