@@ -38,9 +38,14 @@ const hasExtras = sortedRows.length > pickRows.length;
           const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
           const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
           return (
-            <tr>
+            <tr data-tier={row.tier}>
               <td class="bench-model-name">{row.model_name}</td>
-              <td class="text-muted">{tierName}</td>
+              <td>
+                <span class="tier-label">
+                  <span class="tier-dot" aria-hidden="true" />
+                  {tierName}
+                </span>
+              </td>
               <td class="bench-score-cell tabular-nums">
                 <div class="bench-bar-row">
                   <div class="bench-bar-track" aria-hidden="true">
@@ -77,13 +82,18 @@ const hasExtras = sortedRows.length > pickRows.length;
               const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
               const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
               return (
-                <tr class={row.is_pick ? 'bench-row--pick' : undefined}>
+                <tr data-tier={row.tier} class={row.is_pick ? 'bench-row--pick' : undefined}>
                   <td>
                     <span class="bench-model-name">{row.model_name}</span>
                     {row.is_pick && <span class="bench-pick-tag">Pick</span>}
                     {row.note && <span class="bench-note">{row.note}</span>}
                   </td>
-                  <td class="text-muted">{tierName}</td>
+                  <td>
+                    <span class="tier-label">
+                      <span class="tier-dot" aria-hidden="true" />
+                      {tierName}
+                    </span>
+                  </td>
                   <td class="bench-score-cell tabular-nums">
                     <div class="bench-bar-row">
                       <div class="bench-bar-track" aria-hidden="true">

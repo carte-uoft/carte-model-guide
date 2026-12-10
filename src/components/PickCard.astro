@@ -33,10 +33,15 @@ if (isApi && pick.resources.api_pricing) {
 if (pick.resources.throughput) quickStats.push(pick.resources.throughput);
 ---
 
-<article class="pick-card scroll-target" id={`pick-${pick.task}-${pick.tier}`}>
+<article class="pick-card scroll-target" id={`pick-${pick.task}-${pick.tier}`} data-tier={pick.tier}>
   <div class="pick-card-top">
     <div>
-      <h3 class="pick-tier-name">{tier.name}</h3>
+      <h3 class="pick-tier-name">
+        <span class="tier-label">
+          <span class="tier-dot" aria-hidden="true" />
+          {tier.name}
+        </span>
+      </h3>
       <p class="pick-tier-mem">{tier.memory_label}</p>
     </div>
     {(pick.status !== 'tested' || stale) && (

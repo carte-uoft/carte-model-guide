@@ -167,7 +167,42 @@
     min-width: 44rem;
   }
 
+  /* ---- Tier colour tokens (WCAG AA+ on white, flat editorial) ------ */
+  [data-tier='laptop'] { --tier-color: #52606d; }
+  [data-tier='desktop_gpu'] { --tier-color: #007894; }
+  [data-tier='workstation'] { --tier-color: #1e3765; }
+  [data-tier='single_h100'] { --tier-color: #1f6f5b; }
+  [data-tier='budget_api'] { --tier-color: #9a5b08; }
+  [data-tier='frontier_api'] { --tier-color: #7c2d5e; }
+
+  .tier-dot {
+    display: inline-block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--tier-color, var(--color-uoft-blue));
+    margin-right: 0.4rem;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .tier-label {
+    display: inline-flex;
+    align-items: center;
+    font-weight: 600;
+    color: var(--tier-color, var(--text-strong));
+  }
+
   /* ---- Recommendations matrix -------------------------------------- */
+  .matrix-table thead th[data-tier] {
+    border-top: 3px solid var(--tier-color, var(--border-subtle));
+  }
+  .matrix-table thead th span:not(.tier-label):not(.tier-dot) {
+    display: block;
+    margin-top: 0.15rem;
+    font-weight: 400;
+    color: var(--text-subtle);
+    font-size: 0.75rem;
+  }
   .matrix-table tbody th {
     font-weight: 700;
     font-size: 0.9375rem;
@@ -213,6 +248,7 @@
   .pick-card {
     background: var(--surface-card);
     border: 1px solid var(--border-subtle);
+    border-top: 3px solid var(--tier-color, var(--border-subtle));
     border-radius: var(--radius-lg);
     padding: 1.5rem;
     display: flex;
@@ -220,7 +256,7 @@
     gap: 1rem;
     transition: border-color var(--dur-base) var(--ease-out);
   }
-  .pick-card:hover { border-color: var(--brand-secondary); }
+  .pick-card:hover { border-color: var(--tier-color, var(--brand-secondary)); }
   .pick-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; flex-wrap: wrap; }
   .pick-tier-name { font-weight: 700; font-size: 1.125rem; color: var(--text-strong); }
   .pick-tier-mem { font-size: 0.8125rem; font-weight: 500; color: var(--text-subtle); }
@@ -319,14 +355,14 @@
   .bench-head { margin-bottom: 0.75rem; }
   .bench-head p { margin-top: 0.25rem; }
   .bench-table td { vertical-align: middle; }
-  .bench-row--pick .bench-model-name { color: var(--color-uoft-blue); }
+  .bench-row--pick .bench-model-name { color: var(--text-strong); }
   .bench-model-name { font-weight: 600; color: var(--text-strong); }
   .bench-pick-tag {
     display: inline-block;
     margin-left: 0.5rem;
     padding: 0.08rem 0.45rem;
     border-radius: var(--radius-pill);
-    background: var(--color-uoft-blue);
+    background: var(--tier-color, var(--color-uoft-blue));
     color: var(--color-white);
     font-size: 0.6875rem;
     font-weight: 600;
@@ -351,10 +387,12 @@
   }
   .bench-bar-fill {
     height: 100%;
-    background: #8c96a5;
+    background: var(--tier-color, #8c96a5);
+    opacity: 0.45;
   }
   .bench-bar-fill--pick {
-    background: var(--color-uoft-blue);
+    background: var(--tier-color, var(--color-uoft-blue));
+    opacity: 1;
   }
   .bench-score-val { font-weight: 700; color: var(--text-strong); min-width: 3rem; text-align: right; }
   .bench-sub { display: block; margin-top: 0.15rem; font-size: 0.75rem; color: var(--text-subtle); }
@@ -369,6 +407,7 @@
   }
   .example-output-item {
     border: 1px solid var(--border-subtle);
+    border-left: 3px solid var(--tier-color, var(--border-subtle));
     border-radius: var(--radius-md);
     padding: 1rem;
     background: var(--surface-page);

@@ -91,9 +91,11 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                 <tr>
                   <th scope="col">Task</th>
                   {v1Tiers.map((tier) => (
-                    <th scope="col">
-                      {tier.short_name}
-                      <br />
+                    <th scope="col" data-tier={tier.id}>
+                      <span class="tier-label">
+                        <span class="tier-dot" aria-hidden="true" />
+                        {tier.short_name}
+                      </span>
                       <span>{tier.memory_label}</span>
                     </th>
                   ))}
@@ -247,10 +249,14 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   </summary>
                   <div class="example-outputs">
                     {item.outputs.map((out) => (
-                      <div class="example-output-item">
+                      <div class="example-output-item" data-tier={out.tier}>
                         <p class="pick-model-name">{out.model_name}</p>
                         <p class="carte-small text-subtle tabular-nums">
-                          {tierMap.get(out.tier)?.short_name ?? out.tier} · {out.memory_needed} · {out.speed} · {out.reference_job_estimate}
+                          <span class="tier-label">
+                            <span class="tier-dot" aria-hidden="true" />
+                            {tierMap.get(out.tier)?.short_name ?? out.tier}
+                          </span>
+                          {' · '}{out.memory_needed} · {out.speed} · {out.reference_job_estimate}
                         </p>
                         <div class="example-output-text">{out.text}</div>
                       </div>
