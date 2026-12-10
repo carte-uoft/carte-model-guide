@@ -17,6 +17,8 @@ tasks:
     benchmarks:
       - name: "MTEB English v2 (retrieval & clustering)"
         url: "https://huggingface.co/spaces/mteb/leaderboard"
+      - name: "BEIR SciFact (scientific claim retrieval, nDCG@10)"
+        url: "https://huggingface.co/datasets/BeIR/scifact"
     extra_fields:
       - "Vector dimension"
       - "Context limit"

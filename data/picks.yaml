@@ -1,9 +1,9 @@
 # Carte Model Guide — Model Recommendations
 #
 # Status values:
-#   - tested:            Smoke-tested by Carte on this exact tier
+#   - tested:            Tested by Carte on this exact tier
 #   - expected_to_work:  Same weights and runtime verified on a smaller/sibling tier
-#   - pending:           In v1 scope; awaiting candidate selection & smoke test
+#   - pending:           In v1 scope; awaiting smoke test and unsaturated eval
 #   - unavailable:       Withdrawn, deprecated, or not feasible on this tier
 #
 # Any tested/expected_to_work pick older than 60 days from last_checked is
@@ -16,89 +16,123 @@ picks:
   # ---- Embeddings & retrieval (v1) -------------------------------------
   - task: embeddings
     tier: laptop
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "mlx / llama.cpp"
-    why: "Awaiting v1 candidate selection and M5 Pro MacBook smoke test."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3-Embedding-4B"
+    model_id: "Qwen/Qwen3-Embedding-4B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3-Embedding-4B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "sentence-transformers (PyTorch MPS)"
+    why: >-
+      Scored 0.7861 nDCG@10 (0.9217 Recall@10) on BEIR SciFact (300 scientific
+      claims across 5,183 PubMed abstracts), outperforming OpenAI
+      text-embedding-3-large (0.7817) completely locally. Fits easily in 7.56 GB
+      MPS on a 24 GB Apple Silicon MacBook.
+    quirks: >-
+      Pass prompt_name="query" (or the official Instruct/Query prefix) for
+      queries only, not passages. At ~268 tok/s on M4 Pro MPS, a 100k-passage
+      corpus takes ~2.2 days — fine for up to ~10k–20k documents; move to a
+      desktop/workstation GPU or Budget API above that.
+    smallest_good_tier: laptop
     resources:
-      memory_needed: null
-      min_system_ram: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-      api_pricing: null
-      pricing_checked: null
+      memory_needed: "7.56 GB MPS (2.8 GB RSS)"
+      min_system_ram: "16 GB unified (24 GB recommended)"
+      throughput: "268 tok/s (Apple M4 Pro MPS)"
+      tested_input_length: "Up to 1,200 tokens (32k max)"
+      reference_job_estimate: "~2.2 days (100k passages, $0)"
     embedding_specs:
-      dimensions: null
-      context_limit: null
-      query_prefix: null
-      languages: null
-    starter_script: null
-    runner_up: null
+      dimensions: 2560
+      context_limit: 32768
+      query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
+      languages: "100+ languages (strong English & multilingual)"
+    starter_script: "scripts/local/mac_mlx_smoke.sh"
+    runner_up:
+      model_name: "Harrier-OSS v1 0.6B"
+      model_id: "microsoft/harrier-oss-v1-0.6b"
+      licence: "MIT"
+      tradeoff: >-
+        0.7632 nDCG@10 on BEIR SciFact (beats text-embedding-3-small), 4x faster
+        (1,050 tok/s, ~13.2 hr / 100k docs) in only 1.12 GB MPS. Use when speed
+        or 8–16 GB RAM matters more than the last +2.3 nDCG points.
 
   - task: embeddings
     tier: desktop_gpu
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vllm / sentence-transformers"
-    why: "Awaiting v1 candidate selection and carte-gpu02 (RTX 3060, 12 GB) smoke test."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3-Embedding-4B"
+    model_id: "Qwen/Qwen3-Embedding-4B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3-Embedding-4B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "vllm (pooling)"
+    why: >-
+      Scored 0.7861 nDCG@10 (0.9217 Recall@10) on BEIR SciFact — ahead of OpenAI
+      text-embedding-3-large (0.7817) — while running locally in 10.18 GB VRAM
+      at ~3,700 tok/s on a 12 GB RTX 3060.
+    quirks: >-
+      Pass --enforce-eager on 12 GB Ampere cards to save CUDA graph memory, and
+      use runner="pooling" in vLLM >= 0.34 (replaces removed task="embed").
+      Always prepend the query instruction prefix to queries only.
+    smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "10.18 GB / 12 GB VRAM"
+      throughput: "3,662–3,700 tok/s (RTX 3060)"
+      tested_input_length: "Up to 4,096 tokens (32k max)"
+      reference_job_estimate: "~3.8 hr (100k passages, $0)"
     embedding_specs:
-      dimensions: null
-      context_limit: null
-      query_prefix: null
-      languages: null
-    starter_script: null
-    runner_up: null
+      dimensions: 2560
+      context_limit: 32768
+      query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
+      languages: "100+ languages"
+    starter_script: "scripts/local/carte_gpu02.sbatch"
+    runner_up:
+      model_name: "Harrier-OSS v1 0.6B"
+      model_id: "microsoft/harrier-oss-v1-0.6b"
+      licence: "MIT"
+      tradeoff: >-
+        0.7632 nDCG@10 on BEIR SciFact and 6x faster on RTX 3060 (23,433 tok/s,
+        ~38 min / 100k docs, 1024d). Best choice on 12 GB GPUs for million-scale
+        indexing where throughput dominates.
 
   - task: embeddings
     tier: workstation
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vllm / sentence-transformers"
-    why: "Awaiting v1 candidate selection and carte-gpu01 (RTX PRO 5000, 48 GB) smoke test."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3-Embedding-8B"
+    model_id: "Qwen/Qwen3-Embedding-8B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3-Embedding-8B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "vllm (pooling)"
+    why: >-
+      Best local embedding model fitting on a 48 GB workstation: 0.7931 nDCG@10
+      (0.9267 Recall@10) on BEIR SciFact and ~75.2 on MTEB English v2, beating
+      OpenAI text-embedding-3-large (0.7817) while processing 100k passages in
+      under an hour on an RTX PRO 5000 Blackwell.
+    quirks: >-
+      Weights occupy ~16 GB BF16 (vLLM reserves ~42 GB at default 0.90
+      utilization for large batching). Use runner="pooling" in vLLM >= 0.34 and
+      pass the query instruction prefix on queries only. Supports Matryoshka
+      dimension truncation from 4096d down to 512–1024d if index size is tight.
+    smallest_good_tier: workstation
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "41.95 GB / 48 GB VRAM (~16 GB weights)"
+      throughput: "13,967–15,318 tok/s (RTX PRO 5000)"
+      tested_input_length: "Up to 4,096 tokens (32k max)"
+      reference_job_estimate: "~54 min (100k passages, $0)"
     embedding_specs:
-      dimensions: null
-      context_limit: null
-      query_prefix: null
-      languages: null
-    starter_script: null
+      dimensions: 4096
+      context_limit: 32768
+      query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
+      languages: "100+ languages"
+    starter_script: "scripts/local/carte_gpu01.sbatch"
     runner_up: null
 
   - task: embeddings
@@ -113,7 +147,7 @@ picks:
     commercial_use: null
     quantization: null
     runtime: "vllm"
-    why: "Awaiting v1 candidate selection and Nibi Single H100 Slurm smoke test."
+    why: "Awaiting Nibi Single H100 (80 GB) shootout between microsoft/harrier-oss-v1-27b and Qwen/Qwen3-Embedding-8B."
     quirks: null
     smallest_good_tier: null
     resources:
@@ -131,134 +165,201 @@ picks:
 
   - task: embeddings
     tier: budget_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "OpenAI text-embedding-3-small"
+    model_id: "text-embedding-3-small"
+    provider: "OpenAI"
+    repo_url: "https://platform.openai.com/docs/models/text-embedding-3-small"
     licence: "Commercial API"
     commercial_use: true
-    quantization: null
-    runtime: "api"
-    why: "Awaiting v1 budget embedding API selection and smoke test."
-    quirks: null
-    smallest_good_tier: null
+    quantization: "Hosted"
+    runtime: "OpenAI API"
+    api_settings: "Batch 128 texts/request; OpenAI Batch API halves cost to $0.01/1M"
+    why: >-
+      Lowest-friction hosted embedding baseline tested in v1: 0.7244 nDCG@10
+      (0.8549 Recall@10) on BEIR SciFact at $0.02/1M tokens (~$1.00 standard or
+      ~$0.50 via Batch API for 100k 500-token passages) with zero setup.
+    quirks: >-
+      8,191-token context limit (truncate or chunk long papers). Trails local
+      Qwen3-Embedding-4B (0.7861) and Harrier-0.6B (0.7632) on scientific
+      retrieval — pick Budget API for convenience on non-sensitive corpora, or
+      local Qwen3-Embedding / Frontier Gemini Embedding 2 for higher recall.
+    smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-      api_pricing: null
-      pricing_checked: null
+      throughput: "27,411 tok/s (batched 128/req)"
+      tested_input_length: "Up to 8,191 tokens"
+      reference_job_estimate: "~$1.00 standard (~$0.50 Batch API)"
+      api_pricing: "$0.02 / 1M input tokens ($0.01 Batch)"
+      pricing_checked: "2026-12-10"
     embedding_specs:
-      dimensions: null
-      context_limit: null
-      query_prefix: null
-      languages: null
-    starter_script: null
+      dimensions: 1536
+      context_limit: 8191
+      query_prefix: "None required"
+      languages: "Multilingual (strongest in English)"
+    starter_script: "scripts/api/run_api_smoke.sh"
     runner_up: null
 
   - task: embeddings
     tier: frontier_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Google Gemini Embedding 2"
+    model_id: "gemini-embedding-2"
+    provider: "Google"
+    repo_url: "https://ai.google.dev/gemini-api/docs/embeddings"
     licence: "Commercial API"
     commercial_use: true
-    quantization: null
-    runtime: "api"
-    why: "Awaiting v1 frontier embedding API selection and smoke test."
-    quirks: null
-    smallest_good_tier: null
+    quantization: "Hosted"
+    runtime: "Gemini Developer API"
+    api_settings: "batchEmbedContents (100/req), taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY; Batch API 50% off"
+    why: >-
+      Dominant retrieval quality across all tested models: 0.8977 nDCG@10
+      (0.9733 Recall@10, 0.8133 Top-1) on BEIR SciFact — +11.6 nDCG@10 points
+      above OpenAI text-embedding-3-large (0.7817) and +10.5 points above local
+      Qwen3-Embedding-8B (0.7931). Also natively multimodal for future v2 tasks.
+    quirks: >-
+      Always set taskType to RETRIEVAL_DOCUMENT for passages and RETRIEVAL_QUERY
+      for queries. Requires a billing-linked Google AI Studio key (Free Tier
+      caps at 100 RPM and disables the 50%-off Batch API).
+    smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-      api_pricing: null
-      pricing_checked: null
+      throughput: "17,725 tok/s (batched 100/req)"
+      tested_input_length: "Up to 8,192 tokens"
+      reference_job_estimate: "~$10 standard (~$5 Batch API)"
+      api_pricing: "$0.20 / 1M text tokens ($0.10 Batch)"
+      pricing_checked: "2026-12-10"
     embedding_specs:
-      dimensions: null
-      context_limit: null
-      query_prefix: null
-      languages: null
-    starter_script: null
-    runner_up: null
+      dimensions: 3072
+      context_limit: 8192
+      query_prefix: "Use API taskType (RETRIEVAL_DOCUMENT vs RETRIEVAL_QUERY)"
+      languages: "100+ languages + multimodal"
+    starter_script: "scripts/api/run_api_smoke.sh"
+    runner_up:
+      model_name: "OpenAI text-embedding-3-large"
+      model_id: "text-embedding-3-large"
+      licence: "Commercial API"
+      tradeoff: >-
+        0.7817 nDCG@10 on BEIR SciFact (3072d MRL), faster (27.4k tok/s) and
+        cheaper (~$6.50 std / ~$3.25 Batch per 100k docs) if your workflow is
+        already standardized on OpenAI.
 
   # ---- Information extraction (v1) -------------------------------------
   - task: extraction
     tier: laptop
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "mlx / llama.cpp"
-    why: "Awaiting v1 extraction model selection and M5 Pro MacBook smoke test."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Gemma 4 26B-A4B IT (QAT MXFP4)"
+    model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+    provider: "Google (MLX Community)"
+    repo_url: "https://huggingface.co/mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "4-bit QAT (MXFP4)"
+    runtime: "mlx-lm"
+    why: >-
+      Sparse 26B MoE (4B active) that shines on pre-extracted text on Apple
+      Silicon: 83.7% Micro F1 on ExtractBench-Text-15 (84.2% Short, 83.2%
+      Medium, 15/15 valid JSON) — beating mlx-community/Qwen3.5-9B-4bit (67.7%)
+      by +16.0 F1 points while running 33% faster (40.5 out tok/s on abstracts,
+      58.2 tok/s on summarization).
+    quirks: >-
+      Peaks at 13.7–14.6 GB unified RAM — requires a 24 GB Mac with heavy apps
+      closed. Slightly aggressive on optional fields (77.5% null accuracy vs
+      92.0% for Qwen3.5-9B). Strong on pre-extracted text (pdftotext/abstracts),
+      but trails Qwen VLMs on raw PDF image OCR (71.4% on official ExtractBench
+      VLM).
+    smallest_good_tier: laptop
     resources:
-      memory_needed: null
-      min_system_ram: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-    starter_script: null
-    runner_up: null
+      memory_needed: "13.7–14.6 GB MLX peak"
+      min_system_ram: "24 GB unified memory"
+      throughput: "40.5 out tok/s (abstracts) / 31.1 tok/s (long docs)"
+      tested_input_length: "Up to ~12k tokens"
+      reference_job_estimate: "~16.9 hr (10k abstracts, $0)"
+    starter_script: "scripts/local/mac_mlx_smoke.sh"
+    runner_up:
+      model_name: "Qwen3.5 9B (4-bit MLX)"
+      model_id: "mlx-community/Qwen3.5-9B-4bit"
+      licence: "Apache-2.0"
+      tradeoff: >-
+        67.7% Micro F1 on ExtractBench-Text-15 (14/15 JSON), 30.4 out tok/s,
+        using only 5.9–8.0 GB MLX peak (fits 16 GB Macs comfortably) with
+        stricter null abstention (92.0%).
 
   - task: extraction
     tier: desktop_gpu
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vllm"
-    why: "Awaiting v1 extraction model selection and carte-gpu02 (12 GB) smoke test."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3.5 4B"
+    model_id: "Qwen/Qwen3.5-4B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3.5-4B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "vllm (structured_outputs)"
+    why: >-
+      Reliable flat-schema extraction on 12 GB consumer/Ampere GPUs (10/10
+      schema on abstract smoke test, 82.7% on official ExtractBench OSS) in
+      unquantized BF16 at 187.6 out tok/s (~3.6 hr / 10k abstracts). On deeply
+      nested 50–150 field ExtractBench-Text short docs, accuracy drops to 47.7%
+      Micro F1 (6/8 JSON) — use 12 GB for simple schemas and step up for
+      complex nested tables.
+    quirks: >-
+      Because Qwen3.5 is natively multimodal, pass
+      limit_mm_per_prompt={"image": 0, "video": 0} plus --enforce-eager
+      --max-num-seqs 16 --disable-thinking so vLLM skips vision profiling
+      (~1.5–2 GB VRAM saved). On 12 GB Ampere cards (no native FP8), Qwen3.5-9B
+      even at W4A16 leaves only 0.14 GiB KV cache (~1,152 max tokens).
+    smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-    starter_script: null
+      memory_needed: "9.96 GB / 12 GB VRAM"
+      throughput: "187.6 out tok/s batched (RTX 3060)"
+      tested_input_length: "Up to 9,216 tokens (4k–8k recommended)"
+      reference_job_estimate: "~3.6 hr (10k abstracts, $0)"
+    starter_script: "scripts/local/carte_gpu02.sbatch"
     runner_up: null
 
   - task: extraction
     tier: workstation
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
-    runtime: "vllm"
-    why: "Awaiting v1 extraction model selection and carte-gpu01 (48 GB) smoke test."
-    quirks: null
-    smallest_good_tier: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Qwen3.8 27B FP8"
+    model_id: "Qwen/Qwen3.8-27B-FP8"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3.8-27B-FP8"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "FP8"
+    runtime: "vllm (structured_outputs)"
+    why: >-
+      Highest-accuracy local model on 48 GB: 86.0% Micro F1 on
+      ExtractBench-Text-15 (85.4% Short, 86.8% Medium, 15/15 JSON) and #1 OSS
+      on official ExtractBench (90.72), running out-of-the-box on stable vLLM
+      0.32–0.35 at 223.4 out tok/s (~2.9 hr / 10k abstracts).
+    quirks: >-
+      Hybrid Gated DeltaNet architecture errors if --max-num-seqs is left at
+      vLLM's default 256 (exceeds available Mamba cache blocks on 48 GB) — pass
+      --max-num-seqs 64 --kv-cache-dtype fp8 --disable-thinking. Requires Ada,
+      Hopper, or Blackwell GPU for native FP8.
+    smallest_good_tier: workstation
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-    starter_script: null
-    runner_up: null
+      memory_needed: "42.56 GB / 48 GB VRAM"
+      throughput: "223.4 out tok/s batched (RTX PRO 5000)"
+      tested_input_length: "Up to 24,576 tokens"
+      reference_job_estimate: "~2.9 hr (10k abstracts, $0)"
+    starter_script: "scripts/local/carte_gpu01.sbatch"
+    runner_up:
+      model_name: "Qwen4 35B-A3B FP8"
+      model_id: "Qwen/Qwen4-35B-A3B-FP8"
+      licence: "Apache-2.0"
+      tradeoff: >-
+        83.6% Micro F1 overall — beats Qwen3.8 on Short docs (87.3% vs 85.4%)
+        at nearly 2x speed (408.5 out tok/s, ~89 min / 10k abstracts, 44.6/48 GB
+        VRAM + ~20.5 GB host RAM for PLE table), but trails on multi-page Medium
+        docs (79.2% vs 86.8%) and currently requires vLLM nightly.
 
   - task: extraction
     tier: single_h100
@@ -272,7 +373,7 @@ picks:
     commercial_use: null
     quantization: null
     runtime: "vllm"
-    why: "Awaiting v1 extraction model selection and Nibi Single H100 Slurm smoke test."
+    why: "Awaiting Nibi Single H100 (80 GB) Slurm run for Qwen/Qwen3.8-27B-FP8 on native Alliance vLLM 0.32.0."
     quirks: null
     smallest_good_tier: null
     resources:
@@ -285,50 +386,84 @@ picks:
 
   - task: extraction
     tier: budget_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "OpenAI GPT-6 Luna"
+    model_id: "gpt-6-luna"
+    provider: "OpenAI"
+    repo_url: "https://platform.openai.com/docs/models"
     licence: "Commercial API"
     commercial_use: true
-    quantization: null
-    runtime: "api"
-    why: "Awaiting v1 budget API extraction selection and smoke test."
-    quirks: null
-    smallest_good_tier: null
+    quantization: "Hosted"
+    runtime: "OpenAI API"
+    api_settings: "service_tier=flex (50% off), reasoning_effort=none, max_completion_tokens=4096"
+    why: >-
+      Best cost-to-quality value across every tier tested: 88.2% Micro F1 on
+      ExtractBench-Text-15 (91.0% Short, 84.8% Medium, 93.4% null accuracy,
+      15/15 JSON) — beating all local 27B–35B models — for ~$2.23 standard
+      (~$1.12 on Flex/Batch) per 10k abstracts with zero reasoning-token bloat.
+    quirks: >-
+      Use max_completion_tokens (not deprecated max_tokens) and pass
+      service_tier="flex" for 50% off synchronous calls. Uses only ~12.8k output
+      tokens across all 15 ExtractBench docs (no silent truncation at 4k).
+    smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-      api_pricing: null
-      pricing_checked: null
-    starter_script: null
-    runner_up: null
+      throughput: "29.9–79.8 out tok/s (Flex tier)"
+      tested_input_length: "Up to ~12k tokens"
+      reference_job_estimate: "~$2.23 standard (~$1.12 Flex/Batch)"
+      api_pricing: "$0.10 in / $0.50 out per 1M tokens (50% off Flex/Batch)"
+      pricing_checked: "2026-12-10"
+    starter_script: "scripts/api/run_api_smoke.sh"
+    runner_up:
+      model_name: "Anthropic Claude Haiku 5.5"
+      model_id: "claude-haiku-5-5"
+      licence: "Commercial API"
+      tradeoff: >-
+        89.7% Micro F1 (+1.5 F1, 15/15 JSON) at the same $0.10/$0.50 nominal
+        rate (50% off Message Batches), but requires max_tokens >= 16384
+        (truncates at 4k due to built-in thinking) and bills 3.5x more output
+        tokens (44.5k vs 12.8k), raising real per-doc cost ~2.5x.
 
   - task: extraction
     tier: frontier_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "OpenAI GPT-6.2 Sol"
+    model_id: "gpt-6.2-sol"
+    provider: "OpenAI"
+    repo_url: "https://platform.openai.com/docs/models"
     licence: "Commercial API"
     commercial_use: true
-    quantization: null
-    runtime: "api"
-    why: "Awaiting v1 frontier API extraction selection and smoke test."
-    quirks: null
-    smallest_good_tier: null
+    quantization: "Hosted"
+    runtime: "OpenAI API"
+    api_settings: "service_tier=flex (50% off), max_completion_tokens=4096"
+    why: >-
+      #1 extraction model across all 14 local and commercial models tested:
+      92.5% Micro F1 and 88.6% Macro F1 on ExtractBench-Text-15 (92.0% Short,
+      92.9% Medium, 15/15 JSON) — outperforming the $8/$40 flagships
+      gpt-6.2-astra (91.2%) and claude-fable-5-2 (90.1%) at 1/4 the price.
+    quirks: >-
+      Use max_completion_tokens and service_tier="flex" (50% discount). Worth
+      the ~20x jump over Budget API only on dense multi-page schemas where that
+      +4–8 F1 gain on Medium documents pays off. Also tested: gpt-6.1-terra
+      (90.5%, 100% null acc, $1/$5) and Gemini 4 suite (gemini-4-hydrogen 89.0%,
+      neon 88.0%, carbon 84.8% with 93.2% Short F1 but 3–7x thinking-token cost
+      overhead).
+    smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
-      api_pricing: null
-      pricing_checked: null
-    starter_script: null
-    runner_up: null
+      throughput: "32.1–74.9 out tok/s (Flex tier)"
+      tested_input_length: "Up to ~12k tokens"
+      reference_job_estimate: "~$45 standard (~$22.50 Flex/Batch)"
+      api_pricing: "$2.00 in / $10.00 out per 1M tokens (50% off Flex/Batch)"
+      pricing_checked: "2026-12-10"
+    starter_script: "scripts/api/run_api_smoke.sh"
+    runner_up:
+      model_name: "Anthropic Claude Opus 5.5"
+      model_id: "claude-opus-5-5"
+      licence: "Commercial API"
+      tradeoff: >-
+        92.2% Micro F1 (92.9% Medium, 15/15 JSON) at $4/$20 std ($2/$10 Message
+        Batches). Use native output_config.format json_schema, omit deprecated
+        temperature and tool_choice: tool, and set max_tokens >= 16384.

@@ -4,6 +4,18 @@ schema_version: 1
 
 entries:
   - date: "2026-12-10"
+    title: "Populated 5 of 6 v1 tiers with BEIR SciFact, ExtractBench-Text-15, and side-by-side summaries"
+    scope: "Embeddings, Information extraction, Summarization"
+    summary: >-
+      Completed hands-on testing and unsaturated benchmarking (BEIR SciFact
+      scientific retrieval and a 15-document ExtractBench-Text nested schema
+      slice) across Laptop (M4 Pro 24 GB), Desktop GPU (carte-gpu02 RTX 3060
+      12 GB), Workstation (carte-gpu01 RTX PRO 5000 48 GB), Budget API, and
+      Frontier API (OpenAI GPT-6/6.2, Anthropic Claude 5.5/Fable 5.2, Google
+      Gemini 3.8/4 and Gemini Embedding 2). Single H100 (Nibi) picks remain
+      pending while Nibi runs complete.
+
+  - date: "2026-12-10"
     title: "Initial repository scaffold and data schemas"
     scope: "Infrastructure"
     summary: >-
