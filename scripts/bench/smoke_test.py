@@ -311,14 +311,20 @@ def run_embeddings(args: argparse.Namespace) -> dict[str, Any]:
         usage_tokens = est_in_tokens
 
     elif args.backend == "vllm":
+        import inspect
         from vllm import LLM  # type: ignore
+        from vllm.engine.arg_utils import EngineArgs  # type: ignore
 
+        engine_params = inspect.signature(EngineArgs.__init__).parameters
         llm_kwargs: dict[str, Any] = {
             "model": args.model,
-            "task": "embed",
             "gpu_memory_utilization": args.gpu_memory_utilization,
             "trust_remote_code": args.trust_remote_code,
         }
+        if "runner" in engine_params:
+            llm_kwargs["runner"] = "pooling"
+        elif "task" in engine_params:
+            llm_kwargs["task"] = "embed"
         if args.max_model_len:
             llm_kwargs["max_model_len"] = args.max_model_len
         if args.dtype:
