@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ResearchStudyExtraction",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "study_title",
+    "domain",
+    "study_type",
+    "sample_size",
+    "methods",
+    "datasets_or_sites",
+    "headline_metric",
+    "limitations_stated",
+    "funding_sources"
+  ],
+  "properties": {
+    "study_title": {
+      "type": ["string", "null"],
+      "description": "Short title or topic of the study; null if no title or clear topic is stated."
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "engineering",
+        "medicine_health",
+        "climate_environment",
+        "computer_science",
+        "social_policy",
+        "other"
+      ]
+    },
+    "study_type": {
+      "type": "string",
+      "enum": [
+        "empirical_experiment",
+        "observational_study",
+        "simulation",
+        "benchmark_or_method",
+        "review_or_policy",
+        "unknown"
+      ]
+    },
+    "sample_size": {
+      "type": ["integer", "null"],
+      "description": "Primary analysed sample size (participants, sites, documents, or vehicles) as an integer, or null if not reported."
+    },
+    "methods": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Key analytical, experimental, or computational methods used."
+    },
+    "datasets_or_sites": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Named datasets, clinics, regions, or facilities; empty array if none named."
+    },
+    "headline_metric": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["name", "value", "unit"],
+      "properties": {
+        "name": { "type": "string" },
+        "value": { "type": "string" },
+        "unit": { "type": ["string", "null"] }
+      },
+      "description": "Single primary quantitative finding from the text, or null if no quantitative finding is reported."
+    },
+    "limitations_stated": {
+      "type": "boolean",
+      "description": "True only if the text explicitly mentions at least one limitation or caveat."
+    },
+    "funding_sources": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Explicitly named funding agencies or sponsors; empty array if none stated."
+    }
+  }
+}
