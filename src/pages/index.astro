@@ -115,7 +115,13 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   <tr>
                     <th scope="row">
                       <a href={`#${task.id}`} class="inline-link">{task.name}</a>
-                      <span class="matrix-task-job">{task.job}</span>
+                      <span class="matrix-task-job">
+                        {task.id === 'embeddings'
+                          ? 'Time or standard cost per 100k passages'
+                          : task.id === 'extraction'
+                            ? 'Time or standard cost per 10k abstracts'
+                            : 'Per 1k reports'}
+                      </span>
                     </th>
                     {task.approach === 'side_by_side' ? (
                       <td colspan={v1Tiers.length}>
@@ -133,19 +139,27 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                           return <td class="matrix-cell-empty">—</td>;
                         }
                         const stale = isPickStale(pick, guide.picks.stale_after_days);
+                        const metaParts: string[] = [];
+                        if (pick.status !== 'tested') {
+                          metaParts.push(statusLabel(pick.status));
+                        }
+                        if (stale) {
+                          metaParts.push('Stale');
+                        }
+                        if (pick.resources.reference_job_estimate) {
+                          metaParts.push(pick.resources.reference_job_estimate);
+                        }
                         return (
                           <td>
                             <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
                               <span class="matrix-cell-model">
                                 {pick.model_name ?? 'Pending test'}
                               </span>
-                              <span class="matrix-cell-meta tabular-nums">
-                                {statusLabel(pick.status)}
-                                {stale ? ' · Stale' : ''}
-                                {pick.resources.reference_job_estimate
-                                  ? ` · ${pick.resources.reference_job_estimate}`
-                                  : ''}
-                              </span>
+                              {metaParts.length > 0 && (
+                                <span class="matrix-cell-meta tabular-nums">
+                                  {metaParts.join(' · ')}
+                                </span>
+                              )}
                             </a>
                           </td>
                         );
@@ -199,6 +213,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   tier={tier}
                   staleAfterDays={guide.picks.stale_after_days}
                   repoBlobBase={repoBlobBase}
+                  referenceLabel="Per 100k passages"
                 />
               );
             })}
@@ -237,6 +252,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   tier={tier}
                   staleAfterDays={guide.picks.stale_after_days}
                   repoBlobBase={repoBlobBase}
+                  referenceLabel="Per 10k abstracts"
                 />
               );
             })}
@@ -277,7 +293,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                       <div class="example-output-item">
                         <p class="pick-model-name">{out.model_name}</p>
                         <p class="carte-small text-subtle tabular-nums">
-                          {tierMap.get(out.tier)?.name ?? out.tier} · {out.runtime} · {out.memory_needed} · {out.speed} · {out.reference_job_estimate}
+                          {tierMap.get(out.tier)?.name ?? out.tier} · {out.runtime} · {out.memory_needed} · {out.speed} · {out.reference_job_estimate} / 1k reports
                         </p>
                         <div class="example-output-text">{out.text}</div>
                       </div>

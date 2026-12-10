@@ -42,7 +42,7 @@ picks:
       min_system_ram: "16 GB unified (24 GB recommended)"
       throughput: "268 tok/s (Apple M4 Pro MPS)"
       tested_input_length: "Up to 1,200 tokens (32k max)"
-      reference_job_estimate: "~2.2 days (100k passages, $0)"
+      reference_job_estimate: "~2.2 days"
     embedding_specs:
       dimensions: 2560
       context_limit: 32768
@@ -83,7 +83,7 @@ picks:
       memory_needed: "10.18 GB / 12 GB VRAM"
       throughput: "3,662–3,700 tok/s (RTX 3060)"
       tested_input_length: "Up to 4,096 tokens (32k max)"
-      reference_job_estimate: "~3.8 hr (100k passages, $0)"
+      reference_job_estimate: "~3.8 hr"
     embedding_specs:
       dimensions: 2560
       context_limit: 32768
@@ -126,7 +126,7 @@ picks:
       memory_needed: "41.95 GB / 48 GB VRAM (~16 GB weights)"
       throughput: "13,967–15,318 tok/s (RTX PRO 5000)"
       tested_input_length: "Up to 4,096 tokens (32k max)"
-      reference_job_estimate: "~54 min (100k passages, $0)"
+      reference_job_estimate: "~54 min"
     embedding_specs:
       dimensions: 4096
       context_limit: 32768
@@ -190,7 +190,7 @@ picks:
       memory_needed: "Hosted"
       throughput: "27,411 tok/s (batched 128/req)"
       tested_input_length: "Up to 8,191 tokens"
-      reference_job_estimate: "~$1.00 standard (~$0.50 Batch API)"
+      reference_job_estimate: "~$1.00"
       api_pricing: "$0.02 / 1M input tokens ($0.01 Batch)"
       pricing_checked: "2026-12-10"
     embedding_specs:
@@ -228,7 +228,7 @@ picks:
       memory_needed: "Hosted"
       throughput: "17,725 tok/s (batched 100/req)"
       tested_input_length: "Up to 8,192 tokens"
-      reference_job_estimate: "~$10 standard (~$5 Batch API)"
+      reference_job_estimate: "~$10"
       api_pricing: "$0.20 / 1M text tokens ($0.10 Batch)"
       pricing_checked: "2026-12-10"
     embedding_specs:
@@ -277,7 +277,7 @@ picks:
       min_system_ram: "24 GB unified memory"
       throughput: "40.5 out tok/s (abstracts) / 31.1 tok/s (long docs)"
       tested_input_length: "Up to ~12k tokens"
-      reference_job_estimate: "~16.9 hr (10k abstracts, $0)"
+      reference_job_estimate: "~16.9 hr"
     starter_script: "scripts/local/mac_mlx_smoke.sh"
     runner_up:
       model_name: "Qwen3.5 9B (4-bit MLX)"
@@ -318,7 +318,7 @@ picks:
       memory_needed: "9.96 GB / 12 GB VRAM"
       throughput: "187.6 out tok/s batched (RTX 3060)"
       tested_input_length: "Up to 9,216 tokens (4k–8k recommended)"
-      reference_job_estimate: "~3.6 hr (10k abstracts, $0)"
+      reference_job_estimate: "~3.6 hr"
     starter_script: "scripts/local/carte_gpu02.sbatch"
     runner_up: null
 
@@ -349,7 +349,7 @@ picks:
       memory_needed: "42.56 GB / 48 GB VRAM"
       throughput: "223.4 out tok/s batched (RTX PRO 5000)"
       tested_input_length: "Up to 24,576 tokens"
-      reference_job_estimate: "~2.9 hr (10k abstracts, $0)"
+      reference_job_estimate: "~2.9 hr"
     starter_script: "scripts/local/carte_gpu01.sbatch"
     runner_up:
       model_name: "Qwen4 35B-A3B FP8"
@@ -411,7 +411,7 @@ picks:
       memory_needed: "Hosted"
       throughput: "29.9–79.8 out tok/s (Flex tier)"
       tested_input_length: "Up to ~12k tokens"
-      reference_job_estimate: "~$2.23 standard (~$1.12 Flex/Batch)"
+      reference_job_estimate: "~$2.23"
       api_pricing: "$0.10 in / $0.50 out per 1M tokens (50% off Flex/Batch)"
       pricing_checked: "2026-12-10"
     starter_script: "scripts/api/run_api_smoke.sh"
@@ -455,7 +455,7 @@ picks:
       memory_needed: "Hosted"
       throughput: "32.1–74.9 out tok/s (Flex tier)"
       tested_input_length: "Up to ~12k tokens"
-      reference_job_estimate: "~$45 standard (~$22.50 Flex/Batch)"
+      reference_job_estimate: "~$45"
       api_pricing: "$2.00 in / $10.00 out per 1M tokens (50% off Flex/Batch)"
       pricing_checked: "2026-12-10"
     starter_script: "scripts/api/run_api_smoke.sh"

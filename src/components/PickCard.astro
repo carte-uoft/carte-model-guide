@@ -7,9 +7,10 @@ interface Props {
   tier: HardwareTier;
   staleAfterDays: number;
   repoBlobBase: string;
+  referenceLabel?: string;
 }
 
-const { pick, tier, staleAfterDays, repoBlobBase } = Astro.props;
+const { pick, tier, staleAfterDays, repoBlobBase, referenceLabel = 'Reference job' } = Astro.props;
 const stale = isPickStale(pick, staleAfterDays);
 
 const chipClass =
@@ -28,10 +29,12 @@ const chipClass =
       <h3 class="pick-tier-name">{tier.name}</h3>
       <p class="pick-tier-mem">{tier.memory_label} · {tier.test_hardware}</p>
     </div>
-    <div class="pick-status-row">
-      <span class={chipClass}>{statusLabel(pick.status)}</span>
-      {stale && <span class="status-chip status-chip--stale">Stale (&gt;{staleAfterDays}d)</span>}
-    </div>
+    {(pick.status !== 'tested' || stale) && (
+      <div class="pick-status-row">
+        {pick.status !== 'tested' && <span class={chipClass}>{statusLabel(pick.status)}</span>}
+        {stale && <span class="status-chip status-chip--stale">Stale (&gt;{staleAfterDays}d)</span>}
+      </div>
+    )}
   </div>
 
   <div class="pick-model-block">
@@ -81,7 +84,7 @@ const chipClass =
       <dd>{pick.resources.tested_input_length ?? 'TBD'}</dd>
     </div>
     <div>
-      <dt>Reference job</dt>
+      <dt>{referenceLabel}</dt>
       <dd>{pick.resources.reference_job_estimate ?? 'TBD'}</dd>
     </div>
     {pick.resources.api_pricing && (

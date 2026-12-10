@@ -24,7 +24,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 13.3 GB MLX peak
     speed: 58.2 out tok/s
-    reference_job_estimate: ~21.5 hr (1k reports, $0)
+    reference_job_estimate: ~21.5 hr
     text: |-
       **Objective**
       The study aims to develop long-horizon battery degradation models for electric transit fleets in cold climates by coupling electrochemical lithium-plating kinetics with real-world operational variables, including depot charging schedules, HVAC loads, and route topography.
@@ -47,7 +47,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 9.54 GB / 12 GB VRAM
     speed: 110.2 out tok/s
-    reference_job_estimate: ~10.2 hr (1k reports, $0)
+    reference_job_estimate: ~10.2 hr
     text: |-
       This study aims to model long-horizon battery degradation for cold-climate electric transit fleets by coupling electrochemical lithium-plating kinetics with realistic depot schedules, HVAC loads, and elevation profiles. Data from a three-year telemetry study of 118 articulated buses across four Canadian agencies revealed two distinct aging regimes. In warm months (May–September), degradation followed a square-root-of-time trajectory driven by high state-of-charge (SoC) parking; buses parked above 92% SoC for over six hours degraded 1.7 times faster than those held at 70% SoC. Conversely, winter months (November–March) saw regenerative braking at pack temperatures below 5°C trigger lithium plating, causing a sharp capacity retention drop after ~1,400 cycles. Thermal preconditioning (45 minutes pre-departure) raised core temperatures from -12°C to 8°C, preventing plating thresholds and extending projected end-of-life from 6.4 to 9.1 years while reducing peak demand charges by 19%. Acoustic ultrasonic sensors detected gas evolution and expansion up to 180 cycles earlier than coulombic-efficiency tracking. A key limitation is that simplified empirical curves based solely on constant-current lab data overestimated real-world life by 28–37% by omitting sub-zero regenerative spikes and thermal gradients. Study constraints include reliance on manufacturer-reported SoH telemetry rather than destructive teardowns and the exclusion of multi-day grid outages from the optimization model.
   - tier: workstation
@@ -57,7 +57,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 41.37 GB / 48 GB VRAM
     speed: 138.0 out tok/s
-    reference_job_estimate: ~9.0 hr (1k reports, $0)
+    reference_job_estimate: ~9.0 hr
     text: |-
       This study investigates long-horizon battery degradation in cold-climate electric transit fleets by coupling lithium-plating kinetics with realistic operational variables, including depot charging schedules, HVAC loads, and route elevation. The research analyzes three years of telemetry from 118 articulated electric buses across four Canadian agencies.
 
@@ -71,7 +71,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 41.0 out tok/s
-    reference_job_estimate: ~$1.25 std (~$0.63 Flex)
+    reference_job_estimate: ~$1.25
     text: |-
       The study aimed to improve long-term battery-life predictions and depot charging for cold-climate electric bus fleets by linking battery degradation mechanisms with real operating conditions. It analyzed three years of telemetry from 118 articulated buses across four Canadian transit agencies, including charging schedules, HVAC loads, route elevations, and battery temperatures. Representative modules also used ultrasonic time-of-flight sensors, and a mixed-integer linear optimizer modeled depot charging.
 
@@ -85,7 +85,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 42.5 out tok/s
-    reference_job_estimate: ~$25 std (~$12.50 Flex)
+    reference_job_estimate: ~$25
     text: |-
       The study examined how charging schedules, cabin HVAC loads, and route elevation interact with battery ageing in cold-climate electric transit fleets. It analyzed three years of telemetry from 118 articulated electric buses across four Canadian transit agencies and incorporated depot scheduling constraints into a mixed-integer linear charger optimizer.
 
@@ -108,7 +108,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 13.3 GB MLX peak
     speed: 58.2 out tok/s
-    reference_job_estimate: ~21.5 hr (1k reports, $0)
+    reference_job_estimate: ~21.5 hr
     text: |-
       **Objective**
       The study evaluates the operational friction and reproducibility challenges encountered when transitioning computational research workflows from local prototyping to institutional High-Performance Computing (HPC) environments.
@@ -133,7 +133,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 9.54 GB / 12 GB VRAM
     speed: 110.2 out tok/s
-    reference_job_estimate: ~10.2 hr (1k reports, $0)
+    reference_job_estimate: ~10.2 hr
     text: |-
       This study evaluates reproducibility in computational research workflows across 64 university groups over two years, identifying friction between data governance, HPC allocation, and evolving open-weight ML stacks. The primary objective was to quantify time lost to operational bottlenecks during batch AI processing.
 
@@ -149,7 +149,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 41.37 GB / 48 GB VRAM
     speed: 138.0 out tok/s
-    reference_job_estimate: ~9.0 hr (1k reports, $0)
+    reference_job_estimate: ~9.0 hr
     text: |-
       This study investigates operational inefficiencies in reproducible computational research workflows within university core facilities, focusing on the friction between institutional data governance, high-performance computing (HPC) allocation rules, and evolving open-weight machine learning software stacks. Based on a two-year survey of 64 research groups, the analysis identifies three primary bottlenecks responsible for over 75% of lost researcher time during batch AI processing.
 
@@ -163,7 +163,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 41.0 out tok/s
-    reference_job_estimate: ~$1.25 std (~$0.63 Flex)
+    reference_job_estimate: ~$1.25
     text: |-
       The document examines reproducibility and operational friction in computational research workflows, focusing on batch AI processing at university core facilities. It draws on a survey of 64 research groups across two academic years and identifies three recurring bottlenecks that together accounted for more than three-quarters of reported researcher time lost.
 
@@ -179,7 +179,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 42.5 out tok/s
-    reference_job_estimate: ~$25 std (~$12.50 Flex)
+    reference_job_estimate: ~$25
     text: |-
       The study examined reproducibility in batch AI workflows across university core facilities, focusing on how institutional data governance, high-performance computing (HPC) allocation rules, and changing open-weight software stacks affect research operations. A survey of 64 research groups over two academic years identified three bottlenecks that together accounted for more than 75% of lost researcher time.
 
@@ -204,7 +204,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 13.3 GB MLX peak
     speed: 58.2 out tok/s
-    reference_job_estimate: ~21.5 hr (1k reports, $0)
+    reference_job_estimate: ~21.5 hr
     text: |-
       **Objective**
       The study aims to quantify and mitigate performance degradation (domain shift) in clinical NLP de-identification pipelines when transitioning from academic medical centers to community hospital networks.
@@ -227,7 +227,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 9.54 GB / 12 GB VRAM
     speed: 110.2 out tok/s
-    reference_job_estimate: ~10.2 hr (1k reports, $0)
+    reference_job_estimate: ~10.2 hr
     text: |-
       This study addresses the performance degradation of clinical NLP tools when deployed across institutions with varying documentation styles, specifically focusing on pathology de-identification. The primary objective was to quantify domain shift effects on protected health information (PHI) redaction and clinical entity preservation.
 
@@ -241,7 +241,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 41.37 GB / 48 GB VRAM
     speed: 138.0 out tok/s
-    reference_job_estimate: ~9.0 hr (1k reports, $0)
+    reference_job_estimate: ~9.0 hr
     text: |-
       This study quantifies domain shift in clinical natural language processing for pathology de-identification, addressing performance degradation caused by local abbreviation habits, copy-forward templates, and varying laboratory conventions. The authors evaluated a hybrid rule-and-encoder pipeline on 3,250 surgical pathology reports from two tertiary academic hospitals and one community hospital network. Reports were double-annotated for eighteen HIPAA-aligned protected health information categories and critical clinical entities, including anatomical sites, staging codes, and eponymous terms.
 
@@ -255,7 +255,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 41.0 out tok/s
-    reference_job_estimate: ~$1.25 std (~$0.63 Flex)
+    reference_job_estimate: ~$1.25
     text: |-
       The study evaluates how institutional documentation differences affect pathology-report de-identification. Researchers tested a hybrid rule-and-encoder pipeline on 3,250 surgical pathology reports from two academic hospitals and one community hospital network. Trained health-information specialists double-annotated eighteen HIPAA-aligned protected-health-information categories, while also marking clinical entities—such as anatomical sites, staging codes, and medical eponyms—that should not be removed.
 
@@ -269,7 +269,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 42.5 out tok/s
-    reference_job_estimate: ~$25 std (~$12.50 Flex)
+    reference_job_estimate: ~$25
     text: |-
       The study quantified how cross-hospital differences in documentation affect automated de-identification of surgical pathology reports and tested whether a small set of site-specific rules could recover performance without model retraining.
 
@@ -294,7 +294,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 13.3 GB MLX peak
     speed: 58.2 out tok/s
-    reference_job_estimate: ~21.5 hr (1k reports, $0)
+    reference_job_estimate: ~21.5 hr
     text: |-
       **Objective**
       The study evaluates two sensor-driven urban infrastructure adaptation strategies in Great Lakes cities: improving stormwater management via microwave signal attenuation and reducing winter peak electrical demand through water-source heat recovery.
@@ -317,7 +317,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 9.54 GB / 12 GB VRAM
     speed: 110.2 out tok/s
-    reference_job_estimate: ~10.2 hr (1k reports, $0)
+    reference_job_estimate: ~10.2 hr
     text: |-
       This research evaluates sensor-driven operational upgrades in Great Lakes cities to address intensifying summer convective cloudbursts and winter electrification peaks. Two municipal pilots avoided major civil excavation. The stormwater pilot integrated signal attenuation data from 146 commercial microwave backhaul links into an urban drainage model for a 28-square-kilometre catchment. By replacing standard two-kilometre radar grids with one-minute interval microwave estimates, peak runoff timing errors decreased from 18 to six minutes, extending automated retention weir lead time from 11 to 24 minutes.
 
@@ -331,7 +331,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: 41.37 GB / 48 GB VRAM
     speed: 138.0 out tok/s
-    reference_job_estimate: ~9.0 hr (1k reports, $0)
+    reference_job_estimate: ~9.0 hr
     text: |-
       This study evaluates two paired municipal pilots in Great Lakes cities, aiming to address intensifying summer convective cloudbursts and winter electrification peaks through sensor-driven operational upgrades that avoid major civil excavation. The stormwater pilot integrated signal attenuation data from 146 commercial microwave backhaul links into an urban drainage model for a 28 km² catchment. This approach addressed the limitations of standard C-band weather radar, which caused 18-minute timing errors in peak combined-sewer surcharge forecasts due to spatial smoothing. By incorporating one-minute interval microwave rainfall estimates, the model reduced peak runoff timing errors to six minutes and extended the true-positive lead time for automated inflatable retention weir deployment from 11 to 24 minutes.
 
@@ -343,7 +343,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 41.0 out tok/s
-    reference_job_estimate: ~$1.25 std (~$0.63 Flex)
+    reference_job_estimate: ~$1.25
     text: |-
       The document evaluates two sensor-driven municipal pilots in Great Lakes cities, aimed at adapting urban infrastructure to intense summer storms and winter heating demand without major excavation.
 
@@ -359,7 +359,7 @@ inputs:
     tested_date: '2026-12-10'
     memory_needed: Hosted
     speed: 42.5 out tok/s
-    reference_job_estimate: ~$25 std (~$12.50 Flex)
+    reference_job_estimate: ~$25
     text: |-
       Two municipal pilots in Great Lakes cities evaluated whether sensor-driven operational upgrades could improve responses to intense summer cloudbursts and winter electrification peaks without major excavation.
 
