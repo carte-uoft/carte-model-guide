@@ -111,26 +111,13 @@ tiers:
       Commercial APIs count as external tools under U of T InfoSec guidelines.
       Cost estimates include system prompts and observed reasoning tokens.
 
-  - id: medium_api
-    name: Medium API
-    short_name: Medium API
-    category: api
-    memory_gb: null
-    memory_label: "Hosted"
-    test_hardware: "Mid-priced commercial endpoint ($15–$55 / 10k abstracts)"
-    runtimes: ["api"]
-    target: v1
-    notes: >-
-      Mid-tier hosted models that often match or beat flagship pricing on
-      structured batch tasks.
-
   - id: frontier_api
     name: Frontier API
     short_name: Frontier API
     category: api
     memory_gb: null
     memory_label: "Hosted"
-    test_hardware: "Flagship commercial endpoint ($90+ / 10k abstracts)"
+    test_hardware: "Commercial endpoint ($20+ / 10k abstracts)"
     runtimes: ["api"]
     target: v1
     notes: >-

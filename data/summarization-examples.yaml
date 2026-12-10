@@ -77,7 +77,7 @@ inputs:
       The study identified two ageing regimes. In warm months, calendar capacity fade followed a square-root-of-time pattern and was strongly associated with overnight state of charge: parking above 92% for more than six hours produced 1.7 times the fade seen with a 70% hold and a later top-up. In winter, regenerative braking below 5°C caused localized lithium plating and a capacity-retention knee after about 1,400 equivalent full cycles. Preheating packs before departure prevented plating-threshold crossings, at an energy cost of 14 kWh per vehicle per day. Ultrasonic sensing detected gas evolution and reversible expansion up to 180 cycles earlier than coulombic-efficiency tracking.
 
       Adding depot constraints to the optimizer cut peak demand charges by 19% and increased projected end-of-life from 6.4 to 9.1 years without added transformer capacity. Laboratory-only fade curves overestimated fleet battery life by 28–37%. Limitations include reliance on manufacturer-reported state of health rather than teardown validation across all depots, and exclusion of multi-day ice-storm outages.
-  - tier: medium_api
+  - tier: frontier_api
     model_name: OpenAI GPT-6.2 Sol
     model_id: gpt-6.2-sol
     runtime: OpenAI API
@@ -91,28 +91,6 @@ inputs:
       The study identified two seasonal ageing regimes. From May through September, solid-electrolyte interphase growth followed a square-root-of-time trend. Buses parked above 92% state of charge for more than six hours experienced 1.7 times the calendar capacity fade of buses held at 70% and topped up 90 minutes before departure. In winter, regenerative braking below a pack-core temperature of 5°C triggered localized lithium plating, with a sharp drop in capacity retention after about 1,400 equivalent full cycles. Grid-powered preconditioning 45 minutes before departure prevented the plating threshold from being crossed during early downhill braking, at a cost of 14 kWh per bus per day. Ultrasonic sensors detected gas evolution and reversible expansion up to 180 cycles earlier than coulombic-efficiency tracking.
 
       The optimizer reduced peak demand charges by 19% and extended projected pack life from 6.4 to 9.1 years without additional transformer capacity. Laboratory-only models overestimated fleet battery life by 28–37% because they omitted sub-zero regenerative current spikes and uneven module temperatures. The study relied on manufacturer-reported state-of-health telemetry rather than destructive teardowns across all four depots, and the optimizer excluded multi-day ice-storm outages.
-  - tier: frontier_api
-    model_name: Anthropic Claude Opus 5.5
-    model_id: claude-opus-5-5
-    runtime: Anthropic API
-    tested_date: '2026-12-10'
-    memory_needed: Hosted
-    speed: 36 tok/s
-    reference_job_estimate: $50
-    text: |-
-      **Objective:** To model long-horizon battery degradation in cold-climate electric transit fleets by coupling lithium-plating kinetics with depot charging schedules, cabin HVAC loads, and route elevation profiles.
-
-      **Data and methods:** A three-year telemetry study of 118 articulated electric buses across four Canadian transit agencies. The study used acoustic ultrasonic time-of-flight sensors on representative module housings and a mixed-integer linear charger optimizer that incorporated depot scheduling constraints.
-
-      **Key findings:**
-      - **Warm months (May–September):** Solid-electrolyte interphase growth followed a square-root-of-time trajectory driven by average overnight state of charge (SOC). Buses parked above 92% SOC for more than six hours showed 1.7× faster calendar fade than buses held at 70% and topped up 90 minutes before pull-out.
-      - **Winter months (November–March):** Regenerative braking while pack cores were below 5 °C caused localized lithium plating on graphite anodes, producing a capacity-retention knee at about 1,400 equivalent full cycles.
-      - **Preconditioning:** Warming packs with grid power 45 minutes before departure raised core temperature from −12 °C to 8 °C. It cost 14 kWh per vehicle per day but kept anode potentials above the plating threshold during early-morning downhill braking.
-      - **Early detection:** Ultrasonic sensors detected gas evolution and thickness expansion up to 180 cycles earlier than coulombic-efficiency tracking.
-      - **Optimization:** The charger optimizer cut peak demand charges by 19% and extended projected pack life from 6.4 to 9.1 years, with no added transformer capacity.
-      - **Model error:** Lab-calibrated constant-current fade curves overestimated real-world life by 28–37%. They omitted sub-zero regenerative spikes and module thermal gradients near the rear HVAC intake.
-
-      **Limitations:** State of health relied on manufacturer-reported telemetry rather than destructive teardowns at all depots. Multi-day ice-storm grid outages were excluded from the optimization model.
 - id: sum02
   title: Migrating research AI workflows from laptops to national HPC clusters (CC0 test fixture)
   category: Operational report
@@ -193,7 +171,7 @@ inputs:
       The reported mitigation was to run small, openly licensed smoke tests on representative edge cases before full sweeps. This practice cut wasted compute hours by more than half and improved estimates of runtime and budget for proposals and contracts.
 
       The authors note two limitations: self-reported logs may miss informal troubleshooting, particularly by graduate students, and the findings concern Canadian national HPC environments, not commercial cloud GPU fleets.
-  - tier: medium_api
+  - tier: frontier_api
     model_name: OpenAI GPT-6.2 Sol
     model_id: gpt-6.2-sol
     runtime: OpenAI API
@@ -209,31 +187,6 @@ inputs:
       - **API cost estimation:** Per-token pricing tables obscured production costs by omitting repeated prompts, hidden reasoning tokens, schema retries, and eligibility for batch discounts.
 
       Small, openly licensed smoke tests on representative edge-case documents consistently cut wasted compute hours by more than half and yielded defensible runtime and budget estimates. The survey cautions that self-reported logs may undercount informal troubleshooting by graduate students and that the findings reflect Canadian national HPC environments, not commercial cloud GPU fleets.
-  - tier: frontier_api
-    model_name: Anthropic Claude Opus 5.5
-    model_id: claude-opus-5-5
-    runtime: Anthropic API
-    tested_date: '2026-12-10'
-    memory_needed: Hosted
-    speed: 36 tok/s
-    reference_job_estimate: $50
-    text: |-
-      **Objective:** The study evaluates reproducible computational research workflows in university core facilities. It focuses on friction among institutional data governance, HPC allocation rules, and fast-changing open-weight ML software stacks during batch AI processing.
-
-      **Methods/Data:** The authors surveyed 64 research groups over two academic years, drawing partly on self-reported time-loss logs.
-
-      **Headline findings:** Three operational bottlenecks accounted for more than three-quarters of lost researcher time:
-
-      1. **Prototype-to-cluster migration.** Text extraction and embedding pipelines prototyped on internet-connected laptop notebooks failed on national cluster nodes. These nodes were air-gapped, lacked default system-wide CUDA compiler toolchains, or mounted home and project directories read-only during batch jobs. Fixes included:
-         - prefetching Hugging Face snapshots on login nodes into scratch storage
-         - disabling incompatible transfer protocols
-         - moving high-inode compiler caches off quota-limited home filesystems
-      2. **Mis-sized resource requests.** Groups often requested full multi-GPU nodes for workloads that fit a single 20 GB MIG slice, which inflated fairshare usage and stretched queue waits from minutes to days. Conversely, groups that underestimated output-length variance on long documents hit silent out-of-memory failures mid-way through 10,000-document sweeps because their scripts lacked incremental JSONL checkpointing and config-hash validation.
-      3. **Hidden API costs.** Commercial API pilots understated production costs because per-token pricing ignored repeated system prompts, hidden reasoning tokens, schema retries, and batch-discount eligibility.
-
-      Running small, openly licensed smoke tests on representative edge-case documents before full sweeps consistently cut wasted compute hours by more than half. It also gave PIs defensible time and budget estimates for grants and industry statements of work.
-
-      **Limitations:** Self-reported logs may undercount informal graduate-student troubleshooting. The findings reflect Canadian national HPC environments, not commercial cloud GPU fleets.
 - id: sum03
   title: Multi-centre de-identification and domain robustness in hospital NLP (CC0 test fixture)
   category: Clinical methodology
@@ -308,7 +261,7 @@ inputs:
       On held-out reports from the academic hospitals used for training, the system achieved 0.986 token-level recall and 0.961 precision for protected identifiers, while preserving 99.2% of clinical eponyms. Without adaptation, recall for clinician names and satellite-clinic addresses fell to 0.924 at the external community network, where referring-physician initials appeared in header tables rather than signature blocks. Adding 42 hospital-specific regex rules, developed in under half a day without retraining, raised external recall to 0.983 without reducing eponym preservation. Remaining false negatives mainly involved scanned, handwritten requisitions whose OCR split surnames across lines; these were sent for manual review.
 
       The findings suggest that lightweight, site-specific rules can address some cross-institutional documentation shifts. Limitations include evaluation only at three English-speaking Ontario hospital settings and exclusion of adversarial re-identification risks from rare combinations of clinical events.
-  - tier: medium_api
+  - tier: frontier_api
     model_name: OpenAI GPT-6.2 Sol
     model_id: gpt-6.2-sol
     runtime: OpenAI API
@@ -324,30 +277,6 @@ inputs:
       At the external community network, recall for clinician names and satellite clinic addresses fell to 0.924 without adaptation. A key format difference was that referring physician initials appeared in header tables rather than signature blocks. A site-specific header lexicon of 42 regular-expression rules restored external recall to 0.983 without reducing eponym preservation. The update required less than half a day of analyst review and no model retraining.
 
       Remaining false negatives clustered in scanned handwritten requisitions, where optical character recognition split patient surnames across lines. These documents were routed to manual review. All sites were English-speaking Ontario hospitals, and the token-level evaluation did not assess adversarial re-identification through rare combinations of clinical events.
-  - tier: frontier_api
-    model_name: Anthropic Claude Opus 5.5
-    model_id: claude-opus-5-5
-    runtime: Anthropic API
-    tested_date: '2026-12-10'
-    memory_needed: Hosted
-    speed: 36 tok/s
-    reference_job_estimate: $50
-    text: |-
-      **Objective:** The study quantifies cross-institutional domain shift in clinical NLP for de-identifying surgical pathology reports. Tools trained on single-hospital EHRs often degrade externally because of local abbreviations, copy-forward templates, and differing lab reporting conventions.
-
-      **Methods/Data:** The authors evaluated a hybrid rule-and-encoder pipeline on 3,250 surgical pathology reports from two tertiary academic hospitals (used in training) and one community hospital network (external). Trained health-information specialists double-annotated all reports for:
-      - 18 HIPAA-aligned protected health information (PHI) categories
-      - Clinical entities that must be preserved, including anatomical sites, tumour staging codes, and eponyms (e.g., Hodgkin lymphoma, Gleason grade, Whipple procedure)
-
-      **Findings:**
-      - **Internal held-out notes:** 0.986 token-level recall and 0.961 precision on PHI, with 99.2% of clinical eponyms preserved.
-      - **External site, no adaptation:** Recall on clinician names and satellite clinic addresses fell to 0.924. The community site placed referring physician initials in header tables rather than signature blocks.
-      - **Adaptation:** Adding a hospital-specific header lexicon of 42 regex rules restored external recall to 0.983 without reducing eponym preservation. This took under half a day of analyst review and no model retraining.
-      - **Residual errors:** Remaining false negatives clustered in handwritten scanned requisition PDFs, where OCR split patient surnames across line breaks. These documents were routed to a separate manual review queue.
-
-      **Limitations:**
-      - All three sites were English-speaking Ontario hospitals.
-      - Adversarial re-identification through rare combinations of clinical events was outside the scope of the token-level redaction evaluation.
 - id: sum04
   title: Sub-kilometre rainfall sensing and deep-lake cooling resilience (CC0 test fixture)
   category: Climate & urban systems
@@ -422,7 +351,7 @@ inputs:
       For winter heating, 19 towers connected to a deep-lake cooling loop received water-source heat recovery pumps. Utility data across two heating seasons showed a 41% reduction in natural gas demand, mainly during shoulder-season temperatures of −10 to +10°C. During cold snaps below −18°C, substation limits constrained heat-pump output, leaving backup boilers to supply 58% of peak thermal load. Modelling suggested that 72-hour district thermal storage could reduce peak electrical demand by one-third and defer substation upgrades by at least a decade.
 
       Explicit constraints include carrier requirements to anonymize microwave-link coordinates and lease arrangements that divide capital and utility incentives, complicating boiler-backup dispatch. The pilots’ reported results are specific to the studied catchment and buildings; the document provides no broader validation or cost figures.
-  - tier: medium_api
+  - tier: frontier_api
     model_name: OpenAI GPT-6.2 Sol
     model_id: gpt-6.2-sol
     runtime: OpenAI API
@@ -436,27 +365,3 @@ inputs:
       The stormwater pilot incorporated one-minute rainfall estimates derived from signal attenuation on 146 commercial microwave backhaul links into a drainage model for a 28 km² downtown catchment. Standard C-band radar at 2 km resolution smoothed out localized storm cores, producing an 18-minute timing error in forecasts of peak combined-sewer surcharge. Adding microwave-link data reduced the reported peak runoff timing error to six minutes and increased true-positive lead time for automated inflatable retention weir deployment from 11 to 24 minutes. Cellular carriers required strict anonymization of link coordinates.
 
       The thermal pilot retrofitted 19 commercial towers connected to a deep-lake water cooling loop with water-source heat recovery pumps. Utility meters recorded a 41% reduction in natural gas demand over two heating seasons, mainly during shoulder-season operation between −10 and +10 °C. During three multi-day cold snaps below −18 °C, transformer limits prevented full heat pump operation, and backup gas boilers supplied 58% of peak thermal load. Economic modelling projected that adding 72-hour district thermal storage would reduce peak winter electrical demand by one-third and defer substation upgrades by at least a decade. Backup boiler dispatch depended on multi-tenant leases that split capital and utility incentives.
-  - tier: frontier_api
-    model_name: Anthropic Claude Opus 5.5
-    model_id: claude-opus-5-5
-    runtime: Anthropic API
-    tested_date: '2026-12-10'
-    memory_needed: Hosted
-    speed: 36 tok/s
-    reference_job_estimate: $50
-    text: |-
-      **Objective:** Two paired municipal pilots in Great Lakes cities tested whether sensor-driven operational upgrades, without major civil excavation, could address intensifying summer convective cloudbursts and winter electrification peaks.
-
-      **Stormwater pilot (methods and findings):** Hydrological engineers assimilated signal-attenuation data from 146 commercial microwave backhaul links on cellular towers into an urban drainage model for a 28 km² downtown catchment. The baseline was C-band weather radar at 2 km grid spacing, which smoothed localized storm cores and produced 18-minute timing errors in peak combined-sewer surcharge forecasts. Adding microwave-link rainfall estimates at one-minute intervals:
-      - Reduced peak runoff timing error to 6 minutes.
-      - Increased true-positive lead time for automated inflatable retention weir deployment from 11 to 24 minutes.
-
-      **Thermal pilot (methods and findings):** Nineteen commercial towers on a deep-lake water cooling loop were retrofitted with water-source heat recovery pumps for winter space heating.
-      - Metered utility data over two heating seasons showed a 41% reduction in natural gas demand, driven mainly by shoulder-season operation (−10 °C to +10 °C).
-      - During three multi-day cold snaps below −18 °C, feeder substation transformer limits prevented full heat-pump operation, so backup gas boilers carried 58% of peak thermal load.
-      - Economic modelling (not field-measured) projected that adding 72-hour district thermal storage would cut peak winter electrical demand by one-third and defer substation upgrades by at least a decade.
-
-      **Explicit limitations:**
-      - Substation capacity constrained heat-pump performance in extreme cold.
-      - Cellular carriers required strict anonymization of link coordinates.
-      - Building-level boiler backup dispatch depended on multi-tenant lease agreements that split capital and utility incentives.

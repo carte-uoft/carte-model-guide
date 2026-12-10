@@ -42,8 +42,8 @@ tasks:
         note: "2.2 days on laptop"
       - model_name: "OpenAI text-embedding-3-large"
         model_id: "text-embedding-3-large"
-        tier: medium_api
-        is_pick: true
+        tier: frontier_api
+        is_pick: false
         score: 0.782
         score_display: "0.78"
         secondary_label: "90% Recall@10"
@@ -76,7 +76,7 @@ tasks:
     rows:
       - model_name: "OpenAI GPT-6.2 Sol"
         model_id: "gpt-6.2-sol"
-        tier: medium_api
+        tier: frontier_api
         is_pick: true
         score: 92.5
         score_display: "92.5%"
@@ -85,7 +85,7 @@ tasks:
       - model_name: "Anthropic Claude Opus 5.5"
         model_id: "claude-opus-5-5"
         tier: frontier_api
-        is_pick: true
+        is_pick: false
         score: 92.2
         score_display: "92.2%"
         secondary_label: "91% short · 93% med"
@@ -100,7 +100,7 @@ tasks:
         cost_or_time: "$178"
       - model_name: "OpenAI GPT-6.1 Terra"
         model_id: "gpt-6.1-terra"
-        tier: medium_api
+        tier: frontier_api
         is_pick: false
         score: 90.5
         score_display: "90.5%"
@@ -117,7 +117,7 @@ tasks:
         note: "2.4x billed output tokens"
       - model_name: "Anthropic Claude Sonnet 5.5"
         model_id: "claude-sonnet-5-5"
-        tier: medium_api
+        tier: frontier_api
         is_pick: false
         score: 89.7
         score_display: "89.7%"

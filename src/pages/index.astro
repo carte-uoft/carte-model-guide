@@ -70,101 +70,101 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
   </section>
 
   <div class="container">
+    <!-- Recommendations matrix (full container width so all 7 tiers fit without sideways scroll) -->
+    <section id="matrix" class="guide-section guide-section--first guide-section--matrix scroll-target">
+      <div class="guide-section-head">
+        <h2 class="carte-h2">Recommendations grid</h2>
+        <p class="carte-body">
+          One pick per task and tier for batch programmatic runs. Click any cell for details.
+        </p>
+      </div>
+
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Recommendations matrix, scrolls sideways">
+        <table class="carte-table matrix-table">
+          <thead>
+            <tr>
+              <th scope="col">Task</th>
+              {v1Tiers.map((tier) => (
+                <th scope="col" data-tier={tier.id}>
+                  <span class="tier-label">
+                    <span class="tier-dot" aria-hidden="true" />
+                    {tier.short_name}
+                  </span>
+                  <span>{tier.memory_label}</span>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {v1Tasks.map((task) => (
+              <tr>
+                <th scope="row">
+                  <a href={`#${task.id}`} class="inline-link">{task.name}</a>
+                  <span class="matrix-task-job">
+                    {task.id === 'embeddings'
+                      ? 'Approximate time or cost per 100k passages'
+                      : task.id === 'extraction'
+                        ? 'Approximate time or cost per 10k abstracts'
+                        : 'Approximate per 1k reports'}
+                  </span>
+                </th>
+                {task.approach === 'side_by_side' ? (
+                  <td colspan={v1Tiers.length}>
+                    <a href={`#${task.id}`} class="matrix-cell-link">
+                      <span class="matrix-cell-model">Side-by-side outputs</span>
+                      <span class="matrix-cell-meta">
+                        Unedited summaries from the extraction models below.
+                      </span>
+                    </a>
+                  </td>
+                ) : (
+                  v1Tiers.map((tier) => {
+                    const pick = pickByPair.get(`${task.id}:${tier.id}`);
+                    if (!pick) {
+                      return <td class="matrix-cell-empty">—</td>;
+                    }
+                    const stale = isPickStale(pick, guide.picks.stale_after_days);
+                    const metaParts: string[] = [];
+                    if (pick.status !== 'tested') {
+                      metaParts.push(statusLabel(pick.status));
+                    }
+                    if (stale) {
+                      metaParts.push('Stale');
+                    }
+                    if (pick.resources.reference_job_estimate) {
+                      metaParts.push(pick.resources.reference_job_estimate);
+                    }
+                    return (
+                      <td>
+                        <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
+                          <span class="matrix-cell-model">
+                            {pick.model_name ?? 'Pending test'}
+                          </span>
+                          {metaParts.length > 0 && (
+                            <span class="matrix-cell-meta tabular-nums">
+                              {metaParts.join(' · ')}
+                            </span>
+                          )}
+                        </a>
+                      </td>
+                    );
+                  })
+                )}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
     <div class="sidebar-layout">
       <aside>
         <SectionIndex sections={sections} variant="rail" />
       </aside>
 
       <div>
-        <!-- Recommendations matrix -->
-        <section id="matrix" class="guide-section guide-section--first scroll-target">
-          <div class="guide-section-head">
-            <h2 class="carte-h2">Recommendations grid</h2>
-            <p class="carte-body">
-              One pick per task and tier for batch programmatic runs. Click any cell for details.
-            </p>
-          </div>
-
-          <div class="table-scroll" tabindex="0" role="region" aria-label="Recommendations matrix, scrolls sideways">
-            <table class="carte-table matrix-table">
-              <thead>
-                <tr>
-                  <th scope="col">Task</th>
-                  {v1Tiers.map((tier) => (
-                    <th scope="col" data-tier={tier.id}>
-                      <span class="tier-label">
-                        <span class="tier-dot" aria-hidden="true" />
-                        {tier.short_name}
-                      </span>
-                      <span>{tier.memory_label}</span>
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {v1Tasks.map((task) => (
-                  <tr>
-                    <th scope="row">
-                      <a href={`#${task.id}`} class="inline-link">{task.name}</a>
-                      <span class="matrix-task-job">
-                        {task.id === 'embeddings'
-                          ? 'Approximate time or cost per 100k passages'
-                          : task.id === 'extraction'
-                            ? 'Approximate time or cost per 10k abstracts'
-                            : 'Approximate per 1k reports'}
-                      </span>
-                    </th>
-                    {task.approach === 'side_by_side' ? (
-                      <td colspan={v1Tiers.length}>
-                        <a href={`#${task.id}`} class="matrix-cell-link">
-                          <span class="matrix-cell-model">Side-by-side outputs</span>
-                          <span class="matrix-cell-meta">
-                            Unedited summaries from the extraction models below.
-                          </span>
-                        </a>
-                      </td>
-                    ) : (
-                      v1Tiers.map((tier) => {
-                        const pick = pickByPair.get(`${task.id}:${tier.id}`);
-                        if (!pick) {
-                          return <td class="matrix-cell-empty">—</td>;
-                        }
-                        const stale = isPickStale(pick, guide.picks.stale_after_days);
-                        const metaParts: string[] = [];
-                        if (pick.status !== 'tested') {
-                          metaParts.push(statusLabel(pick.status));
-                        }
-                        if (stale) {
-                          metaParts.push('Stale');
-                        }
-                        if (pick.resources.reference_job_estimate) {
-                          metaParts.push(pick.resources.reference_job_estimate);
-                        }
-                        return (
-                          <td>
-                            <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
-                              <span class="matrix-cell-model">
-                                {pick.model_name ?? 'Pending test'}
-                              </span>
-                              {metaParts.length > 0 && (
-                                <span class="matrix-cell-meta tabular-nums">
-                                  {metaParts.join(' · ')}
-                                </span>
-                              )}
-                            </a>
-                          </td>
-                        );
-                      })
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-
         <!-- Embeddings & retrieval -->
-        <section id="embeddings" class="guide-section scroll-target">
+        <section id="embeddings" class="guide-section guide-section--first scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{embeddingsTask.name}</h2>
             <p class="carte-body">

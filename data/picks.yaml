@@ -158,37 +158,6 @@ picks:
     runner_up: null
 
   - task: embeddings
-    tier: medium_api
-    status: tested
-    last_checked: "2026-12-10"
-    model_name: "OpenAI text-embedding-3-large"
-    model_id: "text-embedding-3-large"
-    provider: "OpenAI"
-    repo_url: "https://platform.openai.com/docs/models/text-embedding-3-large"
-    licence: "Commercial API"
-    commercial_use: true
-    quantization: null
-    runtime: "OpenAI API"
-    api_settings: "Batch 128 texts/request; Batch API halves price"
-    why: "Solid mid-priced OpenAI option; Gemini Embedding 2 is stronger for $3.50 more."
-    quirks: "8,191-token limit per input; supports Matryoshka dimension reduction."
-    smallest_good_tier: medium_api
-    resources:
-      memory_needed: "Hosted"
-      throughput: "27,400 tok/s"
-      tested_input_length: "Up to 8,191 tokens"
-      reference_job_estimate: "$6.50"
-      api_pricing: "$0.13 / 1M (50% off Batch)"
-      pricing_checked: "2026-12-10"
-    embedding_specs:
-      dimensions: 3072
-      context_limit: 8191
-      query_prefix: null
-      languages: "Multilingual"
-    starter_script: "scripts/api/run_api_smoke.sh"
-    runner_up: null
-
-  - task: embeddings
     tier: frontier_api
     status: tested
     last_checked: "2026-12-10"
@@ -217,7 +186,11 @@ picks:
       query_prefix: null
       languages: "100+ languages + multimodal"
     starter_script: "scripts/api/run_api_smoke.sh"
-    runner_up: null
+    runner_up:
+      model_name: "OpenAI text-embedding-3-large"
+      model_id: "text-embedding-3-large"
+      licence: "Commercial API"
+      tradeoff: "Cheaper ($6.50 / 100k) and faster if already on OpenAI."
 
   # ---- Information extraction (v1) -------------------------------------
   - task: extraction
@@ -352,7 +325,7 @@ picks:
       tradeoff: "Slightly higher accuracy, but bills 3.5x more output tokens and needs max_tokens >= 16k."
 
   - task: extraction
-    tier: medium_api
+    tier: frontier_api
     status: tested
     last_checked: "2026-12-10"
     model_name: "OpenAI GPT-6.2 Sol"
@@ -364,9 +337,9 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), max_completion_tokens=4096"
-    why: "Top accuracy across all 16 models tested, beating $90–$320 flagships at a fraction of the price."
-    quirks: "Use max_completion_tokens; Flex or Batch cuts cost by 50%."
-    smallest_good_tier: medium_api
+    why: "Top accuracy on complex multi-page documents, beating $8/$40 flagships at a quarter of the price."
+    quirks: "Worth the jump over Budget API mainly for dense multi-page schemas; 50% off on Flex/Batch."
+    smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
       throughput: "32–75 tok/s"
@@ -376,37 +349,7 @@ picks:
       pricing_checked: "2026-12-10"
     starter_script: "scripts/api/run_api_smoke.sh"
     runner_up:
-      model_name: "OpenAI GPT-6.1 Terra"
-      model_id: "gpt-6.1-terra"
+      model_name: "Anthropic Claude Opus 5.5"
+      model_id: "claude-opus-5-5"
       licence: "Commercial API"
-      tradeoff: "Half the price ($22) with 100% null accuracy and faster throughput."
-
-  - task: extraction
-    tier: frontier_api
-    status: tested
-    last_checked: "2026-12-10"
-    model_name: "Anthropic Claude Opus 5.5"
-    model_id: "claude-opus-5-5"
-    provider: "Anthropic"
-    repo_url: "https://docs.anthropic.com/en/docs/about-claude/models"
-    licence: "Commercial API"
-    commercial_use: true
-    quantization: null
-    runtime: "Anthropic API"
-    api_settings: "Message Batches (50% off), output_config json_schema, max_tokens=16384"
-    why: "Strongest $90+ flagship tested, though GPT-6.2 Sol (Medium API) matches it at half the price."
-    quirks: "Use native output_config json_schema, omit deprecated temperature, and set max_tokens >= 16k."
-    smallest_good_tier: frontier_api
-    resources:
-      memory_needed: "Hosted"
-      throughput: "21–198 tok/s"
-      tested_input_length: "Up to 12k tokens"
-      reference_job_estimate: "$89"
-      api_pricing: "$4.00 / $20.00 per 1M (50% off Batch)"
-      pricing_checked: "2026-12-10"
-    starter_script: "scripts/api/run_api_smoke.sh"
-    runner_up:
-      model_name: "OpenAI GPT-6.2 Astra"
-      model_id: "gpt-6.2-astra"
-      licence: "Commercial API"
-      tradeoff: "91.2% F1 at $178; rarely worth 4x GPT-6.2 Sol for extraction."
+      tradeoff: "Matches Sol at 2x the price; use output_config json_schema and max_tokens >= 16k."
