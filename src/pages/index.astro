@@ -106,10 +106,10 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                       <a href={`#${task.id}`} class="inline-link">{task.name}</a>
                       <span class="matrix-task-job">
                         {task.id === 'embeddings'
-                          ? 'Time or standard cost per 100k passages'
+                          ? 'Approximate time or cost per 100k passages'
                           : task.id === 'extraction'
-                            ? 'Time or standard cost per 10k abstracts'
-                            : 'Per 1k reports'}
+                            ? 'Approximate time or cost per 10k abstracts'
+                            : 'Approximate per 1k reports'}
                       </span>
                     </th>
                     {task.approach === 'side_by_side' ? (
@@ -166,7 +166,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">{embeddingsTask.name}</h2>
             <p class="carte-body">
-              Vectorize text for search and clustering. Estimates are per 100k passages.
+              Vectorize text for search and clustering. Approximate time or cost per 100k passages.
             </p>
           </div>
 
@@ -195,7 +195,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">{extractionTask.name}</h2>
             <p class="carte-body">
-              Extract structured JSON fields from text. Estimates are per 10k abstracts.
+              Extract structured JSON fields from text. Approximate time or cost per 10k abstracts.
             </p>
           </div>
 
@@ -224,7 +224,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Summarization examples</h2>
             <p class="carte-body">
-              Unedited summaries on shared documents. Estimates are per 1k reports.
+              Unedited summaries on shared documents. Approximate time or cost per 1k reports.
             </p>
           </div>
 

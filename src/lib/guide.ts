@@ -468,7 +468,7 @@ export function buildPlainTextExport(bundle: GuideBundle, siteUrl: string): stri
         lines.push('Status: Side-by-side examples pending v1 extraction model runs.');
       } else {
         for (const item of bundle.summarization.inputs) {
-          lines.push(`- Input: ${item.title} (${item.category}, ${item.licence}, ~${item.approx_tokens} tokens)`);
+          lines.push(`- Input: ${item.title} (${item.category}, ${item.licence}, ${item.approx_tokens} tokens)`);
         }
       }
       lines.push('');
