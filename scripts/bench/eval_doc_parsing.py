@@ -182,6 +182,19 @@ def _fuzzy_contains(haystack: str, needle: str, max_diffs: int) -> bool:
         # Approximate edit count from score
         est_diffs = round(len(needle) * (1.0 - aln.score / 100.0))
         return est_diffs <= max_diffs
+    except ImportError:
+        # Pure-stdlib sliding-window fallback when rapidfuzz is unavailable (e.g. HPC wheelhouse)
+        import difflib
+        nlen = len(needle)
+        if len(haystack) < nlen:
+            return False
+        step = max(1, nlen // 8)
+        threshold = 1.0 - (max_diffs / max(nlen, 1))
+        for start in range(0, len(haystack) - nlen + 1, step):
+            window = haystack[start : start + nlen + max_diffs]
+            if difflib.SequenceMatcher(None, needle, window).ratio() >= threshold:
+                return True
+        return False
     except Exception:
         return False
 

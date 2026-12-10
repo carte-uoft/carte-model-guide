@@ -214,7 +214,8 @@ def run_vllm(
         })
         print(f"[vllm] {item['id']}: {in_tok} in / {out_tok} out in {dt:.2f}s", flush=True)
 
-    return records, load_sec, {}
+    used_gb, total_gb = nvidia_smi_mem_gb()
+    return records, load_sec, {"nvidia_smi_used_gb": used_gb, "nvidia_smi_total_gb": total_gb}
 
 
 def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service_tier: str | None) -> tuple[list[dict[str, Any]], float, dict[str, Any]]:
@@ -409,7 +410,8 @@ def main() -> None:
     avg_reason = total_reason / max(n, 1)
     imgs_per_sec = round(n / max(total_sec, 1e-6), 3)
     out_tok_per_sec = round((total_out + total_reason) / max(total_sec, 1e-6), 1)
-    used_gb, total_gb = nvidia_smi_mem_gb()
+    used_gb = extra.get("nvidia_smi_used_gb") or nvidia_smi_mem_gb()[0]
+    total_gb = extra.get("nvidia_smi_total_gb") or nvidia_smi_mem_gb()[1]
 
     # Reference job: 10k images (100 out) — scale measured latency proportionally to 100 visible out tokens
     scale_out = REF_OUT_TOKENS / max(avg_out, 1.0)
