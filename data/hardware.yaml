@@ -20,8 +20,14 @@ tiers:
     memory_gb: 24
     memory_label: "M4 Pro 24 GB Unified Memory"
     test_hardware: "Apple M4 Pro MacBook Pro (24 GB unified memory)"
-    runtimes: ["mlx", "llama.cpp"]
+    runtimes: ["mlx-lm", "mlx-vlm", "sentence-transformers (MPS)"]
     target: v1
+    specs:
+      accelerator: "Apple M4 Pro (14-core CPU, unified GPU)"
+      memory: "24 GB unified (16–18 GB usable for models)"
+      host: "macOS, plugged in"
+      stack: "mlx-lm, mlx-vlm, PyTorch MPS"
+      fit: "Local prototyping, offline work, and small batches"
     notes: >-
       State minimum recommended total RAM since macOS reserves part of unified
       memory. Windows/Linux laptops with discrete GPUs map to the Gaming PC
@@ -34,8 +40,14 @@ tiers:
     memory_gb: 12
     memory_label: "RTX 3060 12 GB VRAM"
     test_hardware: "carte-gpu02 (RTX 3060, 12 GB VRAM, 12 GB RAM)"
-    runtimes: ["vllm", "sentence-transformers"]
+    runtimes: ["vLLM 0.34", "transformers"]
     target: v1
+    specs:
+      accelerator: "NVIDIA RTX 3060 (Ampere, no native FP8)"
+      memory: "12 GB VRAM · 12 GB host RAM · 12 CPU threads"
+      host: "carte-gpu02 (Linux, Slurm)"
+      stack: "vLLM 0.34 (--enforce-eager), transformers"
+      fit: "Consumer desktop or laptop with a 12 GB NVIDIA GPU"
     notes: >-
       Tested via Slurm on carte-gpu02. Also covers Windows/Linux laptops and
       workstations with 12 GB discrete NVIDIA GPUs.
@@ -47,8 +59,14 @@ tiers:
     memory_gb: 48
     memory_label: "RTX Pro 5000 48 GB VRAM"
     test_hardware: "carte-gpu01 (RTX PRO 5000 Blackwell, 48 GB VRAM)"
-    runtimes: ["vllm", "sentence-transformers"]
+    runtimes: ["vLLM 0.34", "transformers"]
     target: v1
+    specs:
+      accelerator: "NVIDIA RTX Pro 5000 (Blackwell, native FP8)"
+      memory: "48 GB VRAM · 122 GB host RAM · 24 CPU cores"
+      host: "carte-gpu01 (Linux, Slurm)"
+      stack: "vLLM 0.34 (FP8 weights & KV cache), transformers"
+      fit: "Lab GPU server for 27B–35B models or restricted U of T data"
     notes: >-
       Tested via Slurm on carte-gpu01. Useful for local prototyping or
       restricted data that cannot leave U of T hardware.

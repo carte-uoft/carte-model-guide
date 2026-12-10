@@ -8,6 +8,14 @@ export type TierCategory = 'local' | 'alliance' | 'api';
 export type TaskApproach = 'recommended_pick' | 'side_by_side';
 export type VerificationStatus = 'tested' | 'expected_to_work' | 'pending' | 'unavailable';
 
+export interface LocalTierSpecs {
+  accelerator: string;
+  memory: string;
+  host: string;
+  stack: string;
+  fit: string;
+}
+
 export interface HardwareTier {
   id: string;
   name: string;
@@ -19,6 +27,7 @@ export interface HardwareTier {
   runtimes: string[];
   target: RolloutTarget;
   clusters?: string[];
+  specs?: LocalTierSpecs;
   notes: string;
 }
 

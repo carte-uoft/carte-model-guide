@@ -9,6 +9,7 @@ const guide = loadGuideData();
 const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main';
 
 const v1Tiers = guide.hardware.tiers.filter((t) => t.target === 'v1');
+const localTiers = v1Tiers.filter((t) => t.category === 'local');
 const v1Tasks = guide.tasks.tasks.filter((t) => t.target === 'v1');
 
 const tierMap = new Map(guide.hardware.tiers.map((t) => [t.id, t]));
@@ -379,6 +380,40 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           </div>
 
           <div class="stack stack--lg">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Local test systems, scrolls sideways">
+              <table class="carte-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Tier</th>
+                    <th scope="col">Accelerator</th>
+                    <th scope="col">Memory &amp; CPU</th>
+                    <th scope="col">Test system &amp; stack</th>
+                    <th scope="col">Best fit</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {localTiers.map((tier) => (
+                    <tr data-tier={tier.id}>
+                      <td>
+                        <span class="tier-label">
+                          <span class="tier-dot" aria-hidden="true" />
+                          {tier.name}
+                        </span>
+                      </td>
+                      <td>{tier.specs?.accelerator ?? tier.test_hardware}</td>
+                      <td class="tabular-nums">{tier.specs?.memory ?? tier.memory_label}</td>
+                      <td>
+                        <strong>{tier.specs?.host ?? tier.test_hardware}</strong>
+                        <br />
+                        <span class="text-subtle">{tier.specs?.stack ?? tier.runtimes.join(', ')}</span>
+                      </td>
+                      <td>{tier.specs?.fit ?? tier.notes}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
             <ul class="plain-list prose-measure">
               <li>
                 <strong>Alliance Slurm jobs:</strong> Request GPUs with{' '}
@@ -387,8 +422,8 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                 <code>HF_HUB_OFFLINE=1</code>.
               </li>
               <li>
-                <strong>Mac vs NVIDIA:</strong> Apple Silicon (<code>mlx-lm</code>) and NVIDIA
-                (<code>vLLM</code>) weights and flags do not carry over to each other.
+                <strong>Mac vs NVIDIA:</strong> Apple Silicon (<code>mlx-lm</code> / <code>mlx-vlm</code>)
+                and NVIDIA (<code>vLLM</code>) weights and flags do not carry over to each other.
               </li>
             </ul>
 
