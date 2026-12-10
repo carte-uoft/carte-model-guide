@@ -167,13 +167,14 @@
     min-width: 44rem;
   }
 
-  /* ---- Tier colour tokens (WCAG AA+ on white, CVD-tested min dE >= 19.4 D/P) */
+  /* ---- Tier colour tokens (WCAG AA+ on white, CVD-tested) ---------- */
   [data-tier='laptop'] { --tier-color: #636363; }
   [data-tier='desktop_gpu'] { --tier-color: #007894; }
   [data-tier='workstation'] { --tier-color: #1e3765; }
   [data-tier='single_h100'] { --tier-color: #166534; }
   [data-tier='budget_api'] { --tier-color: #c2410c; }
-  [data-tier='frontier_api'] { --tier-color: #7e22ce; }
+  [data-tier='medium_api'] { --tier-color: #be185d; }
+  [data-tier='frontier_api'] { --tier-color: #6d28d9; }
 
   .tier-dot {
     display: inline-block;
