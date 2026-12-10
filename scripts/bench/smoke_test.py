@@ -296,8 +296,17 @@ def run_embeddings(args: argparse.Namespace) -> dict[str, Any]:
         model = SentenceTransformer(args.model, trust_remote_code=args.trust_remote_code)
         load_sec = time.perf_counter() - t_load0
         t_inf0 = time.perf_counter()
-        embs = model.encode(all_texts, normalize_embeddings=True, batch_size=args.batch_size)
-        vectors = [e.tolist() for e in embs]
+        embs_p = model.encode(passage_texts, normalize_embeddings=True, batch_size=args.batch_size)
+        if args.query_prompt_name:
+            embs_q = model.encode(
+                [q["text"] for q in queries],
+                prompt_name=args.query_prompt_name,
+                normalize_embeddings=True,
+                batch_size=args.batch_size,
+            )
+        else:
+            embs_q = model.encode(query_texts, normalize_embeddings=True, batch_size=args.batch_size)
+        vectors = [e.tolist() for e in embs_p] + [e.tolist() for e in embs_q]
         inf_sec = time.perf_counter() - t_inf0
         usage_tokens = est_in_tokens
 
@@ -314,6 +323,8 @@ def run_embeddings(args: argparse.Namespace) -> dict[str, Any]:
             llm_kwargs["max_model_len"] = args.max_model_len
         if args.dtype:
             llm_kwargs["dtype"] = args.dtype
+        if args.enforce_eager:
+            llm_kwargs["enforce_eager"] = True
         llm = LLM(**llm_kwargs)
         load_sec = time.perf_counter() - t_load0
         t_inf0 = time.perf_counter()
@@ -436,6 +447,10 @@ class TextGenerator:
                 llm_kwargs["quantization"] = args.quantization
             if args.dtype:
                 llm_kwargs["dtype"] = args.dtype
+            if args.kv_cache_dtype:
+                llm_kwargs["kv_cache_dtype"] = args.kv_cache_dtype
+            if args.enforce_eager:
+                llm_kwargs["enforce_eager"] = True
             if args.tensor_parallel_size > 1:
                 llm_kwargs["tensor_parallel_size"] = args.tensor_parallel_size
             self._vllm = LLM(**llm_kwargs)
@@ -874,12 +889,15 @@ def main() -> None:
     parser.add_argument("--api-key-env", default=None, help="Env var holding API key (default depends on backend).")
     parser.add_argument("--quantization", default=None, help="vLLM quantization flag (e.g. awq, fp8).")
     parser.add_argument("--dtype", default=None, help="vLLM dtype override (e.g. bfloat16, float16).")
+    parser.add_argument("--kv-cache-dtype", default=None, help="vLLM KV cache dtype (e.g. fp8, nvfp4, auto).")
+    parser.add_argument("--enforce-eager", action="store_true", help="Disable CUDA graph capture in vLLM to save VRAM.")
     parser.add_argument("--max-model-len", type=int, default=8192)
     parser.add_argument("--gpu-memory-utilization", type=float, default=0.90)
     parser.add_argument("--tensor-parallel-size", type=int, default=1)
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--max-tokens", type=int, default=512)
     parser.add_argument("--query-prefix", default="", help="Optional instruction/prefix prepended to embedding queries.")
+    parser.add_argument("--query-prompt-name", default=None, help="Optional sentence-transformers prompt_name for queries.")
     parser.add_argument("--disable-thinking", action="store_true", help="Disable reasoning/thinking mode when supported.")
     parser.add_argument("--trust-remote-code", action="store_true")
     parser.add_argument("--input-price-per-1m", type=float, default=None)

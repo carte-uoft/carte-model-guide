@@ -44,10 +44,19 @@ Run on a Nibi login node (`ssh <user>@nibi.alliancecan.ca`):
   bash scripts/local/mac_mlx_smoke.sh extraction mlx-community/Qwen3.5-9B-4bit --disable-thinking
   ```
 - **Carte lab GPUs (`carte-gpu01` 48 GB / `carte-gpu02` 12 GB via Slurm):**
+  - Submit all jobs from `carte-gpu01`, create `/data/scratch/$USER/logs` once, and prefetch any uncached HF weights in the `carte-gpu01` login shell (`source /data/envs/vllm/bin/activate && hf download <org>/<repo>`).
+  - Never override `HF_HOME`, `HF_HUB_CACHE`, or `CUDA_VISIBLE_DEVICES`.
+  - Pass `--export=ALL,VLLM_ENV=/data/envs/vllm-0.35` when testing models requiring vLLM 0.35 (e.g., `thinkingmachines/Inkling-2-Mini`).
   ```bash
-  sbatch -w carte-gpu02 scripts/local/carte_gpu_slurm.sbatch \
-    --task extraction --backend vllm --model Qwen/Qwen3.5-9B --quantization awq \
-    --tier desktop_gpu --disable-thinking --output results/gpu02_qwen35_9b.jsonl
+  mkdir -p "/data/scratch/$USER/logs" results
+  sbatch scripts/local/carte_gpu01.sbatch \
+    --task extraction --backend vllm --model /data/models/Qwen3.8-27B-FP8 \
+    --kv-cache-dtype fp8 --tier workstation --disable-thinking \
+    --output results/gpu01_qwen38_27b_ext.jsonl
+
+  sbatch scripts/local/carte_gpu02.sbatch \
+    --task embeddings --backend vllm --model Qwen/Qwen3-Embedding-4B \
+    --tier desktop_gpu --output results/gpu02_qwen3_emb_4b.jsonl
   ```
 
 ## Commercial APIs (`scripts/api/`)
