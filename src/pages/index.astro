@@ -11,6 +11,8 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
 const v1Tiers = guide.hardware.tiers.filter((t) => t.target === 'v1');
 const localTiers = v1Tiers.filter((t) => t.category === 'local');
 const v1Tasks = guide.tasks.tasks.filter((t) => t.target === 'v1');
+const pickTasks = v1Tasks.filter((t) => t.approach === 'recommended_pick');
+const sideBySideTasks = v1Tasks.filter((t) => t.approach === 'side_by_side');
 
 const tierMap = new Map(guide.hardware.tiers.map((t) => [t.id, t]));
 const pickByPair = new Map(guide.picks.picks.map((p) => [`${p.task}:${p.tier}`, p]));
@@ -107,7 +109,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
             </tr>
           </thead>
           <tbody>
-            {v1Tasks.map((task) => (
+            {pickTasks.map((task) => (
               <tr>
                 <th scope="row">
                   <a href={`#${task.id}`} class="inline-link">{task.name}</a>
@@ -118,62 +120,76 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                         ? 'Approximate time or cost per 10k images'
                         : task.id === 'extraction' || task.id === 'classification'
                           ? 'Approximate time or cost per 10k abstracts'
-                          : task.id === 'document_parsing'
-                            ? 'Approximate time or cost per 500 PDFs (10k pages)'
-                            : task.id === 'image_captioning'
-                              ? 'Approximate time or cost per 10k images'
-                              : 'Approximate per 1k reports'}
+                          : 'Approximate time or cost per 500 PDFs (10k pages)'}
                   </span>
                 </th>
-                {task.approach === 'side_by_side' ? (
-                  <td colspan={v1Tiers.length}>
-                    <a href={`#${task.id}`} class="matrix-cell-link">
-                      <span class="matrix-cell-model">Side-by-side outputs</span>
-                      <span class="matrix-cell-meta">
-                        {task.id === 'image_captioning'
-                          ? 'Unedited captions on 4 shared scientific images below.'
-                          : 'Unedited summaries from the extraction models below.'}
-                      </span>
-                    </a>
-                  </td>
-                ) : (
-                  v1Tiers.map((tier) => {
-                    const pick = pickByPair.get(`${task.id}:${tier.id}`);
-                    if (!pick) {
-                      return <td class="matrix-cell-empty">—</td>;
-                    }
-                    const stale = isPickStale(pick, guide.picks.stale_after_days);
-                    const metaParts: string[] = [];
-                    if (pick.status !== 'tested') {
-                      metaParts.push(statusLabel(pick.status));
-                    }
-                    if (stale) {
-                      metaParts.push('Stale');
-                    }
-                    if (pick.resources.reference_job_estimate) {
-                      metaParts.push(pick.resources.reference_job_estimate);
-                    }
-                    return (
-                      <td>
-                        <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
-                          <span class="matrix-cell-model">
-                            {pick.model_name ?? 'Pending test'}
+                {v1Tiers.map((tier) => {
+                  const pick = pickByPair.get(`${task.id}:${tier.id}`);
+                  if (!pick) {
+                    return <td class="matrix-cell-empty">—</td>;
+                  }
+                  const stale = isPickStale(pick, guide.picks.stale_after_days);
+                  const metaParts: string[] = [];
+                  if (pick.status !== 'tested') {
+                    metaParts.push(statusLabel(pick.status));
+                  }
+                  if (stale) {
+                    metaParts.push('Stale');
+                  }
+                  if (pick.resources.reference_job_estimate) {
+                    metaParts.push(pick.resources.reference_job_estimate);
+                  }
+                  return (
+                    <td>
+                      <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
+                        <span class="matrix-cell-model">
+                          {pick.model_name ?? 'Pending test'}
+                        </span>
+                        {metaParts.length > 0 && (
+                          <span class="matrix-cell-meta tabular-nums">
+                            {metaParts.join(' · ')}
                           </span>
-                          {metaParts.length > 0 && (
-                            <span class="matrix-cell-meta tabular-nums">
-                              {metaParts.join(' · ')}
-                            </span>
-                          )}
-                        </a>
-                      </td>
-                    );
-                  })
-                )}
+                        )}
+                      </a>
+                    </td>
+                  );
+                })}
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {sideBySideTasks.length > 0 && (
+        <div class="qualitative-block">
+          <p class="qualitative-label">Side-by-side comparisons (subjective tasks)</p>
+          <div class="qualitative-strip">
+            {sideBySideTasks.map((task) => {
+              const count =
+                task.id === 'summarization'
+                  ? guide.summarization.inputs.length
+                  : guide.captioning.inputs.length;
+              const tierCount =
+                task.id === 'summarization'
+                  ? guide.summarization.inputs[0]?.outputs.length ?? 0
+                  : guide.captioning.inputs[0]?.outputs.length ?? 0;
+              const desc =
+                task.id === 'image_captioning'
+                  ? `${count} shared scientific images across ${tierCount} tiers · Per 10k images`
+                  : `${count} shared technical documents across ${tierCount} tiers · Per 1k reports`;
+              return (
+                <a href={`#${task.id}`} class="qualitative-card">
+                  <div>
+                    <span class="qualitative-card-title">{task.name}</span>
+                    <span class="qualitative-card-meta tabular-nums">{desc}</span>
+                  </div>
+                  <span class="qualitative-card-arrow" aria-hidden="true">→</span>
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </section>
 
     <div class="sidebar-layout">
