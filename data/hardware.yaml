@@ -18,7 +18,7 @@ tiers:
     short_name: MacBook Pro
     category: local
     memory_gb: 24
-    memory_label: "24 GB unified"
+    memory_label: "M4 Pro 24 GB Unified Memory"
     test_hardware: "Apple M4 Pro MacBook Pro (24 GB unified memory)"
     runtimes: ["mlx", "llama.cpp"]
     target: v1
@@ -32,7 +32,7 @@ tiers:
     short_name: Gaming PC
     category: local
     memory_gb: 12
-    memory_label: "12 GB VRAM"
+    memory_label: "RTX 3060 12 GB VRAM"
     test_hardware: "carte-gpu02 (RTX 3060, 12 GB VRAM, 12 GB RAM)"
     runtimes: ["vllm", "sentence-transformers"]
     target: v1
@@ -45,7 +45,7 @@ tiers:
     short_name: ML Workstation
     category: local
     memory_gb: 48
-    memory_label: "48 GB VRAM"
+    memory_label: "RTX Pro 5000 48 GB VRAM"
     test_hardware: "carte-gpu01 (RTX PRO 5000 Blackwell, 48 GB VRAM)"
     runtimes: ["vllm", "sentence-transformers"]
     target: v1
@@ -73,7 +73,7 @@ tiers:
     short_name: Research Cluster
     category: alliance
     memory_gb: 80
-    memory_label: "80 GB"
+    memory_label: "H100 80 GB VRAM"
     test_hardware: "Nibi (1x H100 SXM 80 GB)"
     runtimes: ["vllm", "sentence-transformers"]
     target: v1
