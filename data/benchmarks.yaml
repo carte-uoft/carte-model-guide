@@ -352,3 +352,103 @@ tasks:
         secondary_label: "67.5% acc · 2.0 GB MPS"
         cost_or_time: "1.5 hr"
         note: "Fits 8–16 GB Macs"
+
+  document_parsing:
+    benchmark_name: "olmOCR-Bench-30"
+    benchmark_url: "https://huggingface.co/datasets/allenai/olmOCR-bench"
+    metric_label: "Pass rate"
+    unit_label: "Approx. per 500 PDFs"
+    scale_max: 100
+    description: "30 real PDF pages (161 unit tests) across math, tables, columns, scans, headers, and tiny text."
+    rows:
+      - model_name: "Anthropic Claude Opus 5.5"
+        model_id: "claude-opus-5-5"
+        tier: frontier_api
+        is_pick: true
+        score: 77.0
+        score_display: "77.0%"
+        secondary_label: "83% math · 97% tables · 77% cols"
+        cost_or_time: "$510"
+      - model_name: "Anthropic Claude Haiku 5.5"
+        model_id: "claude-haiku-5-5"
+        tier: budget_api
+        is_pick: true
+        score: 73.3
+        score_display: "73.3%"
+        secondary_label: "72% math · 100% tables · 64% cols"
+        cost_or_time: "$33"
+      - model_name: "olmOCR-2 7B"
+        model_id: "allenai/olmOCR-2-7B-1025"
+        tier: workstation
+        is_pick: true
+        score: 71.4
+        score_display: "71.4%"
+        secondary_label: "48% math · 94% tables · 75% tiny"
+        cost_or_time: "4.6 hr"
+      - model_name: "OpenAI GPT-6.2 Sol"
+        model_id: "gpt-6.2-sol"
+        tier: frontier_api
+        is_pick: false
+        score: 69.6
+        score_display: "69.6%"
+        secondary_label: "69% math · 97% tables · 54% cols"
+        cost_or_time: "$147"
+        dominated_by: "Anthropic Claude Haiku 5.5"
+      - model_name: "LightOnOCR-2 1B (BF16)"
+        model_id: "mlx-community/LightOnOCR-2-1B-bf16"
+        tier: laptop
+        is_pick: true
+        score: 67.1
+        score_display: "67.1%"
+        secondary_label: "72% math · 97% tables · keeps headers"
+        cost_or_time: "1.5 days"
+      - model_name: "GLM-OCR (BF16)"
+        model_id: "mlx-community/GLM-OCR-bf16"
+        tier: laptop
+        is_pick: false
+        score: 64.0
+        score_display: "64.0%"
+        secondary_label: "88% tiny · 82% cols · 29% tables"
+        cost_or_time: "1.1 days"
+        note: "3.1 GB MLX"
+      - model_name: "LightOnOCR-3 1B"
+        model_id: "lightonai/LightOnOCR-3-1B"
+        tier: desktop_gpu
+        is_pick: true
+        score: 62.7
+        score_display: "62.7%"
+        secondary_label: "62% math · 94% tables · keeps headers"
+        cost_or_time: "9.3 hr"
+      - model_name: "OpenAI GPT-6 Luna"
+        model_id: "gpt-6-luna"
+        tier: budget_api
+        is_pick: false
+        score: 60.2
+        score_display: "60.2%"
+        secondary_label: "55% math · 94% tables · 25% tiny"
+        cost_or_time: "$13"
+      - model_name: "LightOnOCR-3 4B"
+        model_id: "lightonai/LightOnOCR-3-4B"
+        tier: workstation
+        is_pick: false
+        score: 57.8
+        score_display: "57.8%"
+        secondary_label: "55% math · 94% tables · keeps headers"
+        cost_or_time: "3.3 hr"
+      - model_name: "Qwen3.8 27B FP8"
+        model_id: "Qwen/Qwen3.8-27B-FP8"
+        tier: workstation
+        is_pick: false
+        score: 57.1
+        score_display: "57.1%"
+        secondary_label: "38% math · 97% tables · 28% tiny"
+        cost_or_time: "8.7 hr"
+        dominated_by: "olmOCR-2 7B (ML Workstation)"
+      - model_name: "GLM-OCR"
+        model_id: "zai-org/GLM-OCR"
+        tier: desktop_gpu
+        is_pick: false
+        score: 55.9
+        score_display: "55.9%"
+        secondary_label: "59% math · 90% headers · 26% tables"
+        cost_or_time: "6.4 hr"

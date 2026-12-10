@@ -690,72 +690,85 @@ picks:
   # ---- Document parsing (v1) -------------------------------------------
   - task: document_parsing
     tier: laptop
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "LightOnOCR-2 1B (BF16)"
+    model_id: "mlx-community/LightOnOCR-2-1B-bf16"
+    provider: "LightOn"
+    repo_url: "https://huggingface.co/mlx-community/LightOnOCR-2-1B-bf16"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
     runtime: "mlx-vlm"
-    why: "Benchmarking GLM-OCR, LightOnOCR-2 1B, and Gemma 4 26B-A4B on olmOCR-Bench-30."
-    quirks: null
-    smallest_good_tier: null
+    why: "Strongest local Mac parser on tables (97%), math (72%), and dense text (78%) in 8 GB."
+    quirks: "Transcribes running headers and footers verbatim; strip page headers in post-processing if needed."
+    smallest_good_tier: laptop
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "8.0 GB MLX"
+      min_system_ram: "16 GB unified"
+      throughput: "0.08 pg/s"
+      tested_input_length: "150-DPI pages (up to 1536 px)"
+      reference_job_estimate: "1.5 days"
     starter_script: "scripts/bench/eval_doc_parsing.py"
-    runner_up: null
+    runner_up:
+      model_name: "GLM-OCR (BF16)"
+      model_id: "mlx-community/GLM-OCR-bf16"
+      licence: "MIT"
+      tradeoff: "Faster (1.1 days) in just 3.1 GB RAM and strips headers well, but weak on structured tables (29%)."
 
   - task: document_parsing
     tier: desktop_gpu
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "LightOnOCR-3 1B"
+    model_id: "lightonai/LightOnOCR-3-1B"
+    provider: "LightOn"
+    repo_url: "https://huggingface.co/lightonai/LightOnOCR-3-1B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
     runtime: "vLLM"
-    why: "Benchmarking LightOnOCR-3 1B, GLM-OCR, and MinerU2.5-Pro 1.2B on 12 GB GPU."
-    quirks: null
-    smallest_good_tier: null
+    why: "Best 12 GB PDF parser, preserving tables (94%) and math (62%) natively in vLLM."
+    quirks: "Pass an empty text prompt with --enforce-eager on 12 GB; keeps running headers verbatim."
+    smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "10.9 GB VRAM"
+      throughput: "0.30 pg/s"
+      tested_input_length: "150-DPI pages (up to 1536 px)"
+      reference_job_estimate: "9.3 hr"
     starter_script: "scripts/local/carte_gpu02.sbatch"
-    runner_up: null
+    runner_up:
+      model_name: "GLM-OCR"
+      model_id: "zai-org/GLM-OCR"
+      licence: "MIT"
+      tradeoff: "Faster (6.4 hr / 500 PDFs) and strips headers cleanly, but drops sharply on tables (26%)."
 
   - task: document_parsing
     tier: workstation
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
-    quantization: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "olmOCR-2 7B"
+    model_id: "allenai/olmOCR-2-7B-1025"
+    provider: "Allen Institute for AI (AI2)"
+    repo_url: "https://huggingface.co/allenai/olmOCR-2-7B-1025"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
     runtime: "vLLM"
-    why: "Benchmarking LightOnOCR-3 4B, olmOCR-2 7B, and Chandra OCR 2 on 48 GB GPU."
-    quirks: null
-    smallest_good_tier: null
+    why: "Top local parser (71.4% pass rate), beating GPT-6.2 Sol locally in 4.6 hours per 500 PDFs."
+    quirks: "Excels at dense scans, multi-column order, and stripping headers; weaker than Claude on heavy arXiv math."
+    smallest_good_tier: workstation
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "42.7 GB VRAM"
+      throughput: "0.60 pg/s"
+      tested_input_length: "150-DPI pages (up to 1536 px)"
+      reference_job_estimate: "4.6 hr"
     starter_script: "scripts/local/carte_gpu01.sbatch"
-    runner_up: null
+    runner_up:
+      model_name: "LightOnOCR-3 4B"
+      model_id: "lightonai/LightOnOCR-3-4B"
+      licence: "Apache-2.0"
+      tradeoff: "Faster (3.3 hr / 500 PDFs) and stronger on math (55% vs 48%), but keeps running headers verbatim."
 
   - task: document_parsing
     tier: single_h100
@@ -769,7 +782,7 @@ picks:
     commercial_use: null
     quantization: null
     runtime: "vLLM"
-    why: "Testing top open-weight OCR parser on Nibi H100."
+    why: "Testing olmOCR-2 7B on Nibi H100."
     quirks: null
     smallest_good_tier: null
     resources:
@@ -782,46 +795,56 @@ picks:
 
   - task: document_parsing
     tier: budget_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Anthropic Claude Haiku 5.5"
+    model_id: "claude-haiku-5-5"
+    provider: "Anthropic"
+    repo_url: "https://docs.anthropic.com/en/docs/about-claude/models"
+    licence: "Commercial API"
+    commercial_use: true
     quantization: null
-    runtime: "OpenAI / Anthropic API"
-    why: "Benchmarking GPT-6 Luna and Claude Haiku 5.5 on olmOCR-Bench-30."
-    quirks: null
-    smallest_good_tier: null
+    runtime: "Anthropic API"
+    api_settings: "max_tokens=6144 (50% off Message Batches)"
+    why: "Best value document parser: 100% tables and 72% math, beating GPT-6.2 Sol at under a quarter the price."
+    quirks: "Set max_tokens >= 6144 so dense pages do not truncate; Message Batches cuts 500 PDFs to $16.50."
+    smallest_good_tier: budget_api
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "Hosted"
+      throughput: "0.38 pg/s"
+      tested_input_length: "150-DPI pages (up to 1536 px)"
+      reference_job_estimate: "$33"
+      api_pricing: "$0.25 / $1.25 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-10"
     starter_script: "scripts/bench/eval_doc_parsing.py"
-    runner_up: null
+    runner_up:
+      model_name: "OpenAI GPT-6 Luna"
+      model_id: "gpt-6-luna"
+      licence: "Commercial API"
+      tradeoff: "Cheaper ($13 / 500 PDFs) for clean digital layouts, but drops sharply on dense tiny text (25%)."
 
   - task: document_parsing
     tier: frontier_api
-    status: pending
-    last_checked: null
-    model_name: null
-    model_id: null
-    provider: null
-    repo_url: null
-    licence: null
-    commercial_use: null
+    status: tested
+    last_checked: "2026-12-10"
+    model_name: "Anthropic Claude Opus 5.5"
+    model_id: "claude-opus-5-5"
+    provider: "Anthropic"
+    repo_url: "https://docs.anthropic.com/en/docs/about-claude/models"
+    licence: "Commercial API"
+    commercial_use: true
     quantization: null
-    runtime: "OpenAI / Anthropic API"
-    why: "Benchmarking GPT-6.2 Sol and Claude Opus 5.5 on olmOCR-Bench-30."
-    quirks: null
-    smallest_good_tier: null
+    runtime: "Anthropic API"
+    api_settings: "max_tokens=6144 (50% off Message Batches)"
+    why: "Highest overall accuracy (77%), leading on arXiv math (83%) and complex multi-column layouts (77%)."
+    quirks: "Expensive at scale ($510 standard / $255 Batch per 500 PDFs); escalate only hard math or degraded pages from Haiku 5.5."
+    smallest_good_tier: frontier_api
     resources:
-      memory_needed: null
-      throughput: null
-      tested_input_length: null
-      reference_job_estimate: null
+      memory_needed: "Hosted"
+      throughput: "0.30 pg/s"
+      tested_input_length: "150-DPI pages (up to 1536 px)"
+      reference_job_estimate: "$510"
+      api_pricing: "$5.00 / $25.00 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-10"
     starter_script: "scripts/bench/eval_doc_parsing.py"
     runner_up: null

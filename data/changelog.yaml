@@ -4,6 +4,15 @@ schema_version: 1
 
 entries:
   - date: "2026-12-10"
+    title: "Added classification, document parsing, and outperformed model disclosures"
+    scope: "All 7 tasks (5 of 6 tiers complete)"
+    summary: >-
+      Populated BioRxiv-10 classification and olmOCR-Bench-30 document parsing
+      across MacBook Pro, Gaming PC, ML Workstation, Budget API, and Frontier
+      API. Moved subjective side-by-side tasks beneath the matrix and collapsed
+      Pareto-dominated models into a separate disclosure per task.
+
+  - date: "2026-12-10"
     title: "Added image embeddings, image captioning, and updated tier names"
     scope: "Image embeddings, image captioning, hardware tiers"
     summary: >-
