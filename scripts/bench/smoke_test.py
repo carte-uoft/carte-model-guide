@@ -249,10 +249,25 @@ def check_extraction_sanity(obj: dict[str, Any], expect: dict[str, Any]) -> dict
 
 def http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str]) -> dict[str, Any]:
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **headers})
+    for attempt in range(5):
+        req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json", **headers})
+        try:
+            with urllib.request.urlopen(req, timeout=300) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as exc:
+            body = exc.read().decode("utf-8", errors="replace")
+            if exc.code in (429, 500, 502, 503, 504) and attempt < 4:
+                time.sleep(2 ** (attempt + 1))
+                continue
+            raise RuntimeError(f"HTTP {exc.code} from {url}: {body[:600]}") from exc
+    raise RuntimeError(f"Unreachable retry exhaustion for {url}")
+
+
+def http_get_text(url: str, headers: dict[str, str]) -> str:
+    req = urllib.request.Request(url, headers=headers)
     try:
-        with urllib.request.urlopen(req, timeout=180) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+        with urllib.request.urlopen(req, timeout=300) as resp:
+            return resp.read().decode("utf-8")
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise RuntimeError(f"HTTP {exc.code} from {url}: {body[:600]}") from exc
@@ -367,16 +382,28 @@ def run_embeddings(args: argparse.Namespace) -> dict[str, Any]:
         inf_sec = time.perf_counter() - t_inf0
 
     elif args.backend == "gemini":
-        api_key = os.environ.get(args.api_key_env or "GEMINI_API_KEY", "")
+        api_key = os.environ.get(args.api_key_env or "GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")
         if not api_key:
-            raise RuntimeError("Set GEMINI_API_KEY before running gemini backend")
+            raise RuntimeError("Set GEMINI_API_KEY (or GOOGLE_API_KEY) before running gemini backend")
         load_sec = 0.0
         t_inf0 = time.perf_counter()
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{args.model}:batchEmbedContents?key={api_key}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{args.model}:batchEmbedContents"
         requests_payload = [
-            {"model": f"models/{args.model}", "content": {"parts": [{"text": t}]}} for t in all_texts
+            {
+                "model": f"models/{args.model}",
+                "taskType": "RETRIEVAL_DOCUMENT",
+                "content": {"parts": [{"text": t}]},
+            }
+            for t in passage_texts
+        ] + [
+            {
+                "model": f"models/{args.model}",
+                "taskType": "RETRIEVAL_QUERY",
+                "content": {"parts": [{"text": t}]},
+            }
+            for t in query_texts
         ]
-        resp = http_post_json(url, {"requests": requests_payload}, {})
+        resp = http_post_json(url, {"requests": requests_payload}, {"x-goog-api-key": api_key})
         vectors = [e["values"] for e in resp["embeddings"]]
         usage_tokens = est_in_tokens
         inf_sec = time.perf_counter() - t_inf0
@@ -530,6 +557,183 @@ class TextGenerator:
             ]
             return results, wall_sec
 
+        if self.args.backend == "anthropic" and len(user_prompts) > 0:
+            api_key = os.environ.get(self.args.api_key_env or "ANTHROPIC_API_KEY", "")
+            if not api_key:
+                raise RuntimeError("Set ANTHROPIC_API_KEY before running anthropic backend")
+            headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
+            is_claude5 = any(
+                self.args.model.startswith(p)
+                for p in ("claude-haiku-5", "claude-sonnet-5", "claude-opus-5", "claude-fable-5")
+            )
+            clean_schema = (
+                {k: v for k, v in self.json_schema.items() if k not in ("$schema", "title")}
+                if self.json_schema is not None
+                else None
+            )
+            batch_reqs = []
+            for idx, up in enumerate(user_prompts):
+                params: dict[str, Any] = {
+                    "model": self.args.model,
+                    "max_tokens": max_tokens,
+                    "system": system_prompt,
+                    "messages": [{"role": "user", "content": up}],
+                }
+                if not is_claude5:
+                    params["temperature"] = 0
+                if clean_schema is not None:
+                    if is_claude5:
+                        params["output_config"] = {
+                            "format": {"type": "json_schema", "schema": clean_schema}
+                        }
+                    else:
+                        params["tools"] = [
+                            {
+                                "name": "record_extraction",
+                                "description": "Record the extracted study metadata matching the schema.",
+                                "input_schema": self.json_schema,
+                            }
+                        ]
+                        params["tool_choice"] = {"type": "tool", "name": "record_extraction"}
+                batch_reqs.append({"custom_id": f"req-{idx}", "params": params})
+
+            t0 = time.perf_counter()
+            created = http_post_json(
+                "https://api.anthropic.com/v1/messages/batches",
+                {"requests": batch_reqs},
+                headers,
+            )
+            batch_id = created["id"]
+            status_obj = created
+            while status_obj.get("processing_status") != "ended":
+                time.sleep(5)
+                status_obj = json.loads(
+                    http_get_text(f"https://api.anthropic.com/v1/messages/batches/{batch_id}", headers)
+                )
+            results_url = status_obj.get("results_url")
+            if not results_url:
+                raise RuntimeError(f"Anthropic batch {batch_id} ended without results_url: {status_obj}")
+            raw_jsonl = http_get_text(results_url, headers)
+            wall_sec = time.perf_counter() - t0
+            per_item_sec = wall_sec / max(len(user_prompts), 1)
+            by_id: dict[str, dict[str, Any]] = {}
+            for line in raw_jsonl.splitlines():
+                if not line.strip():
+                    continue
+                rec = json.loads(line)
+                cid = rec["custom_id"]
+                res_obj = rec.get("result", {})
+                if res_obj.get("type") != "succeeded":
+                    raise RuntimeError(f"Anthropic batch item {cid} failed: {res_obj}")
+                msg_obj = res_obj["message"]
+                text = ""
+                for block in msg_obj.get("content", []):
+                    if block.get("type") == "tool_use":
+                        text = json.dumps(block["input"])
+                        break
+                    if block.get("type") == "text":
+                        text += block.get("text", "")
+                usage = msg_obj.get("usage", {})
+                by_id[cid] = {
+                    "text": text,
+                    "input_tokens": int(usage.get("input_tokens") or approx_tokens(system_prompt)),
+                    "output_tokens": int(usage.get("output_tokens") or approx_tokens(text)),
+                    "reasoning_tokens": 0,
+                    "latency_sec": per_item_sec,
+                }
+            return [by_id[f"req-{idx}"] for idx in range(len(user_prompts))], wall_sec
+
+        if self.args.backend == "gemini" and len(user_prompts) > 0:
+            api_key = os.environ.get(self.args.api_key_env or "GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")
+            if not api_key:
+                raise RuntimeError("Set GEMINI_API_KEY (or GOOGLE_API_KEY) before running gemini backend")
+            headers = {"x-goog-api-key": api_key}
+            clean_schema = (
+                {k: v for k, v in self.json_schema.items() if k not in ("$schema", "title")}
+                if self.json_schema is not None
+                else None
+            )
+            gen_cfg: dict[str, Any] = {"temperature": 0.0, "maxOutputTokens": max_tokens}
+            if clean_schema is not None:
+                gen_cfg["responseMimeType"] = "application/json"
+                gen_cfg["responseJsonSchema"] = clean_schema
+            if self.args.disable_thinking:
+                gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+            inlined_reqs = [
+                {
+                    "request": {
+                        "systemInstruction": {"parts": [{"text": system_prompt}]},
+                        "contents": [{"role": "user", "parts": [{"text": up}]}],
+                        "generationConfig": gen_cfg,
+                    },
+                    "metadata": {"key": f"req-{idx}"},
+                }
+                for idx, up in enumerate(user_prompts)
+            ]
+            t0 = time.perf_counter()
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{self.args.model}:batchGenerateContent"
+            try:
+                created = http_post_json(
+                    url,
+                    {
+                        "batch": {
+                            "displayName": f"carte-smoke-{self.args.model}",
+                            "inputConfig": {"requests": {"requests": inlined_reqs}},
+                        }
+                    },
+                    headers,
+                )
+            except RuntimeError as exc:
+                if "FAILED_PRECONDITION" in str(exc):
+                    print(
+                        f"NOTE: Gemini Batch API returned FAILED_PRECONDITION for {self.args.model}; "
+                        "falling back to synchronous generateContent.",
+                        file=sys.stderr,
+                    )
+                    results_sync = [self.generate(system_prompt, up, max_tokens) for up in user_prompts]
+                    return results_sync, sum(r["latency_sec"] for r in results_sync)
+                raise
+            op_name = created["name"]
+            status_obj = created
+            while not status_obj.get("done"):
+                state = status_obj.get("metadata", {}).get("state") or status_obj.get("state", "")
+                if state in ("JOB_STATE_SUCCEEDED", "JOB_STATE_FAILED", "JOB_STATE_CANCELLED", "JOB_STATE_EXPIRED"):
+                    break
+                time.sleep(5)
+                status_obj = json.loads(
+                    http_get_text(f"https://generativelanguage.googleapis.com/v1beta/{op_name}", headers)
+                )
+            wall_sec = time.perf_counter() - t0
+            if "error" in status_obj:
+                raise RuntimeError(f"Gemini batch {op_name} failed: {status_obj['error']}")
+            resp_container = status_obj.get("response") or status_obj.get("dest") or status_obj
+            inlined = (
+                resp_container.get("inlinedResponses", {}).get("inlinedResponses")
+                or resp_container.get("inlined_responses", {}).get("inlined_responses")
+                or []
+            )
+            if len(inlined) != len(user_prompts):
+                raise RuntimeError(f"Gemini batch {op_name} returned {len(inlined)}/{len(user_prompts)} responses: {str(status_obj)[:500]}")
+            per_item_sec = wall_sec / max(len(user_prompts), 1)
+            results_out = []
+            for item, up in zip(inlined, user_prompts):
+                if "error" in item:
+                    raise RuntimeError(f"Gemini batch item error: {item['error']}")
+                r = item["response"]
+                parts = r["candidates"][0]["content"].get("parts", [])
+                text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+                usage = r.get("usageMetadata", {})
+                results_out.append(
+                    {
+                        "text": text,
+                        "input_tokens": int(usage.get("promptTokenCount") or approx_tokens(system_prompt + up)),
+                        "output_tokens": int(usage.get("candidatesTokenCount") or approx_tokens(text)),
+                        "reasoning_tokens": int(usage.get("thoughtsTokenCount") or 0),
+                        "latency_sec": per_item_sec,
+                    }
+                )
+            return results_out, wall_sec
+
         results = []
         t0 = time.perf_counter()
         for up in user_prompts:
@@ -676,6 +880,8 @@ class TextGenerator:
             else:
                 payload["max_tokens"] = max_tokens
                 payload["temperature"] = 0
+            if args.service_tier:
+                payload["service_tier"] = args.service_tier
             if self.json_schema is not None:
                 payload["response_format"] = {
                     "type": "json_schema",
@@ -686,17 +892,28 @@ class TextGenerator:
                     },
                 }
             headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-            try:
-                resp = http_post_json(f"{base_url}/chat/completions", payload, headers)
-            except RuntimeError as exc:
-                # Some reasoning snapshots reject temperature or reasoning_effort="none".
-                if "HTTP 400" in str(exc) and ("temperature" in str(exc) or "reasoning_effort" in str(exc)):
-                    payload.pop("temperature", None)
-                    if "reasoning_effort" in str(exc):
-                        payload.pop("reasoning_effort", None)
+            resp: dict[str, Any] | None = None
+            for _attempt in range(5):
+                try:
                     resp = http_post_json(f"{base_url}/chat/completions", payload, headers)
-                else:
-                    raise
+                    break
+                except RuntimeError as exc:
+                    msg_err = str(exc)
+                    if "HTTP 400" not in msg_err or _attempt == 4:
+                        raise
+                    changed = False
+                    if "temperature" in msg_err and "temperature" in payload:
+                        payload.pop("temperature", None)
+                        changed = True
+                    if "reasoning_effort" in msg_err and "reasoning_effort" in payload:
+                        payload.pop("reasoning_effort", None)
+                        changed = True
+                    if "service_tier" in msg_err and "service_tier" in payload:
+                        payload.pop("service_tier", None)
+                        changed = True
+                    if not changed:
+                        raise
+            assert resp is not None
             msg = resp["choices"][0]["message"]["content"]
             usage = resp.get("usage", {})
             comp_details = usage.get("completion_tokens_details") or {}
@@ -714,22 +931,33 @@ class TextGenerator:
             api_key = os.environ.get(args.api_key_env or "ANTHROPIC_API_KEY", "")
             if not api_key:
                 raise RuntimeError("Set ANTHROPIC_API_KEY before running anthropic backend")
+            is_claude5 = any(
+                args.model.startswith(p)
+                for p in ("claude-haiku-5", "claude-sonnet-5", "claude-opus-5", "claude-fable-5")
+            )
             payload = {
                 "model": args.model,
                 "max_tokens": max_tokens,
-                "temperature": 0,
                 "system": system_prompt,
                 "messages": [{"role": "user", "content": user_prompt}],
             }
+            if not is_claude5:
+                payload["temperature"] = 0
             if self.json_schema is not None:
-                payload["tools"] = [
-                    {
-                        "name": "record_extraction",
-                        "description": "Record the extracted study metadata matching the schema.",
-                        "input_schema": self.json_schema,
+                if is_claude5:
+                    clean_schema = {k: v for k, v in self.json_schema.items() if k not in ("$schema", "title")}
+                    payload["output_config"] = {
+                        "format": {"type": "json_schema", "schema": clean_schema}
                     }
-                ]
-                payload["tool_choice"] = {"type": "tool", "name": "record_extraction"}
+                else:
+                    payload["tools"] = [
+                        {
+                            "name": "record_extraction",
+                            "description": "Record the extracted study metadata matching the schema.",
+                            "input_schema": self.json_schema,
+                        }
+                    ]
+                    payload["tool_choice"] = {"type": "tool", "name": "record_extraction"}
             headers = {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
             resp = http_post_json("https://api.anthropic.com/v1/messages", payload, headers)
             text = ""
@@ -749,21 +977,33 @@ class TextGenerator:
             }
 
         if args.backend == "gemini":
-            api_key = os.environ.get(args.api_key_env or "GEMINI_API_KEY", "")
+            api_key = os.environ.get(args.api_key_env or "GEMINI_API_KEY", "") or os.environ.get("GOOGLE_API_KEY", "")
             if not api_key:
-                raise RuntimeError("Set GEMINI_API_KEY before running gemini backend")
-            url = f"https://generativelanguage.googleapis.com/v1beta/models/{args.model}:generateContent?key={api_key}"
+                raise RuntimeError("Set GEMINI_API_KEY (or GOOGLE_API_KEY) before running gemini backend")
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{args.model}:generateContent"
             gen_cfg: dict[str, Any] = {"temperature": 0.0, "maxOutputTokens": max_tokens}
             if self.json_schema is not None:
+                clean_schema = {k: v for k, v in self.json_schema.items() if k not in ("$schema", "title")}
                 gen_cfg["responseMimeType"] = "application/json"
+                gen_cfg["responseJsonSchema"] = clean_schema
+            if args.disable_thinking:
+                gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
             payload = {
                 "systemInstruction": {"parts": [{"text": system_prompt}]},
                 "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
                 "generationConfig": gen_cfg,
             }
-            resp = http_post_json(url, payload, {})
-            parts = resp["candidates"][0]["content"]["parts"]
-            text = "".join(p.get("text", "") for p in parts)
+            headers = {"x-goog-api-key": api_key}
+            try:
+                resp = http_post_json(url, payload, headers)
+            except RuntimeError as exc:
+                if "HTTP 400" in str(exc) and "thinkingConfig" in gen_cfg:
+                    gen_cfg.pop("thinkingConfig", None)
+                    resp = http_post_json(url, payload, headers)
+                else:
+                    raise
+            parts = resp["candidates"][0]["content"].get("parts", [])
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
             usage = resp.get("usageMetadata", {})
             return {
                 "text": text,
@@ -1036,6 +1276,7 @@ def main() -> None:
     parser.add_argument("--query-prompt-name", default=None, help="Optional sentence-transformers prompt_name for queries.")
     parser.add_argument("--disable-thinking", action="store_true", help="Disable reasoning/thinking mode when supported.")
     parser.add_argument("--reasoning-effort", default=None, help="Optional OpenAI reasoning_effort (e.g. none, minimal, low, medium).")
+    parser.add_argument("--service-tier", default=None, help="Optional OpenAI service_tier (e.g. flex for 50%% discount).")
     parser.add_argument("--trust-remote-code", action="store_true")
     parser.add_argument(
         "--vllm-extra-json",
