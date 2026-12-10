@@ -331,6 +331,8 @@ def run_embeddings(args: argparse.Namespace) -> dict[str, Any]:
             llm_kwargs["dtype"] = args.dtype
         if args.enforce_eager:
             llm_kwargs["enforce_eager"] = True
+        if args.vllm_extra_json:
+            llm_kwargs.update(json.loads(args.vllm_extra_json))
         llm = LLM(**llm_kwargs)
         load_sec = time.perf_counter() - t_load0
         t_inf0 = time.perf_counter()
@@ -461,6 +463,8 @@ class TextGenerator:
                 llm_kwargs["enforce_eager"] = True
             if args.tensor_parallel_size > 1:
                 llm_kwargs["tensor_parallel_size"] = args.tensor_parallel_size
+            if args.vllm_extra_json:
+                llm_kwargs.update(json.loads(args.vllm_extra_json))
             self._vllm = LLM(**llm_kwargs)
             self.load_seconds = time.perf_counter() - t0
 
@@ -987,6 +991,11 @@ def main() -> None:
     parser.add_argument("--query-prompt-name", default=None, help="Optional sentence-transformers prompt_name for queries.")
     parser.add_argument("--disable-thinking", action="store_true", help="Disable reasoning/thinking mode when supported.")
     parser.add_argument("--trust-remote-code", action="store_true")
+    parser.add_argument(
+        "--vllm-extra-json",
+        default=None,
+        help="Optional JSON object of extra kwargs merged into vllm.LLM(**kwargs).",
+    )
     parser.add_argument("--input-price-per-1m", type=float, default=None)
     parser.add_argument("--output-price-per-1m", type=float, default=None)
     args = parser.parse_args()
