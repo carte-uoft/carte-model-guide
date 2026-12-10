@@ -268,6 +268,51 @@
     margin-left: auto;
   }
   details[open] > .example-summary::after { content: '−'; }
+
+  /* ---- Relative performance benchmark table ------------------------ */
+  .bench-block { margin-bottom: 1.75rem; }
+  .bench-head { margin-bottom: 0.75rem; }
+  .bench-head p { margin-top: 0.25rem; }
+  .bench-table td { vertical-align: middle; }
+  .bench-row--pick .bench-model-name { color: var(--color-uoft-blue); }
+  .bench-model-name { font-weight: 600; color: var(--text-strong); }
+  .bench-pick-tag {
+    display: inline-block;
+    margin-left: 0.5rem;
+    padding: 0.08rem 0.45rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-uoft-blue);
+    color: var(--color-white);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    vertical-align: middle;
+  }
+  .bench-note {
+    display: block;
+    margin-top: 0.15rem;
+    font-size: 0.75rem;
+    color: var(--text-subtle);
+  }
+  .bench-score-cell { min-width: 13rem; }
+  .bench-bar-row { display: flex; align-items: center; gap: 0.65rem; }
+  .bench-bar-track {
+    flex: 1 1 auto;
+    height: 0.5rem;
+    background: var(--surface-sunken);
+    border: 1px solid var(--border-subtle);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .bench-bar-fill {
+    height: 100%;
+    background: #8c96a5;
+  }
+  .bench-bar-fill--pick {
+    background: var(--color-uoft-blue);
+  }
+  .bench-score-val { font-weight: 700; color: var(--text-strong); min-width: 3rem; text-align: right; }
+  .bench-sub { display: block; margin-top: 0.15rem; font-size: 0.75rem; color: var(--text-subtle); }
   .example-outputs {
     display: grid;
     grid-template-columns: 1fr;

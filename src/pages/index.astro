@@ -2,6 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionIndex from '../components/SectionIndex.astro';
 import PickCard from '../components/PickCard.astro';
+import BenchmarkChart from '../components/BenchmarkChart.astro';
 import { isPickStale, loadGuideData, statusLabel } from '../lib/guide';
 
 const guide = loadGuideData();
@@ -201,6 +202,10 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
             </p>
           </div>
 
+          {guide.benchmarks.tasks.embeddings && (
+            <BenchmarkChart table={guide.benchmarks.tasks.embeddings} tierMap={tierMap} />
+          )}
+
           <div class="pick-grid">
             {embeddingsPicks.map((pick) => {
               const tier = tierMap.get(pick.tier)!;
@@ -238,6 +243,10 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               )}
             </p>
           </div>
+
+          {guide.benchmarks.tasks.extraction && (
+            <BenchmarkChart table={guide.benchmarks.tasks.extraction} tierMap={tierMap} />
+          )}
 
           <div class="pick-grid">
             {extractionPicks.map((pick) => {

@@ -1,0 +1,213 @@
+# Carte Model Guide — Relative Performance Across Tested Models
+#
+# Measured directly by Carte on identical unsaturated benchmarks so readers can
+# compare local hardware tiers and commercial APIs on the same scale.
+
+schema_version: 1
+measured_date: "2026-12-10"
+
+tasks:
+  embeddings:
+    benchmark_name: "BEIR SciFact"
+    benchmark_url: "https://huggingface.co/datasets/BeIR/scifact"
+    metric_label: "nDCG@10"
+    unit_label: "Per 100k passages"
+    scale_max: 1.0
+    description: >-
+      300 scientific claim queries against 5,183 PubMed abstracts. Higher is better.
+    rows:
+      - model_name: "Google Gemini Embedding 2"
+        model_id: "gemini-embedding-2"
+        tier: frontier_api
+        is_pick: true
+        score: 0.898
+        score_display: "0.90"
+        secondary_label: "97% Recall@10"
+        cost_or_time: "~$10"
+      - model_name: "Qwen3-Embedding-8B"
+        model_id: "Qwen/Qwen3-Embedding-8B"
+        tier: workstation
+        is_pick: true
+        score: 0.793
+        score_display: "0.79"
+        secondary_label: "93% Recall@10"
+        cost_or_time: "~54 min"
+      - model_name: "Qwen3-Embedding-4B"
+        model_id: "Qwen/Qwen3-Embedding-4B"
+        tier: desktop_gpu
+        is_pick: true
+        score: 0.786
+        score_display: "0.79"
+        secondary_label: "92% Recall@10"
+        cost_or_time: "~3.8 hr"
+        note: "~2.2 days on laptop"
+      - model_name: "OpenAI text-embedding-3-large"
+        model_id: "text-embedding-3-large"
+        tier: frontier_api
+        is_pick: false
+        score: 0.782
+        score_display: "0.78"
+        secondary_label: "90% Recall@10"
+        cost_or_time: "~$6.50"
+      - model_name: "Harrier-OSS v1 0.6B"
+        model_id: "microsoft/harrier-oss-v1-0.6b"
+        tier: desktop_gpu
+        is_pick: false
+        score: 0.763
+        score_display: "0.76"
+        secondary_label: "89% Recall@10"
+        cost_or_time: "~38 min"
+        note: "~13 hr on laptop"
+      - model_name: "OpenAI text-embedding-3-small"
+        model_id: "text-embedding-3-small"
+        tier: budget_api
+        is_pick: true
+        score: 0.724
+        score_display: "0.72"
+        secondary_label: "85% Recall@10"
+        cost_or_time: "~$1.00"
+
+  extraction:
+    benchmark_name: "ExtractBench-Text-15"
+    benchmark_url: "https://huggingface.co/datasets/llamaindex/ExtractBench"
+    metric_label: "Value F1"
+    unit_label: "Per 10k abstracts"
+    scale_max: 100
+    description: >-
+      15 real ExtractBench documents (8 short, 7 multi-page medium; 915 nested
+      gold fields) pre-extracted with pdftotext so every model sees identical text.
+    rows:
+      - model_name: "OpenAI GPT-6.2 Sol"
+        model_id: "gpt-6.2-sol"
+        tier: frontier_api
+        is_pick: true
+        score: 92.5
+        score_display: "92.5%"
+        secondary_label: "92% short · 93% med"
+        cost_or_time: "~$45"
+      - model_name: "Anthropic Claude Opus 5.5"
+        model_id: "claude-opus-5-5"
+        tier: frontier_api
+        is_pick: false
+        score: 92.2
+        score_display: "92.2%"
+        secondary_label: "91% short · 93% med"
+        cost_or_time: "~$89"
+      - model_name: "OpenAI GPT-6.2 Astra"
+        model_id: "gpt-6.2-astra"
+        tier: frontier_api
+        is_pick: false
+        score: 91.2
+        score_display: "91.2%"
+        secondary_label: "92% short · 91% med"
+        cost_or_time: "~$178"
+      - model_name: "OpenAI GPT-6.1 Terra"
+        model_id: "gpt-6.1-terra"
+        tier: frontier_api
+        is_pick: false
+        score: 90.5
+        score_display: "90.5%"
+        secondary_label: "87% short · 94% med"
+        cost_or_time: "~$22"
+      - model_name: "Anthropic Claude Fable 5.2"
+        model_id: "claude-fable-5-2"
+        tier: frontier_api
+        is_pick: false
+        score: 90.1
+        score_display: "90.1%"
+        secondary_label: "92% short · 88% med"
+        cost_or_time: "~$178+"
+        note: "2.6x billed output tokens"
+      - model_name: "Anthropic Claude Sonnet 5.5"
+        model_id: "claude-sonnet-5-5"
+        tier: frontier_api
+        is_pick: false
+        score: 89.7
+        score_display: "89.7%"
+        secondary_label: "92% short · 87% med"
+        cost_or_time: "~$45"
+      - model_name: "Anthropic Claude Haiku 5.5"
+        model_id: "claude-haiku-5-5"
+        tier: budget_api
+        is_pick: false
+        score: 89.7
+        score_display: "89.7%"
+        secondary_label: "90% short · 89% med"
+        cost_or_time: "~$2.23+"
+        note: "3.5x output tok; needs 16k cap"
+      - model_name: "Google Gemini 4 Hydrogen"
+        model_id: "gemini-4-hydrogen"
+        tier: budget_api
+        is_pick: false
+        score: 89.0
+        score_display: "89.0%"
+        secondary_label: "91% short · 87% med"
+        cost_or_time: "~$104"
+        note: "3–5x thinking token cost"
+      - model_name: "OpenAI GPT-6 Luna"
+        model_id: "gpt-6-luna"
+        tier: budget_api
+        is_pick: true
+        score: 88.2
+        score_display: "88.2%"
+        secondary_label: "91% short · 85% med"
+        cost_or_time: "~$2.23"
+      - model_name: "Google Gemini 4 Neon"
+        model_id: "gemini-4-neon"
+        tier: frontier_api
+        is_pick: false
+        score: 88.0
+        score_display: "88.0%"
+        secondary_label: "91% short · 84% med"
+        cost_or_time: "~$200+"
+        note: "6x thinking token cost"
+      - model_name: "Qwen3.8 27B FP8"
+        model_id: "Qwen/Qwen3.8-27B-FP8"
+        tier: workstation
+        is_pick: true
+        score: 86.0
+        score_display: "86.0%"
+        secondary_label: "85% short · 87% med"
+        cost_or_time: "~2.9 hr"
+      - model_name: "Google Gemini 4 Carbon"
+        model_id: "gemini-4-carbon"
+        tier: frontier_api
+        is_pick: false
+        score: 84.8
+        score_display: "84.8%"
+        secondary_label: "93% short · 73% med"
+        cost_or_time: "~$250+"
+        note: "6.8x thinking tok; 14/15 JSON"
+      - model_name: "Gemma 4 26B-A4B (MXFP4)"
+        model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+        tier: laptop
+        is_pick: true
+        score: 83.7
+        score_display: "83.7%"
+        secondary_label: "84% short · 83% med"
+        cost_or_time: "~16.9 hr"
+      - model_name: "Qwen4 35B-A3B FP8"
+        model_id: "Qwen/Qwen4-35B-A3B-FP8"
+        tier: workstation
+        is_pick: false
+        score: 83.6
+        score_display: "83.6%"
+        secondary_label: "87% short · 79% med"
+        cost_or_time: "~89 min"
+        note: "Needs vLLM nightly"
+      - model_name: "Qwen3.5 9B (4-bit MLX)"
+        model_id: "mlx-community/Qwen3.5-9B-4bit"
+        tier: laptop
+        is_pick: false
+        score: 67.7
+        score_display: "67.7%"
+        secondary_label: "67% short · 69% med"
+        cost_or_time: "~21.4 hr"
+      - model_name: "Qwen3.5 4B (BF16)"
+        model_id: "Qwen/Qwen3.5-4B"
+        tier: desktop_gpu
+        is_pick: true
+        score: 47.7
+        score_display: "47.7%"
+        secondary_label: "Short split only (6/8 JSON)"
+        cost_or_time: "~3.6 hr"

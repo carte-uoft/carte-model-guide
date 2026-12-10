@@ -199,10 +199,39 @@ export interface ChangelogData {
   entries: ChangelogEntry[];
 }
 
+export interface BenchmarkRow {
+  model_name: string;
+  model_id: string;
+  tier: string;
+  is_pick: boolean;
+  score: number;
+  score_display: string;
+  secondary_label?: string;
+  cost_or_time: string;
+  note?: string;
+}
+
+export interface TaskBenchmarkTable {
+  benchmark_name: string;
+  benchmark_url: string;
+  metric_label: string;
+  unit_label: string;
+  scale_max: number;
+  description: string;
+  rows: BenchmarkRow[];
+}
+
+export interface BenchmarksData {
+  schema_version: number;
+  measured_date: string;
+  tasks: Record<string, TaskBenchmarkTable>;
+}
+
 export interface GuideBundle {
   hardware: HardwareData;
   tasks: TasksData;
   picks: PicksData;
+  benchmarks: BenchmarksData;
   summarization: SummarizationData;
   changelog: ChangelogData;
 }
@@ -337,6 +366,20 @@ export function validateGuideData(bundle: GuideBundle, repoRoot: string = REPO_R
     }
   }
 
+  if (!ISO_DATE_RE.test(bundle.benchmarks.measured_date)) {
+    errors.push(`benchmarks.yaml measured_date must be YYYY-MM-DD`);
+  }
+  for (const [taskKey, table] of Object.entries(bundle.benchmarks.tasks)) {
+    if (!taskIds.has(taskKey)) {
+      errors.push(`benchmarks.tasks.${taskKey}: unknown task`);
+    }
+    for (const [idx, row] of table.rows.entries()) {
+      if (!tierIds.has(row.tier)) {
+        errors.push(`benchmarks.tasks.${taskKey}.rows[${idx}]: unknown tier "${row.tier}"`);
+      }
+    }
+  }
+
   return errors;
 }
 
@@ -345,6 +388,7 @@ export function loadGuideData(): GuideBundle {
     hardware: readYaml<HardwareData>('data/hardware.yaml'),
     tasks: readYaml<TasksData>('data/tasks.yaml'),
     picks: readYaml<PicksData>('data/picks.yaml'),
+    benchmarks: readYaml<BenchmarksData>('data/benchmarks.yaml'),
     summarization: readYaml<SummarizationData>('data/summarization-examples.yaml'),
     changelog: readYaml<ChangelogData>('data/changelog.yaml'),
   };
@@ -382,6 +426,7 @@ export function buildJsonExport(bundle: GuideBundle, siteUrl: string) {
       status_label: statusLabel(pick.status),
       is_stale: isPickStale(pick, staleDays, now),
     })),
+    benchmarks: bundle.benchmarks,
     summarization_examples: bundle.summarization,
     changelog: bundle.changelog.entries,
   };
@@ -428,6 +473,18 @@ export function buildPlainTextExport(bundle: GuideBundle, siteUrl: string): stri
       }
       lines.push('');
       continue;
+    }
+
+    const benchTable = bundle.benchmarks.tasks[task.id];
+    if (benchTable && benchTable.rows.length > 0) {
+      lines.push(`Relative performance (${benchTable.benchmark_name}, ${benchTable.metric_label}, ${benchTable.unit_label}):`);
+      for (const row of benchTable.rows) {
+        const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+        const pickMark = row.is_pick ? ' [Pick]' : '';
+        const extra = row.note ? ` (${row.note})` : '';
+        lines.push(`- ${row.model_name} [${tierName}]${pickMark}: ${row.score_display} · ${row.cost_or_time}${extra}`);
+      }
+      lines.push('');
     }
 
     const taskPicks = bundle.picks.picks.filter((p) => p.task === task.id);
