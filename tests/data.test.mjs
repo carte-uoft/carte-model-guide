@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import test from 'node:test';
 import {
   buildJsonExport,
@@ -88,6 +89,13 @@ test('JSON and plain-text exports render cleanly', () => {
   assert.equal(json.picks.length, guide.picks.picks.length);
   assert.equal(json.captioning_examples.inputs.length, guide.captioning.inputs.length);
   assert.ok(json.teaching_guide.picks.length >= 6);
+  for (const script of [
+    'scripts/teaching/setup_macos_linux.sh',
+    'scripts/teaching/setup_windows.ps1',
+    'scripts/teaching/classroom_demo.py',
+  ]) {
+    assert.ok(fs.existsSync(script), `Missing teaching setup script: ${script}`);
+  }
 
   const txt = buildPlainTextExport(guide, siteUrl);
   assert.match(txt, /# Carte Model Guide/);

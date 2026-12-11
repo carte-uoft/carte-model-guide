@@ -4,6 +4,7 @@ import { loadGuideData } from '../lib/guide';
 
 const guide = loadGuideData();
 const teaching = guide.teaching;
+const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main';
 ---
 
 <BaseLayout
@@ -44,8 +45,9 @@ const teaching = guide.teaching;
             <tr>
               <th scope="col">Task</th>
               <th scope="col">Pick</th>
-              <th scope="col">RAM</th>
-              <th scope="col">Install</th>
+              <th scope="col">Measured score</th>
+              <th scope="col">Approx. CPU speed</th>
+              <th scope="col">Peak RAM</th>
             </tr>
           </thead>
           <tbody>
@@ -57,8 +59,9 @@ const teaching = guide.teaching;
                     <strong>{pick.model_name}</strong>
                   </a>
                 </td>
+                <td class="tabular-nums">{pick.measured_score}</td>
+                <td class="tabular-nums">{pick.assignment_time} / {pick.assignment_scale}</td>
                 <td class="tabular-nums">{pick.ram_needed}</td>
-                <td><code>{pick.setup_command}</code></td>
               </tr>
             ))}
           </tbody>
@@ -66,14 +69,56 @@ const teaching = guide.teaching;
       </div>
 
       <details class="disclosure">
-        <summary class="disclosure-summary">Scores, runtimes &amp; caveats by task</summary>
+        <summary class="disclosure-summary">Platform setup scripts &amp; end-to-end starter code (Windows, macOS, Linux)</summary>
+        <div class="quiet-panel prose-measure disclosure-body">
+          <p class="carte-small text-muted" style="margin: 0 0 0.9rem;">
+            Clone the repo and run the setup script for your OS, then verify all tasks with{' '}
+            <a href={`${repoBlobBase}/scripts/teaching/classroom_demo.py`} target="_blank" rel="noopener noreferrer" class="inline-link">
+              <code>scripts/teaching/classroom_demo.py</code>
+            </a>
+            . Python tasks are tested end-to-end on macOS CPU; test once on a Windows or Linux lab machine before distributing to a class.
+          </p>
+
+          <p class="carte-small" style="margin: 0 0 0.35rem;">
+            <strong>macOS &amp; Linux</strong> (
+            <a href={`${repoBlobBase}/scripts/teaching/setup_macos_linux.sh`} target="_blank" rel="noopener noreferrer" class="inline-link">
+              setup_macos_linux.sh
+            </a>
+            ):
+          </p>
+          <pre style="margin: 0 0 1rem; overflow-x: auto;"><code>bash scripts/teaching/setup_macos_linux.sh
+source .venv-classroom/bin/activate
+python scripts/teaching/classroom_demo.py --task embeddings</code></pre>
+
+          <p class="carte-small" style="margin: 0 0 0.35rem;">
+            <strong>Windows 10/11 PowerShell</strong> (
+            <a href={`${repoBlobBase}/scripts/teaching/setup_windows.ps1`} target="_blank" rel="noopener noreferrer" class="inline-link">
+              setup_windows.ps1
+            </a>
+            ):
+          </p>
+          <pre style="margin: 0 0 1rem; overflow-x: auto;"><code>powershell -ExecutionPolicy Bypass -File scripts\teaching\setup_windows.ps1
+.\.venv-classroom\Scripts\Activate.ps1
+python scripts\teaching\classroom_demo.py --task embeddings</code></pre>
+
+          <p class="carte-small text-muted" style="margin: 0;">
+            <strong>Generative tasks (extraction, summarization, captioning):</strong> Install{' '}
+            <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="inline-link">Ollama</a>,
+            run <code>ollama pull qwen3.5:2b</code>, then run{' '}
+            <code>python scripts/teaching/classroom_demo.py --task extraction</code>.
+          </p>
+        </div>
+      </details>
+
+      <details class="disclosure">
+        <summary class="disclosure-summary">Trade-offs &amp; caveats by task</summary>
         <div class="pick-grid disclosure-body">
           {teaching.picks.map((pick) => (
             <article class="pick-card" id={`teach-${pick.task}`}>
               <div class="pick-card-top">
                 <div>
                   <h3 class="pick-tier-name">{pick.task_name}</h3>
-                  <p class="pick-tier-mem">{pick.runtime} · {pick.download_size} · {pick.ram_needed}</p>
+                  <p class="pick-tier-mem">{pick.runtime} · {pick.download_size} download · {pick.ram_needed}</p>
                 </div>
               </div>
 
@@ -86,10 +131,6 @@ const teaching = guide.teaching;
                 <p class="pick-model-id">{pick.model_id}</p>
               </div>
 
-              <p class="pick-stats tabular-nums">
-                {pick.measured_score} · {pick.assignment_time} ({pick.assignment_scale})
-              </p>
-
               <p class="pick-why">{pick.why}</p>
               <p class="carte-small text-muted" style="margin: 0;">
                 <strong>Caveat:</strong> {pick.caveat}
@@ -101,7 +142,7 @@ const teaching = guide.teaching;
 
       <details class="disclosure">
         <summary class="disclosure-summary">
-          Instructor setup tips ({teaching.instructor_tips.length})
+          Instructor syllabus tips ({teaching.instructor_tips.length})
         </summary>
         <div class="quiet-panel prose-measure disclosure-body">
           <ul class="plain-list">

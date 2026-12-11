@@ -26,10 +26,10 @@ picks:
     licence: "Apache-2.0 · Ungated"
     runtime: "sentence-transformers (CPU)"
     download_size: "95 MB"
-    ram_needed: "1.1 GB RAM"
-    assignment_scale: "1,000 passages"
+    ram_needed: "1.1 GB"
+    assignment_scale: "1k passages"
     assignment_time: "16 sec"
-    measured_score: "0.74 nDCG@10 (SciFact)"
+    measured_score: "0.74 nDCG@10"
     setup_command: "pip install sentence-transformers"
     why: >-
       Outperforms OpenAI text-embedding-3-small (0.72) on SciFact with 8k context,
@@ -46,10 +46,10 @@ picks:
     licence: "Apache-2.0 · Ungated"
     runtime: "transformers (CPU)"
     download_size: "1.5 GB"
-    ram_needed: "2.1 GB RAM"
+    ram_needed: "2.1 GB"
     assignment_scale: "500 images"
     assignment_time: "14 sec"
-    measured_score: "0.35 nDCG@10 (ArXivQA)"
+    measured_score: "0.35 nDCG@10"
     setup_command: "pip install transformers pillow torch"
     why: >-
       Native aspect-ratio patching preserves diagram text far better than fixed
@@ -66,10 +66,10 @@ picks:
     licence: "Apache-2.0 · Ungated"
     runtime: "Ollama (CPU Q4)"
     download_size: "2.5 GB"
-    ram_needed: "4 GB RAM"
+    ram_needed: "4 GB"
     assignment_scale: "50 abstracts"
     assignment_time: "3–6 min"
-    measured_score: "10/10 flat schema · 34% nested F1"
+    measured_score: "10/10 flat · 34% nested"
     setup_command: "ollama pull qwen3.5:2b"
     why: >-
       Reliable on flat 5–8 field abstract schemas (10/10 valid schema, 35/40 checks)
@@ -86,10 +86,10 @@ picks:
     licence: "Apache-2.0 · Ungated"
     runtime: "transformers (CPU)"
     download_size: "300 MB"
-    ram_needed: "1.4 GB RAM"
+    ram_needed: "1.4 GB"
     assignment_scale: "200 abstracts"
     assignment_time: "87 sec"
-    measured_score: "57.7% Macro F1 (BioRxiv-10)"
+    measured_score: "57.7% Macro F1"
     setup_command: "pip install transformers torch"
     why: >-
       Pure-Python 149M NLI classifier that beats Qwen3.5 2B (55.1%) on 10-class
@@ -106,10 +106,10 @@ picks:
     licence: "AGPL-3.0 / Apache-2.0"
     runtime: "Python + ONNX (CPU)"
     download_size: "115 MB"
-    ram_needed: "2.5 GB RAM"
+    ram_needed: "2.5 GB"
     assignment_scale: "20 PDF pages"
     assignment_time: "35 sec"
-    measured_score: "30.4% (olmOCR-Bench-30)"
+    measured_score: "30.4% pass rate"
     setup_command: "pip install pymupdf4llm rapidocr"
     why: >-
       Pure-Python install on Windows, macOS, and Linux that outputs structured
@@ -126,10 +126,10 @@ picks:
     licence: "Apache-2.0 · Ungated"
     runtime: "Ollama (CPU Q4)"
     download_size: "2.5 GB (shared)"
-    ram_needed: "4 GB RAM"
-    assignment_scale: "10 docs or images"
+    ram_needed: "4 GB"
+    assignment_scale: "10 items"
     assignment_time: "1–2 min"
-    measured_score: "4/4 docs & 4/4 figures tested"
+    measured_score: "4/4 docs & figures"
     setup_command: "ollama pull qwen3.5:2b"
     why: >-
       Natively multimodal checkpoint so students reuse one single Ollama download for
