@@ -28,6 +28,19 @@ tiers:
       host: "macOS, plugged in"
       stack: "mlx-lm, mlx-vlm, PyTorch MPS"
       fit: "Local prototyping, offline work, and small batches"
+    profile:
+      summary: "Apple Silicon laptops where CPU and GPU share one memory pool; macOS reserves 6–8 GB for the OS."
+      fits: "M1–M4 MacBooks and Mac Minis with 16–36 GB unified memory; 4-bit MLX models up to 26B MoE and 1B–4B encoders."
+      does_not_fit: "8 GB laptops (see the Teaching Guide), Windows/Linux laptops with NVIDIA GPUs (use Gaming PC), or large 100k+ batch jobs."
+      details:
+        - label: "Test machine"
+          value: "Apple M4 Pro MacBook Pro (plugged in)"
+        - label: "CPU / GPU"
+          value: "14-core Apple M4 Pro CPU + integrated Apple GPU (Metal)"
+        - label: "Memory"
+          value: "24 GB unified (16–18 GB usable by models)"
+        - label: "OS & stack"
+          value: "macOS 27.3 · mlx-lm, mlx-vlm 0.8.4, PyTorch MPS, Python 3.12"
     notes: >-
       State minimum recommended total RAM since macOS reserves part of unified
       memory. Windows/Linux laptops with discrete GPUs map to the Gaming PC
@@ -44,10 +57,23 @@ tiers:
     target: v1
     specs:
       accelerator: "NVIDIA RTX 3060 (Ampere, no native FP8)"
-      memory: "12 GB VRAM · 12 GB host RAM · 12 CPU threads"
+      memory: "12 GB VRAM · 14 GB host RAM · 12 CPU threads"
       host: "carte-gpu02 (Linux, Slurm)"
       stack: "vLLM 0.34 (--enforce-eager), transformers"
       fit: "Consumer desktop or laptop with a 12 GB NVIDIA GPU"
+    profile:
+      summary: "A single consumer desktop or laptop NVIDIA GPU with 12 GB of dedicated VRAM (e.g., RTX 3060, 4070, or 5070)."
+      fits: "1B–4B BF16 models (embeddings, classifiers, OCR, captioning) and 4-bit quantized 7B–9B models; fast local iteration."
+      does_not_fit: "Unquantized 8B+ models, FP8 checkpoints (Ampere lacks native FP8), or long multi-page extraction contexts."
+      details:
+        - label: "Test machine"
+          value: "carte-gpu02 (Linux 7.0.0-48, Slurm)"
+        - label: "GPU"
+          value: "NVIDIA GeForce RTX 3060 · 12,288 MiB GDDR6 · Ampere (sm_86, no native FP8)"
+        - label: "CPU & RAM"
+          value: "Intel Core i5-11400 (6 cores / 12 threads @ 2.60 GHz) · 14 GiB RAM"
+        - label: "Driver & stack"
+          value: "NVIDIA 595.112.07 · vLLM 0.34 (--enforce-eager), transformers"
     notes: >-
       Tested via Slurm on carte-gpu02. Also covers Windows/Linux laptops and
       workstations with 12 GB discrete NVIDIA GPUs.
@@ -67,6 +93,19 @@ tiers:
       host: "carte-gpu01 (Linux, Slurm)"
       stack: "vLLM 0.34 (FP8 weights & KV cache), transformers"
       fit: "Lab GPU server for 27B–35B models or restricted U of T data"
+    profile:
+      summary: "A dedicated lab workstation or server with a 48 GB professional NVIDIA GPU (e.g., RTX PRO 5000, RTX 6000 Ada, L40S, A6000)."
+      fits: "27B–35B FP8 LLMs, 7B–8B BF16 embedders and OCR models, and restricted U of T data that must stay on campus hardware."
+      does_not_fit: "70B+ or 122B models without heavy quantization, or multi-GPU tensor-parallel runs (use Research Cluster)."
+      details:
+        - label: "Test machine"
+          value: "carte-gpu01 (Linux 7.0.0-48, Slurm)"
+        - label: "GPU"
+          value: "NVIDIA RTX PRO 5000 Blackwell · 48,935 MiB VRAM · sm_120 (native FP8)"
+        - label: "CPU & RAM"
+          value: "Intel Core Ultra 9 285K (24 cores) · 122 GiB RAM"
+        - label: "Driver & stack"
+          value: "NVIDIA 595.112.07 · vLLM 0.34 (FP8 weights & KV cache), transformers"
     notes: >-
       Tested via Slurm on carte-gpu01. Useful for local prototyping or
       restricted data that cannot leave U of T hardware.
@@ -96,6 +135,19 @@ tiers:
     runtimes: ["vllm", "sentence-transformers"]
     target: v1
     clusters: ["nibi", "fir", "rorqual", "trillium"]
+    profile:
+      summary: "A single 80 GB datacenter GPU on a Digital Research Alliance of Canada cluster (Nibi, Fir, Rorqual, or Trillium) via Slurm."
+      fits: "80 GB-class models (27B dense embedders, 70B–122B 4-bit MoE LLMs), large batch arrays, and high-throughput FP8 serving."
+      does_not_fit: "Interactive low-latency chat (jobs queue in Slurm) or workflows that require live internet access on compute nodes."
+      details:
+        - label: "Test cluster"
+          value: "Nibi (SHARCNET, Waterloo) · --gpus-per-node=h100:1"
+        - label: "GPU"
+          value: "NVIDIA H100 SXM · 80 GB HBM3 · Hopper (sm_90, native FP8)"
+        - label: "Job bundle"
+          value: "12–16 CPUs · 96–128 GB host RAM · prefetch to $SCRATCH/hf"
+        - label: "Stack"
+          value: "StdEnv/2023 · Apptainer / Alliance wheelhouse vLLM · HF_HUB_OFFLINE=1"
     notes: >-
       Smoke-tested on Nibi using --gpus-per-node=h100:1 with weights prefetched
       to $SCRATCH/hf on a login node and HF_HUB_OFFLINE=1 on compute nodes so
@@ -125,6 +177,19 @@ tiers:
     test_hardware: "Low-cost commercial endpoint (<$10 / 10k abstracts)"
     runtimes: ["api"]
     target: v1
+    profile:
+      summary: "Low-cost hosted commercial endpoints (typically $0.10–$5 per 10k abstracts at standard rates; 50% less with Batch or Flex)."
+      fits: "Fast scaling without owning a GPU, non-restricted public or synthetic data, and high-volume extraction, classification, or OCR."
+      does_not_fit: "Restricted or confidential U of T data not cleared for external APIs, or offline and reproducible-weight requirements."
+      details:
+        - label: "Typical pricing"
+          value: "$0.02–$0.25 / 1M input · $0.50–$1.25 / 1M output (standard)"
+        - label: "Discounts"
+          value: "50% off via OpenAI Batch/Flex, Anthropic Message Batches, Gemini Batch"
+        - label: "Tested models"
+          value: "GPT-6 Luna, Claude Haiku 5.5, text-embedding-3-small, Gemini Embedding 2"
+        - label: "Data residency"
+          value: "External commercial API — check U of T Data Classification Standard first"
     notes: >-
       Commercial APIs count as external tools under U of T InfoSec guidelines.
       Cost estimates include system prompts and observed reasoning tokens.
@@ -138,6 +203,19 @@ tiers:
     test_hardware: "Commercial endpoint ($20+ / 10k abstracts)"
     runtimes: ["api"]
     target: v1
+    profile:
+      summary: "Flagship commercial endpoints ($12–$205 per 10k items) when maximum accuracy on hard schemas, math, or dense layouts matters."
+      fits: "Complex nested JSON extraction, multi-column and math PDF parsing, ambiguous classification, and gold-standard evaluation."
+      does_not_fit: "Restricted data that cannot leave campus, or routine bulk jobs where a Budget API or local 27B model scores nearly as well."
+      details:
+        - label: "Typical pricing"
+          value: "$1.00–$8.00 / 1M input · $5.00–$40.00 / 1M output (standard)"
+        - label: "Discounts"
+          value: "50% off via Batch APIs (GPT-6.2 Sol rejects service_tier=flex)"
+        - label: "Tested models"
+          value: "GPT-6.2 Sol/Astra, GPT-6.1 Terra, Claude Sonnet/Opus 5.5, Fable 5.2, Gemini 4"
+        - label: "Data residency"
+          value: "External commercial API — check U of T Data Classification Standard first"
     notes: >-
       Includes notes on when frontier quality justifies the higher cost over
       budget APIs or local/Alliance models.

@@ -9,7 +9,6 @@ const guide = loadGuideData();
 const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main';
 
 const v1Tiers = guide.hardware.tiers.filter((t) => t.target === 'v1');
-const localTiers = v1Tiers.filter((t) => t.category === 'local');
 const v1Tasks = guide.tasks.tasks.filter((t) => t.target === 'v1');
 const pickTasks = v1Tasks.filter((t) => t.approach === 'recommended_pick');
 const sideBySideTasks = v1Tasks.filter((t) => t.approach === 'side_by_side');
@@ -95,10 +94,12 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               <th scope="col">Task</th>
               {v1Tiers.map((tier) => (
                 <th scope="col" data-tier={tier.id}>
-                  <span class="tier-label">
-                    <span class="tier-dot" aria-hidden="true" />
-                    {tier.short_name}
-                  </span>
+                  <a href={`#tier-${tier.id}`} class="tier-header-link" title={`See ${tier.name} definition and specs`}>
+                    <span class="tier-label">
+                      <span class="tier-dot" aria-hidden="true" />
+                      {tier.short_name}
+                    </span>
+                  </a>
                 </th>
               ))}
             </tr>
@@ -439,58 +440,63 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <!-- Hardware tiers & Alliance clusters -->
         <section id="hardware" class="guide-section scroll-target">
           <div class="guide-section-head">
-            <h2 class="carte-h2">Hardware and Alliance</h2>
+            <h2 class="carte-h2">Hardware and API tiers</h2>
+            <p class="carte-body">
+              What each column means, what fits inside it, and the exact systems we tested on.
+            </p>
           </div>
 
           <div class="stack stack--lg">
-            <div class="table-scroll" tabindex="0" role="region" aria-label="Local test systems, scrolls sideways">
-              <table class="carte-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Tier</th>
-                    <th scope="col">Accelerator</th>
-                    <th scope="col">Memory &amp; CPU</th>
-                    <th scope="col">Test system &amp; stack</th>
-                    <th scope="col">Best fit</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {localTiers.map((tier) => (
-                    <tr data-tier={tier.id}>
-                      <td>
+            <div class="pick-grid">
+              {v1Tiers.map((tier) => (
+                <article class="pick-card scroll-target" id={`tier-${tier.id}`} data-tier={tier.id}>
+                  <div class="pick-card-top">
+                    <div>
+                      <h3 class="pick-tier-name">
                         <span class="tier-label">
                           <span class="tier-dot" aria-hidden="true" />
                           {tier.name}
                         </span>
-                      </td>
-                      <td>{tier.specs?.accelerator ?? tier.test_hardware}</td>
-                      <td class="tabular-nums">{tier.specs?.memory ?? tier.memory_label}</td>
-                      <td>
-                        <strong>{tier.specs?.host ?? tier.test_hardware}</strong>
-                        <br />
-                        <span class="text-subtle">{tier.specs?.stack ?? tier.runtimes.join(', ')}</span>
-                      </td>
-                      <td>{tier.specs?.fit ?? tier.notes}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                      </h3>
+                      <p class="pick-tier-mem">{tier.memory_label}</p>
+                    </div>
+                  </div>
+
+                  <p class="pick-why">{tier.profile?.summary ?? tier.notes}</p>
+
+                  {tier.profile && (
+                    <ul class="tier-fit-list">
+                      <li><strong>Fits:</strong> {tier.profile.fits}</li>
+                      <li><strong>Not for:</strong> {tier.profile.does_not_fit}</li>
+                    </ul>
+                  )}
+
+                  {tier.profile && tier.profile.details.length > 0 && (
+                    <div class="pick-footer">
+                      <details class="pick-details">
+                        <summary class="pick-details-toggle">Specs</summary>
+                        <div class="pick-details-body">
+                          <dl class="pick-specs">
+                            {tier.profile.details.map((row) => (
+                              <div>
+                                <dt>{row.label}</dt>
+                                <dd>{row.value}</dd>
+                              </div>
+                            ))}
+                          </dl>
+                        </div>
+                      </details>
+                    </div>
+                  )}
+                </article>
+              ))}
             </div>
 
-            <ul class="plain-list prose-measure">
-              <li>
-                <strong>Alliance Slurm:</strong> Request GPUs with{' '}
-                <code>--gpus-per-node=&lt;spec&gt;:&lt;count&gt;</code>, prefetch to{' '}
-                <code>$SCRATCH/hf</code> on a login node, and run with <code>HF_HUB_OFFLINE=1</code>.
-              </li>
-              <li>
-                <strong>Mac vs NVIDIA:</strong> <code>mlx</code> and <code>vLLM</code> weights and flags are not interchangeable.
-              </li>
-              <li>
-                <strong>8 GB student laptops:</strong> See the{' '}
-                <a href="/teaching" class="inline-link">Teaching Guide</a>.
-              </li>
-            </ul>
+            <p class="carte-small text-muted" style="margin: 0;">
+              <strong>8 GB CPU-only student laptops:</strong> See the separate{' '}
+              <a href="/teaching" class="inline-link">Teaching Guide</a>.
+              Mac (<code>mlx</code>) and NVIDIA (<code>vLLM</code>) weights and flags are not interchangeable.
+            </p>
 
             <details class="disclosure">
               <summary class="disclosure-summary">

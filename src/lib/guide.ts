@@ -16,6 +16,18 @@ export interface LocalTierSpecs {
   fit: string;
 }
 
+export interface TierSpecRow {
+  label: string;
+  value: string;
+}
+
+export interface TierProfile {
+  summary: string;
+  fits: string;
+  does_not_fit: string;
+  details: TierSpecRow[];
+}
+
 export interface HardwareTier {
   id: string;
   name: string;
@@ -28,6 +40,7 @@ export interface HardwareTier {
   target: RolloutTarget;
   clusters?: string[];
   specs?: LocalTierSpecs;
+  profile?: TierProfile;
   notes: string;
 }
 
