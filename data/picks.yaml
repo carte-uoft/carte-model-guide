@@ -31,7 +31,7 @@ picks:
       context_limit: 32768
       query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
       languages: "100+ languages"
-    starter_script: "scripts/local/mac_mlx_smoke.sh"
+    starter_script: "examples/embeddings/qwen3_embedding_mac.py"
     runner_up:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
@@ -63,7 +63,7 @@ picks:
       context_limit: 32768
       query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
       languages: "100+ languages"
-    starter_script: "scripts/local/carte_gpu02.sbatch"
+    starter_script: "examples/embeddings/qwen3_embedding_vllm.py"
     runner_up:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
@@ -95,7 +95,7 @@ picks:
       context_limit: 32768
       query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
       languages: "100+ languages"
-    starter_script: "scripts/local/carte_gpu01.sbatch"
+    starter_script: "examples/embeddings/qwen3_embedding_vllm.py"
     runner_up: null
 
   - task: embeddings
@@ -154,7 +154,7 @@ picks:
       context_limit: 8191
       query_prefix: null
       languages: "Multilingual"
-    starter_script: "scripts/api/run_api_smoke.sh"
+    starter_script: "examples/embeddings/openai_embeddings.py"
     runner_up: null
 
   - task: embeddings
@@ -185,7 +185,7 @@ picks:
       context_limit: 8192
       query_prefix: null
       languages: "100+ languages + multimodal"
-    starter_script: "scripts/api/run_api_smoke.sh"
+    starter_script: "examples/embeddings/gemini_embeddings.py"
     runner_up:
       model_name: "OpenAI text-embedding-3-large"
       model_id: "text-embedding-3-large"
@@ -219,7 +219,7 @@ picks:
       context_limit: 32768
       query_prefix: "System instruction: Retrieve the scientific figure or chart that answers the user's question."
       languages: "30+ languages"
-    starter_script: "scripts/bench/eval_image_retrieval.py"
+    starter_script: "examples/image_embeddings/qwen3_vl_embedding.py"
     runner_up:
       model_name: "Mistral Multimodal Embed 1B"
       model_id: "mistralai/Mistral-Multimodal-Embed-1B"
@@ -251,7 +251,7 @@ picks:
       context_limit: 32768
       query_prefix: "System instruction: Retrieve the scientific figure or chart that answers the user's question."
       languages: "30+ languages"
-    starter_script: "scripts/local/carte_gpu02.sbatch"
+    starter_script: "examples/image_embeddings/qwen3_vl_embedding.py"
     runner_up:
       model_name: "SigLIP 2 NaFlex"
       model_id: "google/siglip2-so400m-patch16-naflex"
@@ -283,7 +283,7 @@ picks:
       context_limit: 32768
       query_prefix: "System instruction: Retrieve the scientific figure or chart that answers the user's question."
       languages: "30+ languages"
-    starter_script: "scripts/local/carte_gpu01.sbatch"
+    starter_script: "examples/image_embeddings/qwen3_vl_embedding.py"
     runner_up: null
 
   - task: image_embeddings
@@ -337,7 +337,7 @@ picks:
       context_limit: 8192
       query_prefix: "Use taskType=RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for images"
       languages: "100+ languages"
-    starter_script: "scripts/bench/eval_image_retrieval.py"
+    starter_script: "examples/image_embeddings/gemini_image_embeddings.py"
     runner_up: null
 
   - task: image_embeddings
@@ -368,7 +368,7 @@ picks:
       context_limit: 8192
       query_prefix: "Use taskType=RETRIEVAL_QUERY for queries and RETRIEVAL_DOCUMENT for images"
       languages: "100+ languages"
-    starter_script: "scripts/bench/eval_image_retrieval.py"
+    starter_script: "examples/image_embeddings/gemini_image_embeddings.py"
     runner_up: null
 
   # ---- Information extraction (v1) -------------------------------------
@@ -393,7 +393,7 @@ picks:
       throughput: "41 tok/s"
       tested_input_length: "Up to 12k tokens"
       reference_job_estimate: "16.9 hr"
-    starter_script: "scripts/local/mac_mlx_smoke.sh"
+    starter_script: "examples/extraction/gemma4_mlx_extraction.py"
     runner_up:
       model_name: "Qwen3.5 9B (4-bit MLX)"
       model_id: "mlx-community/Qwen3.5-9B-4bit"
@@ -420,7 +420,7 @@ picks:
       throughput: "188 tok/s"
       tested_input_length: "Up to 9k tokens"
       reference_job_estimate: "3.6 hr"
-    starter_script: "scripts/local/carte_gpu02.sbatch"
+    starter_script: "examples/extraction/qwen_vllm_extraction.py"
     runner_up: null
 
   - task: extraction
@@ -443,7 +443,7 @@ picks:
       throughput: "223 tok/s"
       tested_input_length: "Up to 24k tokens"
       reference_job_estimate: "2.9 hr"
-    starter_script: "scripts/local/carte_gpu01.sbatch"
+    starter_script: "examples/extraction/qwen_vllm_extraction.py"
     runner_up:
       model_name: "Qwen4 35B-A3B FP8"
       model_id: "Qwen/Qwen4-35B-A3B-FP8"
@@ -496,7 +496,7 @@ picks:
       reference_job_estimate: "$2.23"
       api_pricing: "$0.10 / $0.50 per 1M (50% off Flex)"
       pricing_checked: "2026-12-10"
-    starter_script: "scripts/api/run_api_smoke.sh"
+    starter_script: "examples/extraction/openai_extraction.py"
     runner_up:
       model_name: "Anthropic Claude Haiku 5.5"
       model_id: "claude-haiku-5-5"
@@ -526,7 +526,7 @@ picks:
       reference_job_estimate: "$45"
       api_pricing: "$2.00 / $10.00 per 1M (50% off Flex)"
       pricing_checked: "2026-12-10"
-    starter_script: "scripts/api/run_api_smoke.sh"
+    starter_script: "examples/extraction/openai_extraction.py"
     runner_up:
       model_name: "Anthropic Claude Opus 5.5"
       model_id: "claude-opus-5-5"
@@ -555,7 +555,7 @@ picks:
       throughput: "1.3 abs/s"
       tested_input_length: "Up to 2,800 chars"
       reference_job_estimate: "2.2 hr"
-    starter_script: "scripts/bench/eval_classification.py"
+    starter_script: "examples/classification/gemma4_mlx_classification.py"
     runner_up:
       model_name: "ModernBERT-large Zero-Shot"
       model_id: "MoritzLaurer/ModernBERT-large-zeroshot-v2.0"
@@ -582,7 +582,7 @@ picks:
       throughput: "6.2 abs/s"
       tested_input_length: "Up to 4,096 tokens"
       reference_job_estimate: "27 min"
-    starter_script: "scripts/local/carte_gpu02.sbatch"
+    starter_script: "examples/classification/qwen_vllm_classification.py"
     runner_up: null
 
   - task: classification
@@ -605,7 +605,7 @@ picks:
       throughput: "14.3 abs/s"
       tested_input_length: "Up to 4,096 tokens"
       reference_job_estimate: "12 min"
-    starter_script: "scripts/local/carte_gpu01.sbatch"
+    starter_script: "examples/classification/qwen_vllm_classification.py"
     runner_up: null
 
   - task: classification
@@ -654,7 +654,7 @@ picks:
       reference_job_estimate: "$0.81"
       api_pricing: "$0.10 / $0.50 per 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
-    starter_script: "scripts/bench/eval_classification.py"
+    starter_script: "examples/classification/openai_classification.py"
     runner_up:
       model_name: "Anthropic Claude Haiku 5.5"
       model_id: "claude-haiku-5-5"
@@ -684,7 +684,7 @@ picks:
       reference_job_estimate: "$12"
       api_pricing: "$2.00 / $10.00 per 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
-    starter_script: "scripts/bench/eval_classification.py"
+    starter_script: "examples/classification/openai_classification.py"
     runner_up:
       model_name: "Google Gemini 4 Neon"
       model_id: "gemini-4-neon"
@@ -713,7 +713,7 @@ picks:
       throughput: "0.08 pg/s"
       tested_input_length: "150-DPI pages (up to 1536 px)"
       reference_job_estimate: "1.5 days"
-    starter_script: "scripts/bench/eval_doc_parsing.py"
+    starter_script: "examples/document_parsing/lighton_ocr_mac.py"
     runner_up:
       model_name: "GLM-OCR (BF16)"
       model_id: "mlx-community/GLM-OCR-bf16"
@@ -740,7 +740,7 @@ picks:
       throughput: "0.30 pg/s"
       tested_input_length: "150-DPI pages (up to 1536 px)"
       reference_job_estimate: "9.3 hr"
-    starter_script: "scripts/local/carte_gpu02.sbatch"
+    starter_script: "examples/document_parsing/vllm_ocr.py"
     runner_up:
       model_name: "GLM-OCR"
       model_id: "zai-org/GLM-OCR"
@@ -767,7 +767,7 @@ picks:
       throughput: "0.60 pg/s"
       tested_input_length: "150-DPI pages (up to 1536 px)"
       reference_job_estimate: "4.6 hr"
-    starter_script: "scripts/local/carte_gpu01.sbatch"
+    starter_script: "examples/document_parsing/vllm_ocr.py"
     runner_up:
       model_name: "LightOnOCR-2 1B"
       model_id: "lightonai/LightOnOCR-2-1B"
@@ -820,7 +820,7 @@ picks:
       reference_job_estimate: "$33"
       api_pricing: "$0.25 / $1.25 per 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
-    starter_script: "scripts/bench/eval_doc_parsing.py"
+    starter_script: "examples/document_parsing/claude_ocr.py"
     runner_up:
       model_name: "OpenAI GPT-6 Luna"
       model_id: "gpt-6-luna"
@@ -850,5 +850,5 @@ picks:
       reference_job_estimate: "$205"
       api_pricing: "$2.00 / $10.00 per 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
-    starter_script: "scripts/bench/eval_doc_parsing.py"
+    starter_script: "examples/document_parsing/claude_ocr.py"
     runner_up: null
