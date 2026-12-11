@@ -8,23 +8,22 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
 ---
 
 <BaseLayout
-  title="Teaching & Classroom Guide · Carte Model Guide"
-  description="Standardized CPU-only AI models every student in a course can run locally on an 8 GB RAM laptop without a GPU or API keys."
+  title="Teaching Guide · Carte Model Guide"
+  description="Local CPU-only AI models that run on an 8 GB student laptop without a GPU or API keys."
 >
   <section class="page-hero band--hero">
     <div class="container">
       <div class="lead-measure">
         <p class="carte-small text-muted" style="margin: 0 0 0.5rem;">
-          <a href="/" class="inline-link">← Research Model Guide</a>
+          <a href="/" class="inline-link">← Main guide</a>
         </p>
-        <h1 class="carte-h1 page-hero-title">Teaching &amp; Classroom Guide</h1>
+        <h1 class="carte-h1 page-hero-title">Teaching Guide</h1>
         <p class="carte-lead text-muted">
           {teaching.summary}
         </p>
         <div class="page-hero-meta tabular-nums">
           <span>Updated {teaching.last_checked}</span>
           <span>{teaching.target_hardware}</span>
-          <span>Zero API keys · No gated logins</span>
         </div>
       </div>
     </div>
@@ -32,22 +31,15 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
 
   <div class="container">
     <section class="guide-section guide-section--first guide-section--matrix">
-      <div class="guide-section-head">
-        <h2 class="carte-h2">Classroom picks</h2>
-        <p class="carte-body">
-          Fits in under 4 GB of free RAM on Windows, macOS, and Linux. Sized for class assignments, not 10k-item research runs.
-        </p>
-      </div>
-
-      <div class="table-scroll" tabindex="0" role="region" aria-label="Classroom CPU-only picks table">
+      <div class="table-scroll" tabindex="0" role="region" aria-label="Classroom CPU-only picks">
         <table class="carte-table">
           <thead>
             <tr>
               <th scope="col">Task</th>
-              <th scope="col">Pick</th>
-              <th scope="col">Measured score</th>
-              <th scope="col">Approx. CPU speed</th>
-              <th scope="col">Peak RAM</th>
+              <th scope="col">Model</th>
+              <th scope="col">Score</th>
+              <th scope="col">Speed</th>
+              <th scope="col">RAM</th>
             </tr>
           </thead>
           <tbody>
@@ -68,83 +60,44 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
         </table>
       </div>
 
-      <details class="disclosure">
-        <summary class="disclosure-summary">Platform setup scripts &amp; end-to-end starter code (Windows, macOS, Linux)</summary>
-        <div class="quiet-panel prose-measure disclosure-body">
-          <p class="carte-small text-muted" style="margin: 0 0 0.9rem;">
-            Clone the repo and run the setup script for your OS, then verify all tasks with{' '}
-            <a href={`${repoBlobBase}/scripts/teaching/classroom_demo.py`} target="_blank" rel="noopener noreferrer" class="inline-link">
-              <code>scripts/teaching/classroom_demo.py</code>
-            </a>
-            . Python tasks are tested end-to-end on macOS CPU; test once on a Windows or Linux lab machine before distributing to a class.
-          </p>
+      <p class="carte-small text-muted" style="margin: 0.75rem 0 1.25rem;">
+        Approximate speeds on an M4 Pro CPU (expect 2–3x slower on older laptops). For research-scale work, use the{' '}
+        <a href="/" class="inline-link">main guide</a>.
+      </p>
 
+      <details class="disclosure">
+        <summary class="disclosure-summary">Setup scripts &amp; notes</summary>
+        <div class="quiet-panel prose-measure disclosure-body">
           <p class="carte-small" style="margin: 0 0 0.35rem;">
-            <strong>macOS &amp; Linux</strong> (
+            <strong>macOS / Linux</strong> —{' '}
             <a href={`${repoBlobBase}/scripts/teaching/setup_macos_linux.sh`} target="_blank" rel="noopener noreferrer" class="inline-link">
               setup_macos_linux.sh
             </a>
-            ):
           </p>
           <pre style="margin: 0 0 1rem; overflow-x: auto;"><code>bash scripts/teaching/setup_macos_linux.sh
 source .venv-classroom/bin/activate
 python scripts/teaching/classroom_demo.py --task embeddings</code></pre>
 
           <p class="carte-small" style="margin: 0 0 0.35rem;">
-            <strong>Windows 10/11 PowerShell</strong> (
+            <strong>Windows (PowerShell)</strong> —{' '}
             <a href={`${repoBlobBase}/scripts/teaching/setup_windows.ps1`} target="_blank" rel="noopener noreferrer" class="inline-link">
               setup_windows.ps1
             </a>
-            ):
           </p>
           <pre style="margin: 0 0 1rem; overflow-x: auto;"><code>powershell -ExecutionPolicy Bypass -File scripts\teaching\setup_windows.ps1
 .\.venv-classroom\Scripts\Activate.ps1
 python scripts\teaching\classroom_demo.py --task embeddings</code></pre>
 
-          <p class="carte-small text-muted" style="margin: 0;">
-            <strong>Generative tasks (extraction, summarization, captioning):</strong> Install{' '}
-            <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="inline-link">Ollama</a>,
-            run <code>ollama pull qwen3.5:2b</code>, then run{' '}
-            <code>python scripts/teaching/classroom_demo.py --task extraction</code>.
+          <p class="carte-small text-muted" style="margin: 0 0 1rem;">
+            All tasks live in{' '}
+            <a href={`${repoBlobBase}/scripts/teaching/classroom_demo.py`} target="_blank" rel="noopener noreferrer" class="inline-link">
+              classroom_demo.py
+            </a>
+            . Extraction, summarization, and captioning also need{' '}
+            <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="inline-link">Ollama</a>
+            {' '}(<code>ollama pull qwen3.5:2b</code>). Python tasks were tested on macOS CPU; test once on a Windows or Linux lab machine before term starts.
           </p>
-        </div>
-      </details>
 
-      <details class="disclosure">
-        <summary class="disclosure-summary">Trade-offs &amp; caveats by task</summary>
-        <div class="pick-grid disclosure-body">
-          {teaching.picks.map((pick) => (
-            <article class="pick-card" id={`teach-${pick.task}`}>
-              <div class="pick-card-top">
-                <div>
-                  <h3 class="pick-tier-name">{pick.task_name}</h3>
-                  <p class="pick-tier-mem">{pick.runtime} · {pick.download_size} download · {pick.ram_needed}</p>
-                </div>
-              </div>
-
-              <div class="pick-model-block">
-                <p class="pick-model-name">
-                  <a href={pick.repo_url} target="_blank" rel="noopener noreferrer" class="inline-link">
-                    {pick.model_name}
-                  </a>
-                </p>
-                <p class="pick-model-id">{pick.model_id}</p>
-              </div>
-
-              <p class="pick-why">{pick.why}</p>
-              <p class="carte-small text-muted" style="margin: 0;">
-                <strong>Caveat:</strong> {pick.caveat}
-              </p>
-            </article>
-          ))}
-        </div>
-      </details>
-
-      <details class="disclosure">
-        <summary class="disclosure-summary">
-          Instructor syllabus tips ({teaching.instructor_tips.length})
-        </summary>
-        <div class="quiet-panel prose-measure disclosure-body">
           <ul class="plain-list">
             {teaching.instructor_tips.map((tip) => (
               <li>{tip}</li>
@@ -153,21 +106,45 @@ python scripts\teaching\classroom_demo.py --task embeddings</code></pre>
         </div>
       </details>
 
+      <details class="disclosure">
+        <summary class="disclosure-summary">Model notes &amp; caveats</summary>
+        <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="Per-task model notes">
+          <table class="carte-table">
+            <thead>
+              <tr>
+                <th scope="col">Task</th>
+                <th scope="col">Model ID</th>
+                <th scope="col">Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {teaching.picks.map((pick) => (
+                <tr>
+                  <td><strong>{pick.task_name}</strong></td>
+                  <td><code>{pick.model_id}</code></td>
+                  <td>{pick.why} {pick.caveat}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </details>
+
       {teaching.comparisons && teaching.comparisons.length > 0 && (
         <details class="disclosure">
           <summary class="disclosure-summary">
-            Compare all {teaching.comparisons.length} CPU models tested
+            All {teaching.comparisons.length} CPU models tested
           </summary>
-          <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="CPU-only contenders tested for the teaching guide">
+          <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="All CPU models tested">
             <table class="carte-table">
               <thead>
                 <tr>
                   <th scope="col">Task</th>
                   <th scope="col">Model</th>
                   <th scope="col">Score</th>
-                  <th scope="col">CPU speed</th>
-                  <th scope="col">Peak RAM</th>
-                  <th scope="col">Verdict</th>
+                  <th scope="col">Speed</th>
+                  <th scope="col">RAM</th>
+                  <th scope="col">Outcome</th>
                 </tr>
               </thead>
               <tbody>
