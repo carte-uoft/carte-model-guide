@@ -387,7 +387,7 @@ def run_vllm(
     }
 
 
-def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service_tier: str | None, workers: int) -> tuple[list[str | None], float, float, dict[str, Any]]:
+def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service_tier: str | None, workers: int, reasoning_effort: str | None = None) -> tuple[list[str | None], float, float, dict[str, Any]]:
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise RuntimeError("Missing OPENAI_API_KEY")
@@ -409,6 +409,8 @@ def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service
         }
         if service_tier:
             payload["service_tier"] = service_tier
+        if reasoning_effort:
+            payload["reasoning_effort"] = reasoning_effort
         resp = _http_post_json(url, payload, headers)
         text = resp["choices"][0]["message"]["content"] or ""
         u = resp.get("usage", {})
@@ -464,10 +466,56 @@ def run_anthropic(model: str, items: list[dict[str, Any]], max_tokens: int, work
     return preds, 0.0, inf_sec, {"avg_in": avg_in, "avg_out": avg_out, "avg_reason": 0.0}
 
 
+def run_gemini(model: str, items: list[dict[str, Any]], max_tokens: int, workers: int) -> tuple[list[str | None], float, float, dict[str, Any]]:
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError("Missing GEMINI_API_KEY")
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
+    gemini_schema = {
+        "type": "OBJECT",
+        "properties": {"label": {"type": "STRING", "enum": LABELS}},
+        "required": ["label"],
+    }
+
+    def one(it: dict[str, Any]) -> tuple[str | None, int, int, int]:
+        payload = {
+            "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [{"role": "user", "parts": [{"text": f"Abstract:\n{it['text']}"}]}],
+            "generationConfig": {
+                "maxOutputTokens": max_tokens,
+                "responseMimeType": "application/json",
+                "responseSchema": gemini_schema,
+            },
+        }
+        resp = _http_post_json(url, payload, headers)
+        cands = resp.get("candidates", [])
+        parts = cands[0].get("content", {}).get("parts", []) if cands else []
+        text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
+        um = resp.get("usageMetadata", {})
+        return (
+            parse_label(text),
+            int(um.get("promptTokenCount", 0)),
+            int(um.get("candidatesTokenCount", 0)),
+            int(um.get("thoughtsTokenCount", 0)),
+        )
+
+    t1 = time.perf_counter()
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+        results = list(ex.map(one, items))
+    inf_sec = time.perf_counter() - t1
+
+    preds = [r[0] for r in results]
+    avg_in = sum(r[1] for r in results) / len(results)
+    avg_out = sum(r[2] for r in results) / len(results)
+    avg_r = sum(r[3] for r in results) / len(results)
+    return preds, 0.0, inf_sec, {"avg_in": avg_in, "avg_out": avg_out, "avg_reason": avg_r}
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description="Evaluate text classification on BioRxiv-10 (200 abstracts x 10 classes).")
     p.add_argument("--prepare-only", action="store_true")
-    p.add_argument("--backend", choices=["zeroshot", "gliclass", "mlx", "vllm", "openai", "anthropic"])
+    p.add_argument("--backend", choices=["zeroshot", "gliclass", "mlx", "vllm", "openai", "anthropic", "gemini"])
     p.add_argument("--model")
     p.add_argument("--tier", default="unknown")
     p.add_argument("--out")
@@ -475,6 +523,7 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--max-tokens", type=int, default=64)
     p.add_argument("--service-tier", default="")
+    p.add_argument("--reasoning-effort", default="")
     p.add_argument("--price-in", type=float, default=0.0)
     p.add_argument("--price-out", type=float, default=0.0)
     p.add_argument("--max-model-len", type=int, default=4096)
@@ -505,9 +554,11 @@ def main() -> None:
             args.kv_cache_dtype or None, args.disable_thinking, json.loads(args.vllm_extra_json),
         )
     elif args.backend == "openai":
-        preds, load_sec, inf_sec, extra = run_openai(args.model, items, args.max_tokens, args.service_tier or None, args.workers)
+        preds, load_sec, inf_sec, extra = run_openai(args.model, items, args.max_tokens, args.service_tier or None, args.workers, args.reasoning_effort or None)
     elif args.backend == "anthropic":
         preds, load_sec, inf_sec, extra = run_anthropic(args.model, items, args.max_tokens, args.workers)
+    elif args.backend == "gemini":
+        preds, load_sec, inf_sec, extra = run_gemini(args.model, items, args.max_tokens, args.workers)
     else:
         raise ValueError(args.backend)
 

@@ -674,7 +674,7 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "strict json_schema enum, max_completion_tokens=256"
-    why: "Highest accuracy on overlapping scientific disciplines, beating Opus 5.5 at under half the cost."
+    why: "Best accuracy-per-dollar Frontier classifier (82.4% at $12), beating Sonnet 5.5, Opus 5.5, Astra, and Hydrogen."
     quirks: "Use Batch API (50% off) for async runs; Chat Completions rejects service_tier=flex on Sol."
     smallest_good_tier: frontier_api
     resources:
@@ -685,7 +685,11 @@ picks:
       api_pricing: "$2.00 / $10.00 per 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
     starter_script: "scripts/bench/eval_classification.py"
-    runner_up: null
+    runner_up:
+      model_name: "Google Gemini 4 Neon"
+      model_id: "gemini-4-neon"
+      licence: "Commercial API"
+      tradeoff: "Highest overall Macro F1 (85.3% vs 82.4%), but heavy thinking tokens push 10k abstracts to $106."
 
   # ---- Document parsing (v1) -------------------------------------------
   - task: document_parsing
@@ -827,24 +831,24 @@ picks:
     tier: frontier_api
     status: tested
     last_checked: "2026-12-10"
-    model_name: "Anthropic Claude Opus 5.5"
-    model_id: "claude-opus-5-5"
+    model_name: "Anthropic Claude Sonnet 5.5"
+    model_id: "claude-sonnet-5-5"
     provider: "Anthropic"
     repo_url: "https://docs.anthropic.com/en/docs/about-claude/models"
     licence: "Commercial API"
     commercial_use: true
     quantization: null
     runtime: "Anthropic API"
-    api_settings: "max_tokens=6144 (50% off Message Batches)"
-    why: "Highest overall accuracy (77%), leading on arXiv math (83%) and complex multi-column layouts (77%)."
-    quirks: "Expensive at scale ($510 standard / $255 Batch per 500 PDFs); escalate only hard math or degraded pages from Haiku 5.5."
+    api_settings: "max_tokens=8192 (50% off Message Batches)"
+    why: "Highest overall accuracy (78.9%), beating Opus 5.5, Fable 5.2, GPT-6.2, and all Gemini 4 models at lower cost."
+    quirks: "Message Batches cuts 500 PDFs to $103; for math-only arXiv corpora, Gemini 4 Carbon reaches 90% on equations (vs 83%)."
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
-      throughput: "0.30 pg/s"
+      throughput: "0.40 pg/s"
       tested_input_length: "150-DPI pages (up to 1536 px)"
-      reference_job_estimate: "$510"
-      api_pricing: "$5.00 / $25.00 per 1M (50% off Batch)"
+      reference_job_estimate: "$205"
+      api_pricing: "$2.00 / $10.00 per 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
     starter_script: "scripts/bench/eval_doc_parsing.py"
     runner_up: null

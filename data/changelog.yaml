@@ -4,6 +4,17 @@ schema_version: 1
 
 entries:
   - date: "2026-12-10"
+    title: "Completed full 11-model OpenAI, Anthropic, and Gemini 4 suite on classification and document parsing"
+    scope: "Classification, document parsing, API benchmarks"
+    summary: >-
+      Tested GPT-6.1 Terra, GPT-6.2 Astra, Claude Sonnet 5.5, Claude Fable 5.2,
+      and Gemini 4 Hydrogen, Neon, and Carbon on BioRxiv-10 and olmOCR-Bench-30.
+      Promoted Claude Sonnet 5.5 (78.9%, $205) to Frontier API document-parsing
+      pick after strictly outperforming Opus 5.5 (77.0%, $510), Fable 5.2, and
+      all Gemini 4 and GPT-6.2 models; added Gemini 4 Neon (85.3%, $106) as
+      Frontier API classification runner-up behind GPT-6.2 Sol (82.4%, $12).
+
+  - date: "2026-12-10"
     title: "Added Teaching & Classroom Guide (8 GB CPU laptops) and empirical Pareto dominance"
     scope: "Teaching guide, benchmarks, document parsing"
     summary: >-

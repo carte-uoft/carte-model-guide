@@ -295,6 +295,32 @@ tasks:
     scale_max: 100
     description: "200 scientific abstracts across 10 overlapping bioRxiv disciplines."
     rows:
+      - model_name: "Google Gemini 4 Neon"
+        model_id: "gemini-4-neon"
+        tier: frontier_api
+        is_pick: false
+        score: 85.3
+        score_display: "85.3%"
+        secondary_label: "85.0% acc · 99% valid"
+        cost_or_time: "$106"
+        note: "587 thinking tok/abstract"
+      - model_name: "Anthropic Claude Fable 5.2"
+        model_id: "claude-fable-5-2"
+        tier: frontier_api
+        is_pick: false
+        score: 83.8
+        score_display: "83.8%"
+        secondary_label: "82.0% acc · 96% valid"
+        cost_or_time: "$75"
+      - model_name: "Google Gemini 4 Carbon"
+        model_id: "gemini-4-carbon"
+        tier: frontier_api
+        is_pick: false
+        score: 83.6
+        score_display: "83.6%"
+        secondary_label: "83.5% acc · 100% valid"
+        cost_or_time: "$75"
+        note: "256 thinking tok/abstract"
       - model_name: "OpenAI GPT-6.2 Sol"
         model_id: "gpt-6.2-sol"
         tier: frontier_api
@@ -303,6 +329,31 @@ tasks:
         score_display: "82.4%"
         secondary_label: "82.5% acc · 100% valid"
         cost_or_time: "$12"
+      - model_name: "OpenAI GPT-6.2 Astra"
+        model_id: "gpt-6.2-astra"
+        tier: frontier_api
+        is_pick: false
+        score: 81.4
+        score_display: "81.4%"
+        secondary_label: "81.5% acc · 100% valid"
+        cost_or_time: "$48"
+      - model_name: "Anthropic Claude Sonnet 5.5"
+        model_id: "claude-sonnet-5-5"
+        tier: frontier_api
+        is_pick: false
+        score: 80.8
+        score_display: "80.8%"
+        secondary_label: "81.0% acc · 100% valid"
+        cost_or_time: "$12"
+      - model_name: "Google Gemini 4 Hydrogen"
+        model_id: "gemini-4-hydrogen"
+        tier: frontier_api
+        is_pick: false
+        score: 80.6
+        score_display: "80.6%"
+        secondary_label: "81.0% acc · 100% valid"
+        cost_or_time: "$32"
+        note: "311 thinking tok/abstract"
       - model_name: "Anthropic Claude Opus 5.5"
         model_id: "claude-opus-5-5"
         tier: frontier_api
@@ -311,7 +362,6 @@ tasks:
         score_display: "80.0%"
         secondary_label: "78.0% acc · 94% valid"
         cost_or_time: "$31"
-        dominated_by: "OpenAI GPT-6.2 Sol"
       - model_name: "Qwen3.8 27B FP8"
         model_id: "Qwen/Qwen3.8-27B-FP8"
         tier: workstation
@@ -320,6 +370,14 @@ tasks:
         score_display: "79.9%"
         secondary_label: "80.0% acc · 100% valid"
         cost_or_time: "12 min"
+      - model_name: "OpenAI GPT-6.1 Terra"
+        model_id: "gpt-6.1-terra"
+        tier: frontier_api
+        is_pick: false
+        score: 78.5
+        score_display: "78.5%"
+        secondary_label: "78.5% acc · 99% valid"
+        cost_or_time: "$6.80"
       - model_name: "Gemma 4 26B-A4B (MXFP4)"
         model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
         tier: laptop
@@ -388,14 +446,47 @@ tasks:
     scale_max: 100
     description: "30 real PDF pages (161 unit tests) across math, tables, columns, scans, headers, and tiny text."
     rows:
+      - model_name: "Anthropic Claude Sonnet 5.5"
+        model_id: "claude-sonnet-5-5"
+        tier: frontier_api
+        is_pick: true
+        score: 78.9
+        score_display: "78.9%"
+        secondary_label: "83% math · 97% tables · 77% cols"
+        cost_or_time: "$205"
       - model_name: "Anthropic Claude Opus 5.5"
         model_id: "claude-opus-5-5"
         tier: frontier_api
-        is_pick: true
+        is_pick: false
         score: 77.0
         score_display: "77.0%"
         secondary_label: "83% math · 97% tables · 77% cols"
         cost_or_time: "$510"
+      - model_name: "Anthropic Claude Fable 5.2"
+        model_id: "claude-fable-5-2"
+        tier: frontier_api
+        is_pick: false
+        score: 76.4
+        score_display: "76.4%"
+        secondary_label: "79% math · 97% tables · 73% cols"
+        cost_or_time: "$884"
+      - model_name: "Google Gemini 4 Carbon"
+        model_id: "gemini-4-carbon"
+        tier: frontier_api
+        is_pick: false
+        score: 75.2
+        score_display: "75.2%"
+        secondary_label: "90% math · 94% tables · 54% cols"
+        cost_or_time: "$255"
+      - model_name: "Google Gemini 4 Neon"
+        model_id: "gemini-4-neon"
+        tier: frontier_api
+        is_pick: false
+        score: 74.5
+        score_display: "74.5%"
+        secondary_label: "90% math · 97% tables · 46% cols"
+        cost_or_time: "$757"
+        note: "3.8k thinking tok/page"
       - model_name: "Anthropic Claude Haiku 5.5"
         model_id: "claude-haiku-5-5"
         tier: budget_api
@@ -404,6 +495,15 @@ tasks:
         score_display: "73.3%"
         secondary_label: "72% math · 100% tables · 64% cols"
         cost_or_time: "$33"
+      - model_name: "Google Gemini 4 Hydrogen"
+        model_id: "gemini-4-hydrogen"
+        tier: frontier_api
+        is_pick: false
+        score: 72.7
+        score_display: "72.7%"
+        secondary_label: "86% math · 97% tables · 46% cols"
+        cost_or_time: "$270"
+        note: "2.4k thinking tok/page"
       - model_name: "olmOCR-2 7B"
         model_id: "allenai/olmOCR-2-7B-1025"
         tier: workstation
@@ -412,6 +512,14 @@ tasks:
         score_display: "71.4%"
         secondary_label: "48% math · 94% tables · 75% tiny"
         cost_or_time: "4.6 hr"
+      - model_name: "OpenAI GPT-6.1 Terra"
+        model_id: "gpt-6.1-terra"
+        tier: frontier_api
+        is_pick: false
+        score: 70.8
+        score_display: "70.8%"
+        secondary_label: "69% math · 97% tables · 59% cols"
+        cost_or_time: "$80"
       - model_name: "OpenAI GPT-6.2 Sol"
         model_id: "gpt-6.2-sol"
         tier: frontier_api
@@ -420,7 +528,14 @@ tasks:
         score_display: "69.6%"
         secondary_label: "69% math · 97% tables · 54% cols"
         cost_or_time: "$147"
-        dominated_by: "Anthropic Claude Haiku 5.5"
+      - model_name: "OpenAI GPT-6.2 Astra"
+        model_id: "gpt-6.2-astra"
+        tier: frontier_api
+        is_pick: false
+        score: 69.6
+        score_display: "69.6%"
+        secondary_label: "69% math · 97% tables · 54% cols"
+        cost_or_time: "$578"
       - model_name: "LightOnOCR-2 1B (BF16)"
         model_id: "mlx-community/LightOnOCR-2-1B-bf16"
         tier: laptop
