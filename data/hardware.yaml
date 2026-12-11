@@ -179,17 +179,9 @@ tiers:
     target: v1
     profile:
       summary: ""
-      fits: "Low-cost APIs under $5 / 10k abstracts (GPT-6 Luna, Haiku 5.5)"
-      does_not_fit: "Restricted U of T data or offline work"
-      details:
-        - label: "Typical pricing"
-          value: "$0.02–$0.25 / 1M input · $0.50–$1.25 / 1M output (standard)"
-        - label: "Discounts"
-          value: "50% off via OpenAI Batch/Flex, Anthropic Message Batches, Gemini Batch"
-        - label: "Tested models"
-          value: "GPT-6 Luna, Claude Haiku 5.5, text-embedding-3-small, Gemini Embedding 2"
-        - label: "Data residency"
-          value: "External commercial API — check U of T Data Classification Standard first"
+      fits: "Low-cost APIs under $5 / 10k abstracts (GPT-6 Luna, Haiku 5.5); 50% off with Batch or Flex."
+      does_not_fit: ""
+      details: []
     notes: >-
       Commercial APIs count as external tools under U of T InfoSec guidelines.
       Cost estimates include system prompts and observed reasoning tokens.
@@ -205,17 +197,9 @@ tiers:
     target: v1
     profile:
       summary: ""
-      fits: "Flagship APIs for hard schemas, math, and layouts (GPT-6.2 Sol, Sonnet 5.5, Gemini 4)"
-      does_not_fit: "Restricted U of T data or routine bulk jobs"
-      details:
-        - label: "Typical pricing"
-          value: "$1.00–$8.00 / 1M input · $5.00–$40.00 / 1M output (standard)"
-        - label: "Discounts"
-          value: "50% off via Batch APIs (GPT-6.2 Sol rejects service_tier=flex)"
-        - label: "Tested models"
-          value: "GPT-6.2 Sol/Astra, GPT-6.1 Terra, Claude Sonnet/Opus 5.5, Fable 5.2, Gemini 4"
-        - label: "Data residency"
-          value: "External commercial API — check U of T Data Classification Standard first"
+      fits: "Flagship APIs for hard schemas, math, and layouts (GPT-6.2 Sol, Sonnet 5.5, Gemini 4); 50% off with Batch."
+      does_not_fit: ""
+      details: []
     notes: >-
       Includes notes on when frontier quality justifies the higher cost over
       budget APIs or local/Alliance models.
