@@ -17,11 +17,11 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "sentence-transformers (MPS)"
-    why: "Strongest local retrieval on a laptop; switch to a GPU or API above 20k passages."
+    why: "Highest local retrieval accuracy on a Mac; switch to a GPU or API above 20k passages."
     quirks: "Pass prompt_name=\"query\" for queries only, not documents."
     smallest_good_tier: laptop
     resources:
-      memory_needed: "7.6 GB MPS"
+      memory_needed: "7.6 GB RAM"
       min_system_ram: "16 GB unified"
       throughput: "268 tok/s"
       tested_input_length: "Up to 1,200 tokens"
@@ -50,7 +50,7 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "High-accuracy local embeddings in 12 GB with no quantization."
+    why: "Accurate local embeddings in 12 GB with no quantization."
     quirks: "Use --enforce-eager on 12 GB cards and runner=\"pooling\" on vLLM >= 0.34."
     smallest_good_tier: desktop_gpu
     resources:
@@ -82,11 +82,11 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Best local embedding model on 48 GB, indexing 10k passages in 5 minutes."
+    why: "Top local embedding model on 48 GB with 32k context."
     quirks: "Truncate vectors from 4096d to 512–1024d (Matryoshka) if index size matters."
     smallest_good_tier: workstation
     resources:
-      memory_needed: "16 GB weights"
+      memory_needed: "16 GB VRAM"
       throughput: "14,000 tok/s"
       tested_input_length: "Up to 4,096 tokens"
       reference_job_estimate: "5 min"
@@ -139,8 +139,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "Batch 128 texts/request; Batch API halves price"
-    why: "Lowest-effort hosted option when convenience matters more than peak recall."
-    quirks: "8,191-token limit per input; Batch API cuts cost in half."
+    why: "Lowest-cost hosted option when setup simplicity matters more than peak recall."
+    quirks: "8,191-token limit per input."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -170,7 +170,7 @@ picks:
     quantization: null
     runtime: "Gemini API"
     api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY; Batch API 50% off"
-    why: "Highest retrieval accuracy of any model we tested, plus native multimodal support."
+    why: "Highest retrieval accuracy of any model tested, with native multimodal support."
     quirks: "Set taskType for documents vs queries; requires billing enabled on Google AI Studio."
     smallest_good_tier: frontier_api
     resources:
@@ -205,11 +205,11 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "transformers (MPS)"
-    why: "Beats Gemini Embedding 2 locally on scientific figures in 7.7 GB unified memory."
+    why: "Outperforms Gemini Embedding 2 locally on scientific figures."
     quirks: "Requires torchvision alongside transformers; uses last-token pooling with the chat template."
     smallest_good_tier: laptop
     resources:
-      memory_needed: "7.7 GB MPS"
+      memory_needed: "7.7 GB RAM"
       min_system_ram: "16 GB unified"
       throughput: "1.2 img/s"
       tested_input_length: "Up to 1024 px images"
@@ -238,7 +238,7 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "transformers"
-    why: "Strongest 12 GB image-text retrieval model, beating commercial APIs on scientific figures."
+    why: "Strongest 12 GB image-text retrieval model, ahead of commercial APIs on scientific figures."
     quirks: "Uses 6.4 GB VRAM at batch size 4; truncate 2048d vectors via Matryoshka if index size matters."
     smallest_good_tier: desktop_gpu
     resources:
@@ -270,7 +270,7 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "transformers"
-    why: "Top overall image-retrieval accuracy across every tier we tested, indexing 10k figures in 24 minutes."
+    why: "Highest image-retrieval accuracy across every tier tested."
     quirks: "Outputs 4096d vectors by default (Matryoshka down to 64d); uses 21.2 GB VRAM at batch size 8."
     smallest_good_tier: workstation
     resources:
@@ -322,8 +322,8 @@ picks:
     quantization: null
     runtime: "Gemini API"
     api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY, 3072d (MRL down to 768d)"
-    why: "Strong scientific figure retrieval at budget cost ($1.20 per 10k images standard, $0.60 batch)."
-    quirks: "Native text, image, audio, video, and PDF vectors; neither OpenAI nor Anthropic offers image embeddings."
+    why: "Accurate scientific figure retrieval at low hosted cost, with audio, video, and PDF support."
+    quirks: "Neither OpenAI nor Anthropic offers image embeddings; Voyage Multimodal and Cohere Embed v4 are not yet tested."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -353,8 +353,8 @@ picks:
     quantization: null
     runtime: "Gemini API"
     api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY, 3072d (MRL down to 768d)"
-    why: "Frontier multimodal retrieval at budget pricing; no need to pay more among tested APIs."
-    quirks: "Voyage Multimodal and Cohere Embed v4 are not yet tested; neither OpenAI nor Anthropic offers image embeddings."
+    why: "Same pick as Budget API; no higher-priced API tested improves on it."
+    quirks: "Neither OpenAI nor Anthropic offers image embeddings; Voyage Multimodal and Cohere Embed v4 are not yet tested."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -384,11 +384,11 @@ picks:
     commercial_use: true
     quantization: "4-bit QAT"
     runtime: "mlx-lm"
-    why: "Fastest and most accurate local text-extraction model that fits a 24 GB Mac."
-    quirks: "Uses 14.6 GB unified RAM; over-extracts optional fields more often than Qwen."
+    why: "Fastest and most accurate local extraction model that fits in 24 GB unified memory."
+    quirks: "Over-extracts optional fields more often than Qwen; needs a 24 GB Mac."
     smallest_good_tier: laptop
     resources:
-      memory_needed: "14.6 GB MLX peak"
+      memory_needed: "14.6 GB RAM"
       min_system_ram: "24 GB unified"
       throughput: "41 tok/s"
       tested_input_length: "Up to 12k tokens"
@@ -412,7 +412,7 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Works for simple flat schemas; step up to a larger GPU or Budget API for nested tables."
+    why: "Handles simple flat schemas; move to a larger GPU or Budget API for nested tables."
     quirks: "Disable multimodal profiling (limit_mm_per_prompt image/video=0) so it fits in 12 GB."
     smallest_good_tier: desktop_gpu
     resources:
@@ -435,7 +435,7 @@ picks:
     commercial_use: true
     quantization: "FP8"
     runtime: "vLLM"
-    why: "Most accurate local model on 48 GB, especially on multi-page documents."
+    why: "Most accurate local extraction model on 48 GB, particularly on multi-page documents."
     quirks: "Cap --max-num-seqs at 64 on 48 GB; requires Ada, Hopper, or Blackwell for native FP8."
     smallest_good_tier: workstation
     resources:
@@ -486,8 +486,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), reasoning_effort=none"
-    why: "Best value overall: beats every local model we tested for pennies per thousand documents."
-    quirks: "Use max_completion_tokens (not max_tokens); Flex or Batch cuts cost by 50%."
+    why: "Outperforms every local model tested on ExtractBench at low API cost."
+    quirks: "Use max_completion_tokens (not max_tokens)."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -516,8 +516,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), max_completion_tokens=4096"
-    why: "Top accuracy on complex multi-page documents, beating $8/$40 flagships at a quarter of the price."
-    quirks: "Worth the jump over Budget API mainly for dense multi-page schemas; 50% off on Flex/Batch."
+    why: "Highest accuracy on complex multi-page schemas, beating more expensive frontier models."
+    quirks: "Worth the extra cost over Budget API mainly for dense multi-page schemas."
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -546,11 +546,11 @@ picks:
     commercial_use: true
     quantization: "4-bit MXFP4 (QAT)"
     runtime: "mlx-lm"
-    why: "Beats both Budget APIs locally on 10-class scientific abstract labelling in 2.2 hours."
-    quirks: "Needs 13.4 GB unified memory (24 GB Mac recommended); constrain output to a JSON enum."
+    why: "Outperforms both Budget APIs locally on 10-class scientific abstract labelling."
+    quirks: "Needs a 24 GB Mac; constrain output to a JSON enum."
     smallest_good_tier: laptop
     resources:
-      memory_needed: "13.4 GB MLX"
+      memory_needed: "13.4 GB RAM"
       min_system_ram: "24 GB unified"
       throughput: "1.3 abs/s"
       tested_input_length: "Up to 2,800 chars"
@@ -574,7 +574,7 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Strong 12 GB classifier: faster and +8 pts more accurate than a 10-label NLI encoder."
+    why: "Faster and more accurate than a zero-shot NLI encoder (ModernBERT-large) in 12 GB."
     quirks: "Pass --disable-thinking, --enforce-eager, and limit_mm_per_prompt={image:0,video:0} on 12 GB."
     smallest_good_tier: desktop_gpu
     resources:
@@ -597,7 +597,7 @@ picks:
     commercial_use: true
     quantization: "FP8"
     runtime: "vLLM"
-    why: "Matches Claude Opus 5.5 accuracy locally and labels 10k abstracts in 12 minutes."
+    why: "Matches Claude Opus 5.5 accuracy locally on scientific abstracts."
     quirks: "Use vLLM guided JSON enum output with --disable-thinking and --max-num-seqs 64."
     smallest_good_tier: workstation
     resources:
@@ -644,7 +644,7 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "strict json_schema enum, max_completion_tokens=256"
-    why: "Labels 10k abstracts for under a dollar with 100% schema adherence."
+    why: "Low-cost hosted classifier with 100% schema adherence."
     quirks: "Set max_completion_tokens >= 256 so internal reasoning never truncates the JSON enum."
     smallest_good_tier: budget_api
     resources:
@@ -674,7 +674,7 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "strict json_schema enum, max_completion_tokens=256"
-    why: "Best accuracy-per-dollar Frontier classifier (82.4% at $12), beating Sonnet 5.5, Opus 5.5, Astra, and Hydrogen."
+    why: "Strong accuracy-to-cost balance among frontier APIs, ahead of Sonnet 5.5, Opus 5.5, Astra, and Hydrogen."
     quirks: "Use Batch API (50% off) for async runs; Chat Completions rejects service_tier=flex on Sol."
     smallest_good_tier: frontier_api
     resources:
@@ -704,11 +704,11 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "mlx-vlm"
-    why: "Strongest local Mac parser on tables (97%), math (72%), and dense text (78%) in 8 GB."
+    why: "Strongest local Mac parser on tables (97%), math (72%), and dense text (78%)."
     quirks: "Transcribes running headers and footers verbatim; strip page headers in post-processing if needed."
     smallest_good_tier: laptop
     resources:
-      memory_needed: "8.0 GB MLX"
+      memory_needed: "8.0 GB RAM"
       min_system_ram: "16 GB unified"
       throughput: "0.08 pg/s"
       tested_input_length: "150-DPI pages (up to 1536 px)"
@@ -732,7 +732,7 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Best 12 GB PDF parser, preserving tables (94%) and math (62%) natively in vLLM."
+    why: "Best 12 GB PDF parser, preserving tables (94%) and math (62%) in vLLM."
     quirks: "Pass an empty text prompt with --enforce-eager on 12 GB; keeps running headers verbatim."
     smallest_good_tier: desktop_gpu
     resources:
@@ -759,8 +759,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Top local parser (71.4% pass rate), beating GPT-6.2 Sol locally in 4.6 hours per 500 PDFs."
-    quirks: "Excels at dense scans, multi-column order, and stripping headers; weaker than Claude on heavy arXiv math."
+    why: "Top local parser for dense scans, multi-column layouts, and header removal; ahead of GPT-6.2 Sol."
+    quirks: "Weaker than Claude on heavy arXiv equations."
     smallest_good_tier: workstation
     resources:
       memory_needed: "42.7 GB VRAM"
@@ -810,8 +810,8 @@ picks:
     quantization: null
     runtime: "Anthropic API"
     api_settings: "max_tokens=6144 (50% off Message Batches)"
-    why: "Best value document parser: 100% tables and 72% math, beating GPT-6.2 Sol at under a quarter the price."
-    quirks: "Set max_tokens >= 6144 so dense pages do not truncate; Message Batches cuts 500 PDFs to $16.50."
+    why: "Strong on tables (100%) and math (72%), ahead of GPT-6.2 Sol at under a quarter the price."
+    quirks: "Set max_tokens >= 6144 so dense pages do not truncate."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -840,8 +840,8 @@ picks:
     quantization: null
     runtime: "Anthropic API"
     api_settings: "max_tokens=8192 (50% off Message Batches)"
-    why: "Highest overall accuracy (78.9%), beating Opus 5.5, Fable 5.2, GPT-6.2, and all Gemini 4 models at lower cost."
-    quirks: "Message Batches cuts 500 PDFs to $103; for math-only arXiv corpora, Gemini 4 Carbon reaches 90% on equations (vs 83%)."
+    why: "Highest overall pass rate tested, ahead of Opus 5.5, Fable 5.2, GPT-6.2, and all Gemini 4 models at lower cost."
+    quirks: "For math-only arXiv corpora, Gemini 4 Carbon reaches 90% on equations (vs 83%)."
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"

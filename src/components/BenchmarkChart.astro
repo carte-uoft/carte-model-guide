@@ -38,13 +38,15 @@ const hasDominated = dominatedRows.length > 0;
       <tbody>
         {pickRows.map((row) => {
           const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
-          const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+          const tier = tierMap.get(row.tier);
+          const tierName = tier?.short_name ?? row.tier;
+          const category = tier?.category ?? 'local';
           return (
-            <tr data-tier={row.tier}>
+            <tr data-category={category}>
               <td class="bench-model-name">{row.model_name}</td>
               <td>
-                <span class="tier-label">
-                  <span class="tier-dot" aria-hidden="true" />
+                <span class="bench-tier">
+                  <span class="cat-dot" aria-hidden="true" />
                   {tierName}
                 </span>
               </td>
@@ -84,17 +86,19 @@ const hasDominated = dominatedRows.length > 0;
           <tbody>
             {frontierRows.map((row) => {
               const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
-              const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+              const tier = tierMap.get(row.tier);
+              const tierName = tier?.short_name ?? row.tier;
+              const category = tier?.category ?? 'local';
               return (
-                <tr data-tier={row.tier} class={row.is_pick ? 'bench-row--pick' : undefined}>
+                <tr data-category={category}>
                   <td>
                     <span class="bench-model-name">{row.model_name}</span>
                     {row.is_pick && <span class="bench-pick-tag">Pick</span>}
                     {row.note && <span class="bench-note">{row.note}</span>}
                   </td>
                   <td>
-                    <span class="tier-label">
-                      <span class="tier-dot" aria-hidden="true" />
+                    <span class="bench-tier">
+                      <span class="cat-dot" aria-hidden="true" />
                       {tierName}
                     </span>
                   </td>
@@ -125,8 +129,8 @@ const hasDominated = dominatedRows.length > 0;
         Outperformed ({dominatedRows.length})
       </summary>
       <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`Outperformed models tested on ${table.benchmark_name}`}>
-        <p class="carte-small text-muted" style="margin: 0 0 0.6rem;">
-          Slower or pricier with a lower score on the same tier (or beaten by a cheaper API).
+        <p class="carte-small text-muted disclosure-note">
+          Scored lower while taking longer or costing more on the same tier (or beaten by a cheaper API).
         </p>
         <table class="carte-table bench-table">
           <thead>
@@ -141,16 +145,18 @@ const hasDominated = dominatedRows.length > 0;
           <tbody>
             {dominatedRows.map((row) => {
               const pct = Math.max(2, Math.min(100, (row.score / table.scale_max) * 100));
-              const tierName = tierMap.get(row.tier)?.short_name ?? row.tier;
+              const tier = tierMap.get(row.tier);
+              const tierName = tier?.short_name ?? row.tier;
+              const category = tier?.category ?? 'local';
               return (
-                <tr data-tier={row.tier} class="bench-row--dominated">
+                <tr class="bench-row--dominated" data-category={category}>
                   <td>
                     <span class="bench-model-name">{row.model_name}</span>
                     {row.note && <span class="bench-note">{row.note}</span>}
                   </td>
                   <td>
-                    <span class="tier-label">
-                      <span class="tier-dot" aria-hidden="true" />
+                    <span class="bench-tier">
+                      <span class="cat-dot" aria-hidden="true" />
                       {tierName}
                     </span>
                   </td>

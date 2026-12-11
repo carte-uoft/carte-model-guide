@@ -389,7 +389,7 @@ export function statusLabel(status: VerificationStatus): string {
     case 'expected_to_work':
       return 'Expected to work';
     case 'pending':
-      return 'Pending v1 test';
+      return 'Pending';
     case 'unavailable':
       return 'Unavailable';
   }

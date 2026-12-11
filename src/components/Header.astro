@@ -1,14 +1,16 @@
 ---
 import uoftEngBlue from '../assets/uoft-eng-blue.svg';
 import uoftCrest from '../assets/uoft-crest.svg';
+import { withBase } from '../lib/url';
+
+const pathname = Astro.url.pathname.replace(/\/$/, '');
+const isTeaching = pathname.endsWith('/teaching');
 
 const navItems = [
-  { label: 'Grid', href: '/#matrix' },
-  { label: 'Embeddings', href: '/#embeddings' },
-  { label: 'Extraction', href: '/#extraction' },
-  { label: 'Document parsing', href: '/#document_parsing' },
-  { label: 'Hardware', href: '/#hardware' },
-  { label: 'Teaching', href: '/teaching' },
+  { label: 'Recommendations', href: withBase('/#matrix'), current: false },
+  { label: 'Hardware', href: withBase('/#hardware'), current: false },
+  { label: 'Policy', href: withBase('/#policy'), current: false },
+  { label: 'Teaching', href: withBase('/teaching'), current: isTeaching },
 ];
 ---
 
@@ -26,13 +28,17 @@ const navItems = [
           />
         </picture>
         <div class="header-divider" aria-hidden="true"></div>
-        <a href="/" class="header-wordmark">Carte</a>
+        <a href={withBase('/')} class="header-wordmark">Carte</a>
         <span class="header-subbrand">Model Guide</span>
       </div>
 
       <nav aria-label="Main" class="header-nav">
         {navItems.map((item) => (
-          <a href={item.href} class="header-nav-link">
+          <a
+            href={item.href}
+            class="header-nav-link"
+            aria-current={item.current ? 'page' : undefined}
+          >
             {item.label}
           </a>
         ))}
@@ -64,7 +70,11 @@ const navItems = [
   <nav aria-label="Main" class="mobile-menu-nav">
     <div class="mobile-menu-list">
       {navItems.map((item) => (
-        <a href={item.href} class="mobile-menu-link">
+        <a
+          href={item.href}
+          class="mobile-menu-link"
+          aria-current={item.current ? 'page' : undefined}
+        >
           {item.label}
         </a>
       ))}

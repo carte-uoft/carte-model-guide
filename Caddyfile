@@ -1,0 +1,32 @@
+{
+	auto_https off
+}
+
+# Served behind carte-website's Caddy (`handle_path /model-guide/*`), which
+# strips the /model-guide prefix before proxying to this container on :80.
+:80 {
+	encode zstd gzip
+
+	root * /srv
+	route {
+		try_files {path}/index.html {path} {path}.html
+
+		# Immutable cache for content-hashed Astro assets and self-hosted fonts
+		@immutable path /_astro/* /fonts/*
+		header @immutable Cache-Control "public, max-age=31536000, immutable"
+
+		# Revalidate HTML and machine-readable exports on every request
+		@dynamic path *.html *.json *.txt *.yaml
+		header @dynamic Cache-Control "public, max-age=0, must-revalidate"
+
+		# 7-day cache for unhashed static assets
+		@static path /favicon.svg /examples/*
+		header @static Cache-Control "public, max-age=604800"
+
+		file_server
+	}
+
+	handle_errors {
+		respond "{err.status_code} {err.status_text}"
+	}
+}

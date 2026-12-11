@@ -11,7 +11,7 @@ instructor_tips:
   - "Use batch_size=8 in notebooks so 8 GB Windows laptops stay under 4 GB RAM."
   - "Force dtype=torch.float32 on CPU for Granite R2 and ModernBERT; default bfloat16 is 5–10x slower on laptop CPUs."
   - "Keep generative labs to 20–50 abstracts or 10–20 PDF pages so slower laptops finish in class."
-  - "If students already use Ollama and need classification more than JSON extraction, gemma4:e2b (71.1% vs 55.1%) is stronger — cap num_ctx at 4096."
+  - "If students already use Ollama and need classification more than JSON extraction, gemma4:e2b (71.1% vs 55.1%) is stronger; cap num_ctx at 4096."
 
 picks:
   - task: embeddings

@@ -82,7 +82,7 @@ test('no recommended pick is Pareto-dominated in benchmarks', () => {
 
 test('JSON and plain-text exports render cleanly', () => {
   const guide = loadGuideData();
-  const siteUrl = 'https://carte-uoft.github.io/carte-model-guide/';
+  const siteUrl = 'https://carte.utoronto.ca/model-guide/';
 
   const json = buildJsonExport(guide, siteUrl);
   assert.equal(json.title, 'Carte Model Guide');

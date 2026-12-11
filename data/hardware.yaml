@@ -87,12 +87,12 @@ tiers:
     short_name: ML Workstation
     category: local
     memory_gb: 48
-    memory_label: "RTX Pro 5000 48 GB VRAM"
+    memory_label: "RTX PRO 5000 48 GB VRAM"
     test_hardware: "carte-gpu01 (RTX PRO 5000 Blackwell, 48 GB VRAM)"
     runtimes: ["vLLM 0.34", "transformers"]
     target: v1
     specs:
-      accelerator: "NVIDIA RTX Pro 5000 (Blackwell, native FP8)"
+      accelerator: "NVIDIA RTX PRO 5000 (Blackwell, native FP8)"
       memory: "48 GB VRAM · 122 GB host RAM · 24 CPU cores"
       host: "carte-gpu01 (Linux, Slurm)"
       stack: "vLLM 0.34 (FP8 weights & KV cache), transformers"
@@ -182,12 +182,12 @@ tiers:
     category: api
     memory_gb: null
     memory_label: "Hosted"
-    test_hardware: "Low-cost commercial endpoint (<$10 / 10k abstracts)"
+    test_hardware: "Low-cost commercial endpoint (<$5 / 10k abstracts)"
     runtimes: ["api"]
     target: v1
     profile:
       summary: ""
-      fits: "Low-cost APIs under $5 / 10k abstracts (GPT-6 Luna, Haiku 5.5); 50% off with Batch or Flex."
+      fits: "Low-cost commercial APIs under $5 / 10k abstracts (GPT-6 Luna, Claude Haiku 5.5)."
       does_not_fit: ""
       details: []
     notes: >-
@@ -200,12 +200,12 @@ tiers:
     category: api
     memory_gb: null
     memory_label: "Hosted"
-    test_hardware: "Commercial endpoint ($20+ / 10k abstracts)"
+    test_hardware: "Commercial endpoint ($10+ / 10k abstracts)"
     runtimes: ["api"]
     target: v1
     profile:
       summary: ""
-      fits: "Flagship APIs for hard schemas, math, and layouts (GPT-6.2 Sol, Sonnet 5.5, Gemini 4); 50% off with Batch."
+      fits: "Higher-cost commercial APIs for harder schemas, math, and layouts (GPT-6.2 Sol, Claude Sonnet 5.5, Gemini 4)."
       does_not_fit: ""
       details: []
     notes: >-

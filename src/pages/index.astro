@@ -4,6 +4,8 @@ import SectionIndex from '../components/SectionIndex.astro';
 import PickCard from '../components/PickCard.astro';
 import BenchmarkChart from '../components/BenchmarkChart.astro';
 import { isPickStale, loadGuideData, statusLabel } from '../lib/guide';
+import { withBase } from '../lib/url';
+import type { HardwareTier, TierCategory } from '../lib/guide';
 
 const guide = loadGuideData();
 const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main';
@@ -16,12 +18,58 @@ const sideBySideTasks = v1Tasks.filter((t) => t.approach === 'side_by_side');
 const tierMap = new Map(guide.hardware.tiers.map((t) => [t.id, t]));
 const pickByPair = new Map(guide.picks.picks.map((p) => [`${p.task}:${p.tier}`, p]));
 
+const categoryLabel: Record<TierCategory, string> = {
+  local: 'Local hardware',
+  alliance: 'Alliance HPC',
+  api: 'Commercial API',
+};
+
+const categoryEyebrow: Record<TierCategory, string> = {
+  local: 'Local',
+  alliance: 'Alliance HPC',
+  api: 'Commercial API',
+};
+
+function tierHeaderSub(tier: HardwareTier): string {
+  switch (tier.id) {
+    case 'laptop':
+      return '24 GB unified';
+    case 'desktop_gpu':
+      return '12 GB VRAM';
+    case 'workstation':
+      return '48 GB VRAM';
+    case 'single_h100':
+      return '80 GB H100';
+    case 'budget_api':
+      return 'Low cost';
+    case 'frontier_api':
+      return 'Higher cost';
+    default:
+      return tier.memory_label;
+  }
+}
+
+const tierGroups: { category: TierCategory; label: string; count: number; startIdx: number }[] = [];
+v1Tiers.forEach((tier, idx) => {
+  const prev = tierGroups[tierGroups.length - 1];
+  if (prev && prev.category === tier.category) {
+    prev.count += 1;
+  } else {
+    tierGroups.push({
+      category: tier.category,
+      label: categoryLabel[tier.category],
+      count: 1,
+      startIdx: idx,
+    });
+  }
+});
+const groupStartIndices = new Set(tierGroups.slice(1).map((g) => g.startIdx));
+
 const embeddingsTask = guide.tasks.tasks.find((t) => t.id === 'embeddings')!;
 const imageEmbeddingsTask = guide.tasks.tasks.find((t) => t.id === 'image_embeddings')!;
 const extractionTask = guide.tasks.tasks.find((t) => t.id === 'extraction')!;
 const classificationTask = guide.tasks.tasks.find((t) => t.id === 'classification')!;
 const documentParsingTask = guide.tasks.tasks.find((t) => t.id === 'document_parsing')!;
-const summarizationTask = guide.tasks.tasks.find((t) => t.id === 'summarization')!;
 const captioningTask = guide.tasks.tasks.find((t) => t.id === 'image_captioning')!;
 
 const embeddingsPicks = guide.picks.picks.filter((p) => p.task === 'embeddings');
@@ -32,16 +80,16 @@ const documentParsingPicks = guide.picks.picks.filter((p) => p.task === 'documen
 const allianceClusters = Object.entries(guide.hardware.alliance_clusters);
 
 const sections = [
-  { id: 'matrix', label: 'Recommendations grid' },
-  { id: 'embeddings', label: 'Text embeddings' },
-  { id: 'image_embeddings', label: 'Image embeddings' },
-  { id: 'extraction', label: 'Information extraction' },
-  { id: 'classification', label: 'Classification' },
-  { id: 'document_parsing', label: 'Document parsing' },
+  { id: 'matrix', label: 'Recommendations' },
+  { id: 'embeddings', label: embeddingsTask.name },
+  { id: 'image_embeddings', label: imageEmbeddingsTask.name },
+  { id: 'extraction', label: extractionTask.name },
+  { id: 'classification', label: classificationTask.name },
+  { id: 'document_parsing', label: documentParsingTask.name },
   { id: 'summarization', label: 'Summarization' },
-  { id: 'image_captioning', label: 'Image captioning' },
-  { id: 'hardware', label: 'Hardware and Alliance' },
-  { id: 'policy', label: 'Policy and data rules' },
+  { id: 'image_captioning', label: captioningTask.name },
+  { id: 'hardware', label: 'Hardware and API tiers' },
+  { id: 'policy', label: 'Policy and costs' },
   { id: 'changelog', label: 'Changelog' },
 ];
 
@@ -54,25 +102,21 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
       <div class="lead-measure">
         <h1 class="carte-h1 page-hero-title">Carte Model Guide</h1>
         <p class="carte-lead text-muted">
-          Model picks for batch research workflows on laptops, lab GPUs, Alliance clusters, and APIs.
+          Practical model picks for batch research workflows on laptops, lab GPUs, Alliance clusters, and commercial APIs.
         </p>
         <div class="page-hero-meta tabular-nums">
           <span>Updated {latestDate}</span>
-          <span>7 tasks · 6 tiers</span>
-        </div>
-        <div class="page-hero-exports">
-          <a href="/recommendations.json" class="export-link">
-            <span class="label">JSON export</span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <a href="/recommendations.txt" class="export-link">
-            <span class="label">Plain text</span>
-            <span aria-hidden="true">→</span>
-          </a>
-          <a href="/hardware.yaml" class="export-link">
-            <span class="label">hardware.yaml</span>
-            <span aria-hidden="true">→</span>
-          </a>
+          <div class="page-hero-exports">
+            <a href={withBase('/recommendations.json')} class="export-link">
+              <span class="label">JSON</span>
+            </a>
+            <a href={withBase('/recommendations.txt')} class="export-link">
+              <span class="label">Plain text</span>
+            </a>
+            <a href={withBase('/hardware.yaml')} class="export-link">
+              <span class="label">hardware.yaml</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -81,7 +125,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
   </section>
 
   <div class="container">
-    <!-- Recommendations matrix (full container width so all 7 tiers fit without sideways scroll) -->
+    <!-- Recommendations matrix -->
     <section id="matrix" class="guide-section guide-section--first guide-section--matrix scroll-target">
       <div class="guide-section-head">
         <h2 class="carte-h2">Recommendations</h2>
@@ -90,15 +134,26 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
       <div class="table-scroll" tabindex="0" role="region" aria-label="Recommendations matrix, scrolls sideways">
         <table class="carte-table matrix-table">
           <thead>
+            <tr class="matrix-group-row">
+              <th scope="col" aria-hidden="true"></th>
+              {tierGroups.map((group) => (
+                <th
+                  scope="colgroup"
+                  colspan={group.count}
+                  data-category={group.category}
+                  class={group.startIdx > 0 ? 'matrix-col-divider' : undefined}
+                >
+                  {group.label}
+                </th>
+              ))}
+            </tr>
             <tr>
               <th scope="col">Task</th>
-              {v1Tiers.map((tier) => (
-                <th scope="col" data-tier={tier.id}>
+              {v1Tiers.map((tier, idx) => (
+                <th scope="col" class={groupStartIndices.has(idx) ? 'matrix-col-divider' : undefined}>
                   <a href={`#tier-${tier.id}`} class="tier-header-link" title={`See ${tier.name} definition and specs`}>
-                    <span class="tier-label">
-                      <span class="tier-dot" aria-hidden="true" />
-                      {tier.short_name}
-                    </span>
+                    <span class="tier-header-name">{tier.short_name}</span>
+                    <span class="tier-header-sub">{tierHeaderSub(tier)}</span>
                   </a>
                 </th>
               ))}
@@ -119,10 +174,20 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                           : '500 PDFs (10k pages)'}
                   </span>
                 </th>
-                {v1Tiers.map((tier) => {
+                {v1Tiers.map((tier, idx) => {
+                  const dividerClass = groupStartIndices.has(idx) ? 'matrix-col-divider' : undefined;
                   const pick = pickByPair.get(`${task.id}:${tier.id}`);
                   if (!pick) {
-                    return <td class="matrix-cell-empty">—</td>;
+                    return <td class:list={['matrix-cell-empty', dividerClass]}>—</td>;
+                  }
+                  if (!pick.model_name) {
+                    return (
+                      <td class={dividerClass}>
+                        <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
+                          <span class="matrix-cell-pending">{statusLabel(pick.status)}</span>
+                        </a>
+                      </td>
+                    );
                   }
                   const stale = isPickStale(pick, guide.picks.stale_after_days);
                   const metaParts: string[] = [];
@@ -136,11 +201,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                     metaParts.push(pick.resources.reference_job_estimate);
                   }
                   return (
-                    <td>
+                    <td class={dividerClass}>
                       <a href={`#pick-${task.id}-${tier.id}`} class="matrix-cell-link">
-                        <span class="matrix-cell-model">
-                          {pick.model_name ?? 'Pending test'}
-                        </span>
+                        <span class="matrix-cell-model">{pick.model_name}</span>
                         {metaParts.length > 0 && (
                           <span class="matrix-cell-meta tabular-nums">
                             {metaParts.join(' · ')}
@@ -156,8 +219,8 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         </table>
       </div>
 
-      <p class="carte-small text-muted" style="margin: 0.65rem 0 0;">
-        Approximate time or standard API cost for each reference workload. Click any cell for details.
+      <p class="carte-small text-muted table-note">
+        Approximate runtime or standard API price for each workload. Select any cell for specs and scripts.
       </p>
 
       {sideBySideTasks.length > 0 && (
@@ -337,40 +400,55 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="summarization" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">Summarization</h2>
-            <p class="carte-body">Unedited outputs on 4 shared documents (per 1k reports).</p>
+            <p class="carte-body">
+              Unedited outputs on four shared documents. Time and cost estimates are per 1k reports.
+            </p>
           </div>
 
           {guide.summarization.inputs.length === 0 ? (
             <div class="quiet-panel">
-              <h3 class="carte-h4">Side-by-side corpus pending</h3>
+              <h3 class="carte-h4">Side-by-side examples pending</h3>
               <p class="carte-small text-muted">
                 Unedited outputs across tiers will appear here once runs complete.
               </p>
             </div>
           ) : (
-            <div class="stack stack--md">
-              {guide.summarization.inputs.map((item) => (
-                <details class="example-card">
+            <div class="stack">
+              {guide.summarization.inputs.map((item, idx) => (
+                <details class="example-card" open={idx === 0}>
                   <summary class="example-summary">
                     <span class="carte-h4">{item.title}</span>
                     <span class="carte-small text-muted tabular-nums">
                       {item.category} · {item.outputs.length} tiers
                     </span>
                   </summary>
-                  <div class="example-outputs">
-                    {item.outputs.map((out) => (
-                      <div class="example-output-item" data-tier={out.tier}>
-                        <p class="pick-model-name">{out.model_name}</p>
-                        <p class="carte-small text-subtle tabular-nums">
-                          <span class="tier-label">
-                            <span class="tier-dot" aria-hidden="true" />
-                            {tierMap.get(out.tier)?.short_name ?? out.tier}
-                          </span>
-                          {' · '}{out.memory_needed} · {out.speed} · {out.reference_job_estimate}
-                        </p>
-                        <div class="example-output-text">{out.text}</div>
-                      </div>
-                    ))}
+                  <div class="example-body">
+                    {item.excerpt && (
+                      <details class="example-source">
+                        <summary class="example-source-toggle tabular-nums">
+                          Source passage (~{item.approx_tokens} tokens, {item.licence})
+                        </summary>
+                        <p class="example-source-text">{item.excerpt}</p>
+                      </details>
+                    )}
+                    <div class="example-outputs">
+                      {item.outputs.map((out) => {
+                        const outTier = tierMap.get(out.tier);
+                        return (
+                          <div class="example-output-item" data-category={outTier?.category ?? 'local'}>
+                            <p class="example-output-tier">
+                              <span class="cat-dot" aria-hidden="true" />
+                              {outTier?.short_name ?? out.tier}
+                            </p>
+                            <p class="example-output-model">{out.model_name}</p>
+                            <p class="example-output-meta tabular-nums">
+                              {out.memory_needed} · {out.speed} · {out.reference_job_estimate}
+                            </p>
+                            <div class="example-output-text">{out.text}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </details>
               ))}
@@ -382,7 +460,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="image_captioning" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{captioningTask.name}</h2>
-            <p class="carte-body">Unedited captions on 4 shared figures and images (per 10k images).</p>
+            <p class="carte-body">
+              Unedited captions on four shared figures and images. Time and cost estimates are per 10k images.
+            </p>
           </div>
 
           {guide.captioning.inputs.length === 0 ? (
@@ -393,43 +473,48 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               </p>
             </div>
           ) : (
-            <div class="stack stack--md">
-              {guide.captioning.inputs.map((item) => (
-                <details class="example-card">
+            <div class="stack">
+              {guide.captioning.inputs.map((item, idx) => (
+                <details class="example-card" open={idx === 0}>
                   <summary class="example-summary">
                     <span class="carte-h4">{item.title}</span>
                     <span class="carte-small text-muted tabular-nums">
                       {item.category} · {item.outputs.length} tiers
                     </span>
                   </summary>
-                  <figure class="caption-figure">
-                    <img
-                      src={item.image_url}
-                      alt={item.title}
-                      class="caption-img"
-                      loading="lazy"
-                    />
-                    <figcaption class="caption-figcaption">
-                      {item.category} · {item.licence} ·{' '}
-                      <a href={item.source_url} target="_blank" rel="noopener noreferrer" class="inline-link">
-                        Source
-                      </a>
-                    </figcaption>
-                  </figure>
-                  <div class="example-outputs">
-                    {item.outputs.map((out) => (
-                      <div class="example-output-item" data-tier={out.tier}>
-                        <p class="pick-model-name">{out.model_name}</p>
-                        <p class="carte-small text-subtle tabular-nums">
-                          <span class="tier-label">
-                            <span class="tier-dot" aria-hidden="true" />
-                            {tierMap.get(out.tier)?.short_name ?? out.tier}
-                          </span>
-                          {' · '}{out.memory_needed} · {out.speed} · {out.reference_job_estimate}
-                        </p>
-                        <div class="example-output-text">{out.text}</div>
-                      </div>
-                    ))}
+                  <div class="example-body">
+                    <figure class="caption-figure">
+                      <img
+                        src={withBase(item.image_url)}
+                        alt={item.title}
+                        class="caption-img"
+                        loading="lazy"
+                      />
+                      <figcaption class="caption-figcaption">
+                        {item.category} · {item.licence} ·{' '}
+                        <a href={item.source_url} target="_blank" rel="noopener noreferrer" class="inline-link">
+                          Source
+                        </a>
+                      </figcaption>
+                    </figure>
+                    <div class="example-outputs">
+                      {item.outputs.map((out) => {
+                        const outTier = tierMap.get(out.tier);
+                        return (
+                          <div class="example-output-item" data-category={outTier?.category ?? 'local'}>
+                            <p class="example-output-tier">
+                              <span class="cat-dot" aria-hidden="true" />
+                              {outTier?.short_name ?? out.tier}
+                            </p>
+                            <p class="example-output-model">{out.model_name}</p>
+                            <p class="example-output-meta tabular-nums">
+                              {out.memory_needed} · {out.speed} · {out.reference_job_estimate}
+                            </p>
+                            <div class="example-output-text">{out.text}</div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   </div>
                 </details>
               ))}
@@ -442,32 +527,29 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Hardware and API tiers</h2>
             <p class="carte-body">
-              What each column means, what fits inside it, and the exact systems we tested on.
+              What each tier covers and the exact systems we tested on.
             </p>
           </div>
 
           <div class="stack stack--lg">
-            <div class="pick-grid">
+            <div class="tier-grid">
               {v1Tiers.map((tier) => (
-                <article class="pick-card scroll-target" id={`tier-${tier.id}`} data-tier={tier.id}>
-                  <div class="pick-card-top">
-                    <div>
-                      <h3 class="pick-tier-name">
-                        <span class="tier-label">
-                          <span class="tier-dot" aria-hidden="true" />
-                          {tier.name}
-                        </span>
-                      </h3>
-                      <p class="pick-tier-mem">{tier.memory_label}</p>
-                    </div>
+                <article class="tier-card scroll-target" id={`tier-${tier.id}`} data-category={tier.category}>
+                  <p class="tier-category">
+                    <span class="cat-dot" aria-hidden="true" />
+                    {categoryEyebrow[tier.category]}
+                  </p>
+                  <div>
+                    <h3 class="tier-card-title">{tier.name}</h3>
+                    {tier.category !== 'api' && <p class="tier-card-mem">{tier.memory_label}</p>}
                   </div>
 
                   {tier.profile && (
-                    <p class="pick-why">{tier.profile.fits}</p>
+                    <p class="tier-card-fits">{tier.profile.fits}</p>
                   )}
 
                   {tier.profile && tier.profile.details.length > 0 && (
-                    <div class="pick-footer">
+                    <div class="tier-card-footer">
                       <details class="pick-details">
                         <summary class="pick-details-toggle">Specs</summary>
                         <div class="pick-details-body">
@@ -487,9 +569,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               ))}
             </div>
 
-            <p class="carte-small text-muted" style="margin: 0;">
+            <p class="carte-small text-muted hardware-note">
               <strong>8 GB CPU-only student laptops:</strong> See the separate{' '}
-              <a href="/teaching" class="inline-link">Teaching Guide</a>.
+              <a href={withBase('/teaching')} class="inline-link">Teaching Guide</a>.
               Mac (<code>mlx</code>) and NVIDIA (<code>vLLM</code>) weights and flags are not interchangeable.
             </p>
 
@@ -499,52 +581,52 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               </summary>
               <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="Alliance cluster GPU and Slurm reference, scrolls sideways">
                 <table class="carte-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Cluster</th>
-                    <th scope="col">GPUs / node</th>
-                    <th scope="col">MIG slices (max 1/job)</th>
-                    <th scope="col">Rec. whole-GPU bundle</th>
-                    <th scope="col">Compute internet</th>
-                    <th scope="col">Max time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {allianceClusters.map(([, cluster]) => {
-                    const primaryGpu = cluster.gpus[0];
-                    const migText = primaryGpu.mig_supported && primaryGpu.mig_slices
-                      ? primaryGpu.mig_slices.map((s) => s.specifier).join(', ')
-                      : 'None';
-                    const bundleText = primaryGpu.recommended_bundle
-                      ? `${primaryGpu.recommended_bundle.cpus}c, ${primaryGpu.recommended_bundle.mem_gb} GB`
-                      : primaryGpu.whole_node_only
-                        ? 'Whole node'
-                        : 'Verify';
-                    const internetText =
-                      cluster.compute_internet === true
-                        ? 'Yes'
-                        : cluster.compute_internet === false
-                          ? 'Air-gapped'
-                          : cluster.compute_internet === 'proxy_whitelist'
-                            ? 'Proxy whitelist'
-                            : 'Verify';
-                    return (
-                      <tr>
-                        <td>
-                          <strong>{cluster.name}</strong>
-                          <br />
-                          <span class="text-subtle">{cluster.site}</span>
-                        </td>
-                        <td class="tabular-nums">
-                          {cluster.gpus.map((g) => `${g.per_node}× ${g.model}`).join(' · ')}
-                        </td>
-                        <td><code>{migText}</code></td>
-                        <td class="tabular-nums">{bundleText}</td>
-                        <td>{internetText}</td>
-                        <td class="tabular-nums">{cluster.max_walltime}</td>
-                      </tr>
-                    );
-                  })}
+                  <thead>
+                    <tr>
+                      <th scope="col">Cluster</th>
+                      <th scope="col">GPUs / node</th>
+                      <th scope="col">MIG slices (max 1/job)</th>
+                      <th scope="col">Rec. whole-GPU bundle</th>
+                      <th scope="col">Compute internet</th>
+                      <th scope="col">Max time</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {allianceClusters.map(([, cluster]) => {
+                      const primaryGpu = cluster.gpus[0];
+                      const migText = primaryGpu.mig_supported && primaryGpu.mig_slices
+                        ? primaryGpu.mig_slices.map((s) => s.specifier).join(', ')
+                        : 'None';
+                      const bundleText = primaryGpu.recommended_bundle
+                        ? `${primaryGpu.recommended_bundle.cpus}c, ${primaryGpu.recommended_bundle.mem_gb} GB`
+                        : primaryGpu.whole_node_only
+                          ? 'Whole node'
+                          : 'Verify';
+                      const internetText =
+                        cluster.compute_internet === true
+                          ? 'Yes'
+                          : cluster.compute_internet === false
+                            ? 'Air-gapped'
+                            : cluster.compute_internet === 'proxy_whitelist'
+                              ? 'Proxy whitelist'
+                              : 'Verify';
+                      return (
+                        <tr>
+                          <td>
+                            <strong>{cluster.name}</strong>
+                            <br />
+                            <span class="text-subtle">{cluster.site}</span>
+                          </td>
+                          <td class="tabular-nums">
+                            {cluster.gpus.map((g) => `${g.per_node}× ${g.model}`).join(' · ')}
+                          </td>
+                          <td><code>{migText}</code></td>
+                          <td class="tabular-nums">{bundleText}</td>
+                          <td>{internetText}</td>
+                          <td class="tabular-nums">{cluster.max_walltime}</td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -578,13 +660,13 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   class="inline-link"
                 >
                   Data Classification Standard
-                </a>. Commercial APIs are external tools; local and Alliance runs still follow REB and partner rules.
+                </a>. Commercial APIs count as external tools; local and Alliance runs still follow REB and partner rules.
               </li>
               <li>
                 Grid prices are standard API rates; Batch and Flex tiers cut cost by 50% for async jobs.
               </li>
               <li>
-                Test on a small sample first — loading, queue wait, and reasoning tokens shift runtime and spend.
+                Test on a small sample first. Model loading, queue wait, and reasoning tokens can shift runtime and spend.
               </li>
             </ul>
           </div>
@@ -595,11 +677,11 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Changelog</h2>
             <p class="carte-body">
-              Reviewed monthly via PR; picks older than {guide.picks.stale_after_days} days are flagged stale.
+              Reviewed monthly; picks older than {guide.picks.stale_after_days} days are flagged stale.
             </p>
           </div>
 
-          <ul class="record-list record-measure">
+          <ul class="record-list changelog-list record-measure">
             {guide.changelog.entries.map((entry) => (
               <li>
                 <div class="year">{entry.date}</div>
@@ -618,7 +700,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="page-close">
             <h2>Found an issue or newer model?</h2>
             <p>
-              Picks, hardware specs, and scripts live in the repo — open a PR or contact Carte.
+              Picks, hardware specs, and starter scripts live on GitHub. Open an issue or pull request, or email Carte.
             </p>
             <div class="row">
               <a

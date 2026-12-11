@@ -10,9 +10,10 @@ interface Props {
   referenceLabel?: string;
 }
 
-const { pick, tier, staleAfterDays, repoBlobBase, referenceLabel = 'Reference job' } = Astro.props;
+const { pick, tier, staleAfterDays, repoBlobBase, referenceLabel } = Astro.props;
 const stale = isPickStale(pick, staleAfterDays);
 const isApi = tier.category === 'api';
+const isPending = !pick.model_name;
 
 const chipClass =
   pick.status === 'tested'
@@ -24,7 +25,10 @@ const chipClass =
         : 'status-chip status-chip--pending';
 
 const quickStats: string[] = [];
-if (pick.resources.reference_job_estimate) quickStats.push(pick.resources.reference_job_estimate);
+if (pick.resources.reference_job_estimate) {
+  const unit = referenceLabel ? ` ${referenceLabel.toLowerCase()}` : '';
+  quickStats.push(`${pick.resources.reference_job_estimate}${unit}`);
+}
 if (isApi && pick.resources.api_pricing) {
   quickStats.push(pick.resources.api_pricing);
 } else if (!isApi && pick.resources.memory_needed) {
@@ -32,16 +36,18 @@ if (isApi && pick.resources.api_pricing) {
 }
 ---
 
-<article class="pick-card scroll-target" id={`pick-${pick.task}-${pick.tier}`} data-tier={pick.tier}>
+<article
+  class:list={['pick-card', 'scroll-target', isPending && 'pick-card--pending']}
+  id={`pick-${pick.task}-${pick.tier}`}
+  data-category={tier.category}
+>
   <div class="pick-card-top">
-    <div>
+    <div class="pick-tier-line">
       <h3 class="pick-tier-name">
-        <span class="tier-label">
-          <span class="tier-dot" aria-hidden="true" />
-          {tier.name}
-        </span>
+        <span class="cat-dot" aria-hidden="true" />
+        {tier.name}
       </h3>
-      <p class="pick-tier-mem">{tier.memory_label}</p>
+      {!isApi && <span class="pick-tier-mem">{tier.memory_label}</span>}
     </div>
     {(pick.status !== 'tested' || stale) && (
       <div class="pick-status-row">
@@ -51,8 +57,8 @@ if (isApi && pick.resources.api_pricing) {
     )}
   </div>
 
-  <div class="pick-model-block">
-    {pick.model_name ? (
+  {pick.model_name && (
+    <div class="pick-model-block">
       <p class="pick-model-name">
         {pick.repo_url ? (
           <a href={pick.repo_url} target="_blank" rel="noopener noreferrer" class="inline-link">
@@ -62,84 +68,87 @@ if (isApi && pick.resources.api_pricing) {
           pick.model_name
         )}
       </p>
-    ) : (
-      <p class="pick-model-name text-subtle">Pending test</p>
-    )}
-    {quickStats.length > 0 && (
-      <p class="pick-quick-stats tabular-nums">{quickStats.join(' · ')}</p>
-    )}
-  </div>
+      {quickStats.length > 0 && (
+        <p class="pick-quick-stats tabular-nums">{quickStats.join(' · ')}</p>
+      )}
+    </div>
+  )}
 
   <p class="pick-why">{pick.why}</p>
 
-  <div class="pick-footer">
-    {pick.model_name ? (
-      <details class="pick-details">
-        <summary class="pick-details-toggle">Details</summary>
-        <div class="pick-details-body">
-          <dl class="pick-specs">
-            {pick.model_id && (
+  {(pick.model_name || pick.starter_script) && (
+    <div class:list={['pick-footer', pick.model_name && 'pick-footer--with-details']}>
+      {pick.model_name && (
+        <details class="pick-details">
+          <summary class="pick-details-toggle">Details</summary>
+          <div class="pick-details-body">
+            <dl class="pick-specs">
+              {pick.model_id && (
+                <div>
+                  <dt>Model ID</dt>
+                  <dd><code>{pick.model_id}</code></dd>
+                </div>
+              )}
+              {pick.resources.throughput && (
+                <div>
+                  <dt>Speed</dt>
+                  <dd class="tabular-nums">{pick.resources.throughput}</dd>
+                </div>
+              )}
               <div>
-                <dt>Model ID</dt>
-                <dd><code>{pick.model_id}</code></dd>
+                <dt>Runtime</dt>
+                <dd>{pick.runtime ? `${pick.runtime}${pick.quantization ? ` (${pick.quantization})` : ''}` : 'TBD'}</dd>
               </div>
-            )}
-            {pick.resources.throughput && (
               <div>
-                <dt>Speed</dt>
-                <dd class="tabular-nums">{pick.resources.throughput}</dd>
-              </div>
-            )}
-            <div>
-              <dt>Runtime</dt>
-              <dd>{pick.runtime ? `${pick.runtime}${pick.quantization ? ` (${pick.quantization})` : ''}` : 'TBD'}</dd>
-            </div>
-            <div>
-              <dt>Licence</dt>
-              <dd>
-                {pick.licence ?? 'TBD'}
-                {pick.commercial_use === false && ' (non-commercial)'}
-              </dd>
-            </div>
-            {pick.embedding_specs && (pick.embedding_specs.dimensions || pick.embedding_specs.context_limit) && (
-              <div>
-                <dt>Dimensions</dt>
+                <dt>Licence</dt>
                 <dd>
-                  {pick.embedding_specs.dimensions ?? '—'}d · {pick.embedding_specs.context_limit ? `${Math.round(pick.embedding_specs.context_limit / 1024)}k ctx` : '—'}
+                  {pick.licence ?? 'TBD'}
+                  {pick.commercial_use === false && ' (non-commercial)'}
                 </dd>
               </div>
+              {pick.embedding_specs && (pick.embedding_specs.dimensions || pick.embedding_specs.context_limit) && (
+                <div>
+                  <dt>Dimensions</dt>
+                  <dd>
+                    {pick.embedding_specs.dimensions ?? '—'}d · {pick.embedding_specs.context_limit ? `${Math.round(pick.embedding_specs.context_limit / 1024)}k ctx` : '—'}
+                  </dd>
+                </div>
+              )}
+              <div>
+                <dt>Test hardware</dt>
+                <dd>{tier.test_hardware}</dd>
+              </div>
+            </dl>
+
+            {pick.quirks && (
+              <p class="pick-quirk">
+                <strong>Caveat:</strong> {pick.quirks}
+              </p>
             )}
-            <div>
-              <dt>Test hardware</dt>
-              <dd>{tier.test_hardware}</dd>
-            </div>
-          </dl>
 
-          {pick.quirks && (
-            <p class="pick-quirk">
-              <strong>Watch out:</strong> {pick.quirks}
-            </p>
-          )}
+            {pick.runner_up && (
+              <p class="pick-runner-up">
+                <strong>Alternative:</strong> {pick.runner_up.model_name} ({pick.runner_up.licence}). {pick.runner_up.tradeoff}
+              </p>
+            )}
 
-          {pick.runner_up && (
-            <p class="pick-runner-up">
-              <strong>Alternative:</strong> {pick.runner_up.model_name} ({pick.runner_up.licence}) — {pick.runner_up.tradeoff}
-            </p>
-          )}
+            {pick.last_checked && (
+              <p class="carte-small text-subtle tabular-nums">Checked {pick.last_checked}</p>
+            )}
+          </div>
+        </details>
+      )}
 
-          {pick.last_checked && (
-            <p class="carte-small text-subtle tabular-nums">Checked {pick.last_checked}</p>
-          )}
-        </div>
-      </details>
-    ) : (
-      <span class="carte-small text-subtle">Not yet tested</span>
-    )}
-
-    {pick.starter_script && (
-      <a href={`${repoBlobBase}/${pick.starter_script}`} target="_blank" rel="noopener noreferrer" class="link-arrow">
-        Script →
-      </a>
-    )}
-  </div>
+      {pick.starter_script && (
+        <a
+          href={`${repoBlobBase}/${pick.starter_script}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pick-script-link"
+        >
+          {isPending ? 'Slurm script' : 'Starter script'}
+        </a>
+      )}
+    </div>
+  )}
 </article>

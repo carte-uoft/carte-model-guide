@@ -4,58 +4,10 @@ schema_version: 1
 
 entries:
   - date: "2026-12-10"
-    title: "Completed full 11-model OpenAI, Anthropic, and Gemini 4 suite on classification and document parsing"
-    scope: "Classification, document parsing, API benchmarks"
+    title: "Initial release"
+    scope: "7 tasks · 5 of 6 tiers + Teaching Guide"
     summary: >-
-      Tested GPT-6.1 Terra, GPT-6.2 Astra, Claude Sonnet 5.5, Claude Fable 5.2,
-      and Gemini 4 Hydrogen, Neon, and Carbon on BioRxiv-10 and olmOCR-Bench-30.
-      Promoted Claude Sonnet 5.5 (78.9%, $205) to Frontier API document-parsing
-      pick after strictly outperforming Opus 5.5 (77.0%, $510), Fable 5.2, and
-      all Gemini 4 and GPT-6.2 models; added Gemini 4 Neon (85.3%, $106) as
-      Frontier API classification runner-up behind GPT-6.2 Sol (82.4%, $12).
-
-  - date: "2026-12-10"
-    title: "Added Teaching & Classroom Guide (8 GB CPU laptops) and empirical Pareto dominance"
-    scope: "Teaching guide, benchmarks, document parsing"
-    summary: >-
-      Added a separate /teaching page with empirically benchmarked CPU-only picks
-      for 8 GB student laptops (Granite Embedding Small R2, SigLIP 2 Base NaFlex,
-      ModernBERT-base, PyMuPDF4LLM + RapidOCR, and Qwen3.5 2B). Promoted standout
-      CPU/edge contenders into the main benchmark tables, computed strict empirical
-      Pareto dominance automatically (including Budget API beating Frontier API),
-      and verified LightOnOCR-2 1B empirically beats LightOnOCR-3 4B on ML Workstation.
-
-  - date: "2026-12-10"
-    title: "Added classification, document parsing, and outperformed model disclosures"
-    scope: "All 7 tasks (5 of 6 tiers complete)"
-    summary: >-
-      Populated BioRxiv-10 classification and olmOCR-Bench-30 document parsing
-      across MacBook Pro, Gaming PC, ML Workstation, Budget API, and Frontier
-      API. Moved subjective side-by-side tasks beneath the matrix and collapsed
-      Pareto-dominated models into a separate disclosure per task.
-
-  - date: "2026-12-10"
-    title: "Added image embeddings, image captioning, and updated tier names"
-    scope: "Image embeddings, image captioning, hardware tiers"
-    summary: >-
-      Renamed local/cluster tiers to MacBook Pro, Gaming PC, ML Workstation, and
-      Research Cluster and added a local test systems table. Populated ViDoRe
-      ArXivQA image-embedding picks and unedited image captioning comparisons
-      across all 5 non-Alliance tiers (MacBook Pro, Gaming PC, ML Workstation,
-      Budget API, Frontier API); Research Cluster (Nibi) runs pending.
-
-  - date: "2026-12-10"
-    title: "Published v1 picks for 5 of 6 tiers"
-    scope: "Embeddings, extraction, summarization"
-    summary: >-
-      Added tested picks and unedited side-by-side summaries for MacBook Pro,
-      Gaming PC, ML Workstation, Budget API, and Frontier API using BEIR SciFact
-      and a 15-document ExtractBench text slice. Research Cluster (Nibi) picks are
-      pending.
-
-  - date: "2026-12-10"
-    title: "Initial site and Alliance starter scripts"
-    scope: "Infrastructure"
-    summary: >-
-      Launched the guide site, hardware.yaml registry, JSON/plain-text exports,
-      and Slurm starter scripts.
+      Published tested picks, benchmarks, starter scripts, and unedited
+      summarization and captioning examples across MacBook Pro, Gaming PC,
+      ML Workstation, Budget API, and Frontier API, alongside the 8 GB
+      CPU-only Teaching Guide. Research Cluster (Nibi H100) runs are in progress.

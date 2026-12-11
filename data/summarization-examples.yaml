@@ -8,7 +8,7 @@ prompt_template: |-
   Summarize the document below for a technical researcher. Capture the main objective, key methods or data, headline findings, and any explicit limitations in 150-250 words without inventing facts.
 inputs:
 - id: sum01
-  title: Cold-climate battery degradation and depot charger optimization (CC0 test fixture)
+  title: Cold-climate battery degradation and depot charger optimization
   category: Dense engineering study
   source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/samples/summarization.jsonl
   licence: CC0-1.0
@@ -21,7 +21,7 @@ inputs:
     model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
     runtime: mlx-lm
     tested_date: '2026-12-10'
-    memory_needed: 13.3 GB MLX
+    memory_needed: 13.3 GB RAM
     speed: 58 tok/s
     reference_job_estimate: 21.5 hr
     text: |-
@@ -92,7 +92,7 @@ inputs:
 
       The optimizer reduced peak demand charges by 19% and extended projected pack life from 6.4 to 9.1 years without additional transformer capacity. Laboratory-only models overestimated fleet battery life by 28–37% because they omitted sub-zero regenerative current spikes and uneven module temperatures. The study relied on manufacturer-reported state-of-health telemetry rather than destructive teardowns across all four depots, and the optimizer excluded multi-day ice-storm outages.
 - id: sum02
-  title: Migrating research AI workflows from laptops to national HPC clusters (CC0 test fixture)
+  title: Migrating research AI workflows from laptops to national HPC clusters
   category: Operational report
   source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/samples/summarization.jsonl
   licence: CC0-1.0
@@ -105,7 +105,7 @@ inputs:
     model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
     runtime: mlx-lm
     tested_date: '2026-12-10'
-    memory_needed: 13.3 GB MLX
+    memory_needed: 13.3 GB RAM
     speed: 58 tok/s
     reference_job_estimate: 21.5 hr
     text: |-
@@ -188,7 +188,7 @@ inputs:
 
       Small, openly licensed smoke tests on representative edge-case documents consistently cut wasted compute hours by more than half and yielded defensible runtime and budget estimates. The survey cautions that self-reported logs may undercount informal troubleshooting by graduate students and that the findings reflect Canadian national HPC environments, not commercial cloud GPU fleets.
 - id: sum03
-  title: Multi-centre de-identification and domain robustness in hospital NLP (CC0 test fixture)
+  title: Multi-centre de-identification and domain robustness in hospital NLP
   category: Clinical methodology
   source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/samples/summarization.jsonl
   licence: CC0-1.0
@@ -201,7 +201,7 @@ inputs:
     model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
     runtime: mlx-lm
     tested_date: '2026-12-10'
-    memory_needed: 13.3 GB MLX
+    memory_needed: 13.3 GB RAM
     speed: 58 tok/s
     reference_job_estimate: 21.5 hr
     text: |-
@@ -278,7 +278,7 @@ inputs:
 
       Remaining false negatives clustered in scanned handwritten requisitions, where optical character recognition split patient surnames across lines. These documents were routed to manual review. All sites were English-speaking Ontario hospitals, and the token-level evaluation did not assess adversarial re-identification through rare combinations of clinical events.
 - id: sum04
-  title: Sub-kilometre rainfall sensing and deep-lake cooling resilience (CC0 test fixture)
+  title: Sub-kilometre rainfall sensing and deep-lake cooling resilience
   category: Climate & urban systems
   source_url: https://github.com/carte-uoft/carte-model-guide/blob/main/samples/summarization.jsonl
   licence: CC0-1.0
@@ -291,7 +291,7 @@ inputs:
     model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
     runtime: mlx-lm
     tested_date: '2026-12-10'
-    memory_needed: 13.3 GB MLX
+    memory_needed: 13.3 GB RAM
     speed: 58 tok/s
     reference_job_estimate: 21.5 hr
     text: |-

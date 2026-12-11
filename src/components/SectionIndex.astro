@@ -37,7 +37,7 @@ const { sections, variant } = Astro.props;
   <nav class="section-index-row" aria-label="On this page">
     <ul class="section-index-row-list">
       {sections.map(s => (
-        <li><a href={`#${s.id}`} class="link-arrow">{s.label} →</a></li>
+        <li><a href={`#${s.id}`} class="section-index-row-link">{s.label}</a></li>
       ))}
     </ul>
   </nav>

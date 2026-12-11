@@ -126,7 +126,7 @@ tasks:
     metric_label: Value F1
     unit_label: Approx. per 10k abstracts
     scale_max: 100
-    description: 15 real ExtractBench docs (pdftotext).
+    description: 15 ExtractBench documents (extracted text).
     rows:
     - model_name: OpenAI GPT-6.2 Sol
       model_id: gpt-6.2-sol

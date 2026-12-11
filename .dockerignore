@@ -1,0 +1,15 @@
+node_modules
+dist
+.astro
+.git
+.github
+.venv*
+__pycache__
+*.pyc
+results
+samples
+tests
+docs
+scripts/bench
+scripts/local
+scripts/api

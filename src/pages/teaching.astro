@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadGuideData } from '../lib/guide';
+import { withBase } from '../lib/url';
 
 const guide = loadGuideData();
 const teaching = guide.teaching;
@@ -14,8 +15,8 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
   <section class="page-hero band--hero">
     <div class="container">
       <div class="lead-measure">
-        <p class="carte-small text-muted" style="margin: 0 0 0.5rem;">
-          <a href="/" class="inline-link">← Main guide</a>
+        <p class="carte-small text-muted hero-back-link">
+          <a href={withBase('/')} class="inline-link">← Main guide</a>
         </p>
         <h1 class="carte-h1 page-hero-title">Teaching Guide</h1>
         <p class="carte-lead text-muted">
@@ -30,7 +31,7 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
   </section>
 
   <div class="container">
-    <section class="guide-section guide-section--first guide-section--matrix">
+    <section class="guide-section guide-section--solo">
       <div class="table-scroll" tabindex="0" role="region" aria-label="Classroom CPU-only picks">
         <table class="carte-table">
           <thead>
@@ -60,109 +61,107 @@ const repoBlobBase = 'https://github.com/carte-uoft/carte-model-guide/blob/main'
         </table>
       </div>
 
-      <p class="carte-small text-muted" style="margin: 0.75rem 0 1.25rem;">
+      <p class="carte-small text-muted table-note--spaced">
         Approximate speeds on an M4 Pro CPU (expect 2–3x slower on older laptops). For research-scale work, use the{' '}
-        <a href="/" class="inline-link">main guide</a>.
+        <a href={withBase('/')} class="inline-link">main guide</a>.
       </p>
 
-      <details class="disclosure">
-        <summary class="disclosure-summary">Setup scripts &amp; notes</summary>
-        <div class="quiet-panel prose-measure disclosure-body">
-          <p class="carte-small" style="margin: 0 0 0.35rem;">
-            <strong>macOS / Linux</strong> —{' '}
-            <a href={`${repoBlobBase}/scripts/teaching/setup_macos_linux.sh`} target="_blank" rel="noopener noreferrer" class="inline-link">
-              setup_macos_linux.sh
-            </a>
-          </p>
-          <pre style="margin: 0 0 1rem; overflow-x: auto;"><code>bash scripts/teaching/setup_macos_linux.sh
+      <div class="disclosure-stack">
+        <details class="disclosure">
+          <summary class="disclosure-summary">Setup scripts &amp; notes</summary>
+          <div class="quiet-panel prose-measure disclosure-body">
+            <p class="carte-small setup-label">
+              <strong>macOS / Linux</strong>{' '}
+              (<a href={`${repoBlobBase}/scripts/teaching/setup_macos_linux.sh`} target="_blank" rel="noopener noreferrer" class="inline-link">setup_macos_linux.sh</a>)
+            </p>
+            <pre><code>bash scripts/teaching/setup_macos_linux.sh
 source .venv-classroom/bin/activate
 python scripts/teaching/classroom_demo.py --task embeddings</code></pre>
 
-          <p class="carte-small" style="margin: 0 0 0.35rem;">
-            <strong>Windows (PowerShell)</strong> —{' '}
-            <a href={`${repoBlobBase}/scripts/teaching/setup_windows.ps1`} target="_blank" rel="noopener noreferrer" class="inline-link">
-              setup_windows.ps1
-            </a>
-          </p>
-          <pre style="margin: 0 0 1rem; overflow-x: auto;"><code>powershell -ExecutionPolicy Bypass -File scripts\teaching\setup_windows.ps1
+            <p class="carte-small setup-label">
+              <strong>Windows (PowerShell)</strong>{' '}
+              (<a href={`${repoBlobBase}/scripts/teaching/setup_windows.ps1`} target="_blank" rel="noopener noreferrer" class="inline-link">setup_windows.ps1</a>)
+            </p>
+            <pre><code>powershell -ExecutionPolicy Bypass -File scripts\teaching\setup_windows.ps1
 .\.venv-classroom\Scripts\Activate.ps1
 python scripts\teaching\classroom_demo.py --task embeddings</code></pre>
 
-          <p class="carte-small text-muted" style="margin: 0 0 1rem;">
-            All tasks live in{' '}
-            <a href={`${repoBlobBase}/scripts/teaching/classroom_demo.py`} target="_blank" rel="noopener noreferrer" class="inline-link">
-              classroom_demo.py
-            </a>
-            . Extraction, summarization, and captioning also need{' '}
-            <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="inline-link">Ollama</a>
-            {' '}(<code>ollama pull qwen3.5:2b</code>). Python tasks were tested on macOS CPU; test once on a Windows or Linux lab machine before term starts.
-          </p>
+            <p class="carte-small text-muted setup-note">
+              All tasks live in{' '}
+              <a href={`${repoBlobBase}/scripts/teaching/classroom_demo.py`} target="_blank" rel="noopener noreferrer" class="inline-link">
+                classroom_demo.py
+              </a>
+              . Extraction, summarization, and captioning also need{' '}
+              <a href="https://ollama.com/download" target="_blank" rel="noopener noreferrer" class="inline-link">Ollama</a>
+              {' '}(<code>ollama pull qwen3.5:2b</code>). Python tasks were tested on macOS CPU; test once on a Windows or Linux lab machine before term starts.
+            </p>
 
-          <ul class="plain-list">
-            {teaching.instructor_tips.map((tip) => (
-              <li>{tip}</li>
-            ))}
-          </ul>
-        </div>
-      </details>
-
-      <details class="disclosure">
-        <summary class="disclosure-summary">Model notes &amp; caveats</summary>
-        <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="Per-task model notes">
-          <table class="carte-table">
-            <thead>
-              <tr>
-                <th scope="col">Task</th>
-                <th scope="col">Model ID</th>
-                <th scope="col">Notes</th>
-              </tr>
-            </thead>
-            <tbody>
-              {teaching.picks.map((pick) => (
-                <tr>
-                  <td><strong>{pick.task_name}</strong></td>
-                  <td><code>{pick.model_id}</code></td>
-                  <td>{pick.why} {pick.caveat}</td>
-                </tr>
+            <ul class="plain-list">
+              {teaching.instructor_tips.map((tip) => (
+                <li>{tip}</li>
               ))}
-            </tbody>
-          </table>
-        </div>
-      </details>
+            </ul>
+          </div>
+        </details>
 
-      {teaching.comparisons && teaching.comparisons.length > 0 && (
         <details class="disclosure">
-          <summary class="disclosure-summary">
-            All {teaching.comparisons.length} CPU models tested
-          </summary>
-          <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="All CPU models tested">
+          <summary class="disclosure-summary">Model notes &amp; caveats</summary>
+          <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="Per-task model notes">
             <table class="carte-table">
               <thead>
                 <tr>
                   <th scope="col">Task</th>
-                  <th scope="col">Model</th>
-                  <th scope="col">Score</th>
-                  <th scope="col">Speed</th>
-                  <th scope="col">RAM</th>
-                  <th scope="col">Outcome</th>
+                  <th scope="col">Model ID</th>
+                  <th scope="col">Notes</th>
                 </tr>
               </thead>
               <tbody>
-                {teaching.comparisons.map((row) => (
+                {teaching.picks.map((pick) => (
                   <tr>
-                    <td>{row.task_name}</td>
-                    <td><strong>{row.model_name}</strong></td>
-                    <td class="tabular-nums">{row.score}</td>
-                    <td class="tabular-nums">{row.speed}</td>
-                    <td class="tabular-nums">{row.ram}</td>
-                    <td>{row.outcome}</td>
+                    <td><strong>{pick.task_name}</strong></td>
+                    <td><code>{pick.model_id}</code></td>
+                    <td>{pick.why} {pick.caveat}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
         </details>
-      )}
+
+        {teaching.comparisons && teaching.comparisons.length > 0 && (
+          <details class="disclosure">
+            <summary class="disclosure-summary">
+              All {teaching.comparisons.length} CPU models tested
+            </summary>
+            <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label="All CPU models tested">
+              <table class="carte-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Task</th>
+                    <th scope="col">Model</th>
+                    <th scope="col">Score</th>
+                    <th scope="col">Speed</th>
+                    <th scope="col">RAM</th>
+                    <th scope="col">Outcome</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {teaching.comparisons.map((row) => (
+                    <tr>
+                      <td>{row.task_name}</td>
+                      <td><strong>{row.model_name}</strong></td>
+                      <td class="tabular-nums">{row.score}</td>
+                      <td class="tabular-nums">{row.speed}</td>
+                      <td class="tabular-nums">{row.ram}</td>
+                      <td>{row.outcome}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </details>
+        )}
+      </div>
     </section>
   </div>
 </BaseLayout>
