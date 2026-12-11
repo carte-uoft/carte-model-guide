@@ -13,7 +13,7 @@ tasks:
     metric_label: "nDCG@10"
     unit_label: "Approx. per 100k passages"
     scale_max: 1.0
-    description: "300 scientific claims against 5,183 PubMed abstracts."
+    description: "300 claims × 5,183 PubMed abstracts."
     rows:
       - model_name: "Google Gemini Embedding 2"
         model_id: "gemini-embedding-2"
@@ -90,7 +90,7 @@ tasks:
     metric_label: "nDCG@10"
     unit_label: "Approx. per 10k images"
     scale_max: 1.0
-    description: "500 technical queries against 500 scientific figures from arXiv papers."
+    description: "500 queries × 500 arXiv figures."
     rows:
       - model_name: "Qwen3-VL-Embedding-8B"
         model_id: "Qwen/Qwen3-VL-Embedding-8B"
@@ -142,7 +142,7 @@ tasks:
     metric_label: "Value F1"
     unit_label: "Approx. per 10k abstracts"
     scale_max: 100
-    description: "15 real documents from ExtractBench (text extracted with pdftotext)."
+    description: "15 real ExtractBench docs (pdftotext)."
     rows:
       - model_name: "OpenAI GPT-6.2 Sol"
         model_id: "gpt-6.2-sol"
@@ -293,7 +293,7 @@ tasks:
     metric_label: "Macro F1"
     unit_label: "Approx. per 10k abstracts"
     scale_max: 100
-    description: "200 scientific abstracts across 10 overlapping bioRxiv disciplines."
+    description: "200 bioRxiv abstracts × 10 disciplines."
     rows:
       - model_name: "Google Gemini 4 Neon"
         model_id: "gemini-4-neon"
@@ -444,7 +444,7 @@ tasks:
     metric_label: "Pass rate"
     unit_label: "Approx. per 500 PDFs"
     scale_max: 100
-    description: "30 real PDF pages (161 unit tests) across math, tables, columns, scans, headers, and tiny text."
+    description: "30 PDF pages, 161 unit tests."
     rows:
       - model_name: "Anthropic Claude Sonnet 5.5"
         model_id: "claude-sonnet-5-5"

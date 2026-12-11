@@ -18,7 +18,6 @@ const hasDominated = dominatedRows.length > 0;
 <div class="bench-block">
   <div class="bench-head">
     <h3 class="carte-h4">
-      Relative performance ·{' '}
       <a href={table.benchmark_url} target="_blank" rel="noopener noreferrer" class="inline-link">
         {table.benchmark_name}
       </a>
@@ -69,8 +68,8 @@ const hasDominated = dominatedRows.length > 0;
     <details class="disclosure">
       <summary class="disclosure-summary">
         {hasDominated
-          ? `Compare all ${frontierRows.length} contenders`
-          : `Compare all ${frontierRows.length} tested models`}
+          ? `All ${frontierRows.length} contenders`
+          : `All ${frontierRows.length} tested models`}
       </summary>
       <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`Contending models tested on ${table.benchmark_name}`}>
         <table class="carte-table bench-table">
@@ -124,9 +123,12 @@ const hasDominated = dominatedRows.length > 0;
   {hasDominated && (
     <details class="disclosure">
       <summary class="disclosure-summary">
-        Outperformed models ({dominatedRows.length} slower or pricier with lower score)
+        Outperformed ({dominatedRows.length})
       </summary>
       <div class="table-scroll disclosure-body" tabindex="0" role="region" aria-label={`Outperformed models tested on ${table.benchmark_name}`}>
+        <p class="carte-small text-muted" style="margin: 0 0 0.6rem;">
+          Slower or pricier with a lower score on the same tier (or beaten by a cheaper API).
+        </p>
         <table class="carte-table bench-table">
           <thead>
             <tr>

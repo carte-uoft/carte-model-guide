@@ -55,13 +55,11 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
       <div class="lead-measure">
         <h1 class="carte-h1 page-hero-title">Carte Model Guide</h1>
         <p class="carte-lead text-muted">
-          Model picks for batch, programmatic research workflows across laptops, lab GPUs,
-          Alliance clusters, and commercial APIs.
+          Model picks for batch research workflows on laptops, lab GPUs, Alliance clusters, and APIs.
         </p>
         <div class="page-hero-meta tabular-nums">
           <span>Updated {latestDate}</span>
-          <span>7 batch research tasks · 6 hardware &amp; API tiers</span>
-          <span>Reviewed monthly</span>
+          <span>7 tasks · 6 tiers</span>
         </div>
         <div class="page-hero-exports">
           <a href="/recommendations.json" class="export-link">
@@ -87,10 +85,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
     <!-- Recommendations matrix (full container width so all 7 tiers fit without sideways scroll) -->
     <section id="matrix" class="guide-section guide-section--first guide-section--matrix scroll-target">
       <div class="guide-section-head">
-        <h2 class="carte-h2">Recommendations grid</h2>
-        <p class="carte-body">
-          One pick per task and tier for batch programmatic runs. Click any cell for details.
-        </p>
+        <h2 class="carte-h2">Recommendations</h2>
       </div>
 
       <div class="table-scroll" tabindex="0" role="region" aria-label="Recommendations matrix, scrolls sideways">
@@ -115,12 +110,12 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   <a href={`#${task.id}`} class="inline-link">{task.name}</a>
                   <span class="matrix-task-job">
                     {task.id === 'embeddings'
-                      ? 'Approximate time or cost per 100k passages'
+                      ? '100k passages'
                       : task.id === 'image_embeddings'
-                        ? 'Approximate time or cost per 10k images'
+                        ? '10k images'
                         : task.id === 'extraction' || task.id === 'classification'
-                          ? 'Approximate time or cost per 10k abstracts'
-                          : 'Approximate time or cost per 500 PDFs (10k pages)'}
+                          ? '10k abstracts'
+                          : '500 PDFs (10k pages)'}
                   </span>
                 </th>
                 {v1Tiers.map((tier) => {
@@ -160,9 +155,13 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         </table>
       </div>
 
+      <p class="carte-small text-muted" style="margin: 0.65rem 0 0;">
+        Approximate time or standard API cost for each reference workload. Click any cell for details.
+      </p>
+
       {sideBySideTasks.length > 0 && (
         <div class="qualitative-block">
-          <p class="qualitative-label">Side-by-side comparisons (subjective tasks)</p>
+          <p class="qualitative-label">Side-by-side examples</p>
           <div class="qualitative-strip">
             {sideBySideTasks.map((task) => {
               const count =
@@ -175,8 +174,8 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   : guide.captioning.inputs[0]?.outputs.length ?? 0;
               const desc =
                 task.id === 'image_captioning'
-                  ? `${count} shared scientific images across ${tierCount} tiers · Per 10k images`
-                  : `${count} shared technical documents across ${tierCount} tiers · Per 1k reports`;
+                  ? `${count} images · ${tierCount} tiers`
+                  : `${count} documents · ${tierCount} tiers`;
               return (
                 <a href={`#${task.id}`} class="qualitative-card">
                   <div>
@@ -202,9 +201,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="embeddings" class="guide-section guide-section--first scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{embeddingsTask.name}</h2>
-            <p class="carte-body">
-              Vectorize text for search and clustering. Approximate time or cost per 100k passages.
-            </p>
+            <p class="carte-body">Text vectors for search and clustering.</p>
           </div>
 
           {guide.benchmarks.tasks.embeddings && (
@@ -231,9 +228,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="image_embeddings" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{imageEmbeddingsTask.name}</h2>
-            <p class="carte-body">
-              Vectorize images and text into a shared space for search and clustering. Approximate time or cost per 10k images.
-            </p>
+            <p class="carte-body">Joint image-text vectors for visual search and clustering.</p>
           </div>
 
           {guide.benchmarks.tasks.image_embeddings && (
@@ -260,9 +255,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="extraction" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{extractionTask.name}</h2>
-            <p class="carte-body">
-              Extract structured JSON fields from text. Approximate time or cost per 10k abstracts.
-            </p>
+            <p class="carte-body">Pull structured JSON fields from text.</p>
           </div>
 
           {guide.benchmarks.tasks.extraction && (
@@ -289,9 +282,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="classification" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{classificationTask.name}</h2>
-            <p class="carte-body">
-              Assign documents to fixed labels. Approximate time or cost per 10k abstracts.
-            </p>
+            <p class="carte-body">Assign text to fixed categories.</p>
           </div>
 
           {guide.benchmarks.tasks.classification && (
@@ -318,9 +309,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="document_parsing" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{documentParsingTask.name}</h2>
-            <p class="carte-body">
-              Convert PDFs, scans, tables, and equations into clean Markdown. Approximate time or cost per 500 PDFs (10k pages).
-            </p>
+            <p class="carte-body">Convert PDFs, scans, tables, and equations to Markdown.</p>
           </div>
 
           {guide.benchmarks.tasks.document_parsing && (
@@ -346,10 +335,8 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <!-- Summarization side-by-side -->
         <section id="summarization" class="guide-section scroll-target">
           <div class="guide-section-head">
-            <h2 class="carte-h2">Summarization examples</h2>
-            <p class="carte-body">
-              Unedited summaries on shared documents. Approximate time or cost per 1k reports.
-            </p>
+            <h2 class="carte-h2">Summarization</h2>
+            <p class="carte-body">Unedited outputs on 4 shared documents (per 1k reports).</p>
           </div>
 
           {guide.summarization.inputs.length === 0 ? (
@@ -394,9 +381,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <section id="image_captioning" class="guide-section scroll-target">
           <div class="guide-section-head">
             <h2 class="carte-h2">{captioningTask.name}</h2>
-            <p class="carte-body">
-              Unedited descriptions on shared charts, diagrams, and satellite imagery. Approximate time or cost per 10k images.
-            </p>
+            <p class="carte-body">Unedited captions on 4 shared figures and images (per 10k images).</p>
           </div>
 
           {guide.captioning.inputs.length === 0 ? (
@@ -454,11 +439,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <!-- Hardware tiers & Alliance clusters -->
         <section id="hardware" class="guide-section scroll-target">
           <div class="guide-section-head">
-            <h2 class="carte-h2">Hardware and Alliance clusters</h2>
-            <p class="carte-body">
-              Tiers map to usable GPU or unified memory. Cluster specs come directly from{' '}
-              <a href="/hardware.yaml" class="inline-link"><code>hardware.yaml</code></a>.
-            </p>
+            <h2 class="carte-h2">Hardware and Alliance</h2>
           </div>
 
           <div class="stack stack--lg">
@@ -498,19 +479,16 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
 
             <ul class="plain-list prose-measure">
               <li>
-                <strong>Alliance Slurm jobs:</strong> Request GPUs with{' '}
-                <code>--gpus-per-node=&lt;spec&gt;:&lt;count&gt;</code>, prefetch weights on a login
-                node into <code>$SCRATCH/hf</code>, and run compute jobs with{' '}
-                <code>HF_HUB_OFFLINE=1</code>.
+                <strong>Alliance Slurm:</strong> Request GPUs with{' '}
+                <code>--gpus-per-node=&lt;spec&gt;:&lt;count&gt;</code>, prefetch to{' '}
+                <code>$SCRATCH/hf</code> on a login node, and run with <code>HF_HUB_OFFLINE=1</code>.
               </li>
               <li>
-                <strong>Mac vs NVIDIA:</strong> Apple Silicon (<code>mlx-lm</code> / <code>mlx-vlm</code>)
-                and NVIDIA (<code>vLLM</code>) weights and flags do not carry over to each other.
+                <strong>Mac vs NVIDIA:</strong> <code>mlx</code> and <code>vLLM</code> weights and flags are not interchangeable.
               </li>
               <li>
-                <strong>Teaching a course on student laptops?</strong> See the separate{' '}
-                <a href="/teaching" class="inline-link">Teaching &amp; Classroom Guide (8 GB CPU-only)</a>{' '}
-                for standardized picks that run on any student's laptop without a GPU or API keys.
+                <strong>8 GB student laptops:</strong> See the{' '}
+                <a href="/teaching" class="inline-link">Teaching Guide</a>.
               </li>
             </ul>
 
@@ -573,29 +551,25 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           </div>
         </section>
 
-        <!-- Costs, licences, and data rules -->
+        <!-- Policy and costs -->
         <section id="policy" class="guide-section scroll-target">
           <div class="guide-section-head">
-            <h2 class="carte-h2">Costs, licences, and data rules</h2>
-            <p class="carte-body">
-              Test any pick on a small sample of your own data before scaling up. Model loading,
-              queue wait, and reasoning tokens can shift runtime and API spend significantly.
-            </p>
+            <h2 class="carte-h2">Policy and costs</h2>
           </div>
 
           <div class="quiet-panel prose-measure">
             <ul class="plain-list">
               <li>
-                Follow U of T InfoSec's{' '}
+                Follow U of T's{' '}
                 <a
                   href="https://security.utoronto.ca/governance/guidelines/use-ai-intelligently/"
                   target="_blank"
                   rel="noopener noreferrer"
                   class="inline-link"
                 >
-                  Use artificial intelligence intelligently
+                  AI guideline
                 </a>{' '}
-                guideline and{' '}
+                and{' '}
                 <a
                   href="https://security.utoronto.ca/governance/standards/data-classification-standard/"
                   target="_blank"
@@ -603,15 +577,13 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   class="inline-link"
                 >
                   Data Classification Standard
-                </a>.
+                </a>. Commercial APIs are external tools; local and Alliance runs still follow REB and partner rules.
               </li>
               <li>
-                Commercial APIs count as external tools; local and Alliance runs still require
-                following REB and partner rules for restricted data.
+                Grid prices are standard API rates; Batch and Flex tiers cut cost by 50% for async jobs.
               </li>
               <li>
-                Standard API list prices are shown in the grid. Batch and Flex tiers cut API spend
-                by 50% for asynchronous jobs.
+                Test on a small sample first — loading, queue wait, and reasoning tokens shift runtime and spend.
               </li>
             </ul>
           </div>
@@ -622,8 +594,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
           <div class="guide-section-head">
             <h2 class="carte-h2">Changelog</h2>
             <p class="carte-body">
-              Recommendations are reviewed monthly via pull request. Picks not re-checked within{' '}
-              {guide.picks.stale_after_days} days are marked stale automatically.
+              Reviewed monthly via PR; picks older than {guide.picks.stale_after_days} days are flagged stale.
             </p>
           </div>
 
@@ -644,11 +615,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
         <!-- Quiet page close -->
         <section class="band--close">
           <div class="page-close">
-            <h2>Suggest an update or report a broken script</h2>
+            <h2>Found an issue or newer model?</h2>
             <p>
-              All picks, hardware definitions, and Slurm starter scripts live in one public
-              repository. Open a pull request or reach out to Carte if a model version or cluster
-              configuration changes.
+              Picks, hardware specs, and scripts live in the repo — open a PR or contact Carte.
             </p>
             <div class="row">
               <a

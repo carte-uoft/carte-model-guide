@@ -30,7 +30,6 @@ if (isApi && pick.resources.api_pricing) {
 } else if (!isApi && pick.resources.memory_needed) {
   quickStats.push(pick.resources.memory_needed);
 }
-if (pick.resources.throughput) quickStats.push(pick.resources.throughput);
 ---
 
 <article class="pick-card scroll-target" id={`pick-${pick.task}-${pick.tier}`} data-tier={pick.tier}>
@@ -76,13 +75,19 @@ if (pick.resources.throughput) quickStats.push(pick.resources.throughput);
   <div class="pick-footer">
     {pick.model_name ? (
       <details class="pick-details">
-        <summary class="pick-details-toggle">Details &amp; caveats</summary>
+        <summary class="pick-details-toggle">Details</summary>
         <div class="pick-details-body">
           <dl class="pick-specs">
             {pick.model_id && (
               <div>
                 <dt>Model ID</dt>
                 <dd><code>{pick.model_id}</code></dd>
+              </div>
+            )}
+            {pick.resources.throughput && (
+              <div>
+                <dt>Speed</dt>
+                <dd class="tabular-nums">{pick.resources.throughput}</dd>
               </div>
             )}
             <div>
@@ -133,7 +138,7 @@ if (pick.resources.throughput) quickStats.push(pick.resources.throughput);
 
     {pick.starter_script && (
       <a href={`${repoBlobBase}/${pick.starter_script}`} target="_blank" rel="noopener noreferrer" class="link-arrow">
-        Starter script →
+        Script →
       </a>
     )}
   </div>
