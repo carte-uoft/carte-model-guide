@@ -62,3 +62,41 @@ Run on a Nibi login node (`ssh <user>@nibi.alliancecan.ca`):
 ## Commercial APIs (`scripts/api/`)
 
 - `scripts/api/run_api_smoke.sh` wraps `smoke_test.py` using environment-variable API keys (`OPENAI_API_KEY`, `VOYAGE_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`).
+
+## Judgement benchmark (`scripts/bench/judgebench.py`, `scripts/bench/eval_judgement.py`)
+
+LLM-as-a-judge agreement with human raters on a fixed sample of [JUDGE-BENCH](https://github.com/dmg-illc/JUDGE-BENCH), pinned to commit `5a0bf500`. The sample and all outputs live under the git-ignored `results/`. Only summary scores go into `data/benchmarks.yaml`, and we never redistribute the data.
+
+1. **Prepare a JUDGE-BENCH checkout once.** Clone it outside this repo and check out the pinned commit. Five datasets are not stored in the upstream repo, so they have to be downloaded and converted with the upstream scripts:
+   ```bash
+   git clone https://github.com/dmg-illc/JUDGE-BENCH.git /path/to/JUDGE-BENCH
+   git -C /path/to/JUDGE-BENCH checkout 5a0bf500325029efb5dc8adff2c1e991996f0e78
+   cd /path/to/JUDGE-BENCH/data
+   # The Dailydialog/Switchboard converters eval() fields of a downloaded CSV; make them parse data only:
+   sed -i '' -e 's/= eval(/= ast.literal_eval(/' -e 's/^import random$/import ast\nimport random/' \
+     dailydialog-acceptability/convert.py switchboard-acceptability/convert.py
+   r() { uv run --no-project --with pandas --with numpy --with requests --with pydantic python "$@"; }
+   (cd dailydialog-acceptability && PYTHONPATH=../.. r convert.py)
+   (cd switchboard-acceptability && PYTHONPATH=../.. r convert.py)
+   (cd qags && bash download_original_data.sh && r convert.py)
+   (cd persona_chat/original_data && r download_data.py) && (cd persona_chat && r convert_persona_chat.py --prompt short)
+   (cd topical_chat/original_data && r download_data.py) && (cd topical_chat && r convert_topical_chat.py --prompt short)
+   ```
+   On Linux, drop the `''` after `sed -i`.
+2. **Build the sample.** It contains up to 100 items per dataset variant, 5 fixed CoLA-grammar questions and the ToxicChat test split only, for 5,732 prompts in total:
+   ```bash
+   uv run python scripts/bench/judgebench.py --src /path/to/JUDGE-BENCH
+   ```
+3. **Smoke-test a model on 5 prompts per variant, then run the full sample.** Responses are saved as they arrive, so you can rerun the same command to resume or retry failures:
+   ```bash
+   uv run python scripts/bench/eval_judgement.py --backend anthropic --model claude-haiku-5-5 \
+     --anthropic-thinking disabled --tier budget_api --limit-per-variant 5 --out results/judge_smoke_haiku.json
+   sbatch scripts/local/carte_gpu02.sbatch ...   # vLLM: --backend vllm --disable-thinking --model <repo>
+   ```
+   - **Claude models:** Claude Haiku 5.5 thinks by default, and its hidden thinking uses up the short answer budget, so pass `--anthropic-thinking disabled`.
+     - Claude Sonnet 5.5 needs `between_tools` instead.
+     - Claude Opus 5.5 can't turn thinking off. Use `--effort low` with a larger `--max-tokens`.
+   - **Scoring:**
+     - Cohen's κ for categorical datasets and Spearman's ρ for graded and continuous ones, each averaged over metrics within a variant and then over variants.
+     - The headline score is ((mean κ + mean ρ) / 2) × 100, with a bootstrap 95% confidence interval.
+     - Invalid answers are scored as the worst possible answer.

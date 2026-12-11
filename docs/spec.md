@@ -78,7 +78,7 @@ Researchers increasingly use an LLM as a stand-in for human raters, whether to s
 
 - **Source:** [JUDGE-BENCH](https://github.com/dmg-illc/JUDGE-BENCH) (Bavaresco et al., [ACL 2025](https://aclanthology.org/2025.acl-short.20)).
   - About 70k items across 20 English NLP evaluation datasets, every item rated by humans. The ratings are categorical or graded, on human- and model-written text.
-  - The data ships inside the repo. We pin the commit we sample from.
+  - Pinned to commit `5a0bf500`. Most of the data ships in that repo. Five datasets must be downloaded and converted with the upstream scripts: Dailydialog, Switchboard, QAGS, Persona Chat and Topical Chat. Two of those scripts `eval()` fields of a downloaded file, so we patch them to `ast.literal_eval`. The steps are in `scripts/README.md`.
 - **Not saturated:** in the paper, the best models averaged Cohen's κ 0.28 on categorical datasets and Spearman's ρ 0.50 on graded ones, against human–human upper bounds near 0.8 on several datasets. Every model scored below zero on DICES-990.
 - **Licences:** each dataset has its own licence; ToxicChat is non-commercial only. We publish only our scores, never the data. The repo itself has no licence file.
 
@@ -87,12 +87,16 @@ Researchers increasingly use an LLM as a stand-in for human raters, whether to s
 1. **Fixed sample:** a deterministic random sample of up to **100 items per dataset**, stored in `results/benchmarks/judgebench/` with the pinned upstream commit recorded.
    - Every dataset variant the repo lists is included, both WMT years and DICES-990 among them.
    - ToxicChat contributes its test split only.
-   - The total is about 2,500 items. Running the full ~70k is unnecessary, and 54k of those are WMT translation ratings that would swamp the average.
+   - CoLA-grammar asks 63 feature-tagging questions per sentence, so it contributes a fixed random 5 of them.
+   - The sample comes to 2,472 items and 5,732 prompts, because many datasets rate each item on several metrics. Running the full ~70k is unnecessary, and 54k of those are WMT translation ratings that would swamp the average.
+   - Like every benchmark sample, it lives under the git-ignored `results/` directory and is never committed.
 2. **Runner:** a new `scripts/bench/eval_judgement.py`.
    - It reuses the backends of `eval_classification.py` (vLLM, MLX, OpenAI-compatible, Anthropic, Gemini) and writes `results/judge_<tier>_<model>.json`.
    - We don't use JUDGE-BENCH's own runner: it supports only HF `transformers`, with no vLLM or `base_url` option.
 3. **Prompts:** each dataset's original annotation instructions, plus the paper's constraint "Answer with one of {…}. Do not explain your answer." Thinking/reasoning modes are off, matching the classification benchmark.
-4. **Invalid answers count against the model.** We also report the percentage of valid answers. The paper instead replaces an invalid answer with a randomly chosen human label, which flatters weak models.
+4. **Invalid answers count against the model.** Each is scored as the worst possible answer: a wrong label, or the scale endpoint furthest from the human mean. We also report the percentage of valid answers.
+   - Treating "invalid" as its own κ category would score it *better* than a wrong answer.
+   - The paper instead replaces an invalid answer with a randomly chosen human label, which flatters weak models.
 5. **Metrics:**
    - Cohen's κ for categorical datasets and Spearman's ρ for graded ones.
    - Each is averaged across datasets, with a 95% bootstrap confidence interval.
@@ -130,6 +134,7 @@ Before building it, check whether the Alternative Annotator Test (Calderon et al
 
 - **Contamination:** SummEval, WMT and CoLA predate these models, so human labels may be in their training data.
 - **Sample noise:** with 100 items per dataset, κ is uncertain by about ±0.1. Close scores within a tier may be ties.
+- **SummEval fluency scale mismatch:** the upstream prompt asks for fluency on a 1–3 scale, but the human ratings run from 1 to 5. Spearman's ρ only compares rankings, so the score is unaffected, but the two scales don't line up.
 - **Averages hide differences:** a judge good at one kind of rating may be poor at another, so the per-dataset scores matter more than the average.
 
 ## Costs, licences, and data rules

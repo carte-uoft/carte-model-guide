@@ -201,3 +201,167 @@ class FixturesAndBenchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JudgementBenchTest(unittest.TestCase):
+    """JUDGE-BENCH sampling, prompt rendering, answer parsing, and agreement metrics."""
+
+    @staticmethod
+    def _dataset(n_instances: int, metrics: list[str]) -> dict:
+        return {
+            "dataset": "synthetic",
+            "annotations": [
+                {"metric": m, "category": "categorical", "labels_list": ["Yes", "No"], "prompt": "Is it {{ instance }}?"}
+                for m in metrics
+            ],
+            "instances": [
+                {
+                    "id": i,
+                    "instance": f"text {i}",
+                    "annotations": {m: {"majority_human": "Yes" if i % 2 else "No", "individual_human_scores": []} for m in metrics},
+                }
+                for i in range(n_instances)
+            ],
+        }
+
+    def test_sample_is_deterministic_and_capped(self) -> None:
+        from judgebench import sample_variant
+
+        data = self._dataset(150, ["m1", "m2"])
+        a = sample_variant("cola", data, max_items=100)
+        b = sample_variant("cola", data, max_items=100)
+        self.assertEqual(a, b)
+        self.assertEqual(len({r["instance_id"] for r in a}), 100)
+        self.assertEqual(len(a), 200)  # 100 items x 2 metrics
+        other = sample_variant("qags", data, max_items=100)
+        self.assertNotEqual({r["instance_id"] for r in a}, {r["instance_id"] for r in other})
+        small = sample_variant("cola", self._dataset(40, ["m1"]), max_items=100)
+        self.assertEqual(len(small), 40)
+
+    def test_metric_subsample_is_deterministic(self) -> None:
+        from judgebench import sample_variant
+
+        data = self._dataset(20, [f"q{i}" for i in range(63)])
+        a = sample_variant("cola-grammar", data, max_items=100, max_metrics=5)
+        b = sample_variant("cola-grammar", data, max_items=100, max_metrics=5)
+        self.assertEqual(a, b)
+        self.assertEqual(len({r["metric"] for r in a}), 5)
+
+    def test_render_prompt_and_answer_suffix(self) -> None:
+        from judgebench import render_prompt
+
+        cat = render_prompt("Is {{ instance }} ok?", "this", "categorical", labels=["Yes", "No"])
+        self.assertEqual(cat, "Is this ok? Answer with one of Yes, No. Do not explain your answer.")
+        graded = render_prompt("Rate {{ instance }}.", "x", "graded", scale=(1, 5))
+        self.assertTrue(graded.endswith("Answer with one of 1, 2, 3, 4, 5. Do not explain your answer."))
+        cont = render_prompt("Src {{ source }} -> {{ target }}", {"source": "a", "target": "b"}, "continuous", scale=(0, 100))
+        self.assertEqual(cont, "Src a -> b Answer with a number between 0 and 100. Do not explain your answer.")
+        with self.assertRaises(ValueError):
+            render_prompt("No placeholder", "x", "categorical", labels=["Yes", "No"])
+
+    def test_parse_answer(self) -> None:
+        from judgebench import parse_answer
+
+        labels = ["yes", "no"]
+        self.assertEqual(parse_answer("Yes.", "categorical", labels=labels), "yes")
+        self.assertEqual(parse_answer("I would say no", "categorical", labels=labels), "no")
+        self.assertEqual(parse_answer("No, yes is wrong", "categorical", labels=labels), "no")  # earliest match wins
+        self.assertIsNone(parse_answer("maybe", "categorical", labels=labels))
+        self.assertIsNone(parse_answer("nobody", "categorical", labels=labels))
+        self.assertEqual(parse_answer("Score: 4", "graded", scale=(1, 5)), 4.0)
+        self.assertIsNone(parse_answer("7", "graded", scale=(1, 5)))
+        self.assertIsNone(parse_answer("10", "graded", scale=(1, 5)))
+        self.assertEqual(parse_answer("85.5", "continuous", scale=(0, 100)), 85.5)
+        self.assertIsNone(parse_answer("150", "continuous", scale=(0, 100)))
+
+    def test_cohen_kappa_and_invalid_scored_as_wrong(self) -> None:
+        from judgebench import cohen_kappa, fill_invalid
+
+        gold = ["a", "a", "b", "b"]
+        self.assertAlmostEqual(cohen_kappa(gold, ["a", "b", "b", "b"]), 0.5)
+        filled = fill_invalid(gold, ["a", None, "b", "b"], "categorical", labels=["a", "b"])
+        self.assertEqual(filled, ["a", "b", "b", "b"])
+        self.assertAlmostEqual(cohen_kappa(gold, filled), 0.5)
+        self.assertAlmostEqual(cohen_kappa(["a", "a"], ["a", "a"]), 1.0)
+
+    def test_spearman_ties_and_invalid_scored_as_worst(self) -> None:
+        from judgebench import fill_invalid, spearman
+
+        gold = [1.0, 2.0, 3.0, 4.0]
+        self.assertAlmostEqual(spearman(gold, [1, 3, 2, 4]), 0.8)
+        self.assertAlmostEqual(spearman(gold, [1, 1, 2, 3]), 4.5 / (22.5 ** 0.5))
+        filled = fill_invalid(gold, [1.0, 2.0, None, 4.0], "graded", scale=(1, 5))
+        self.assertEqual(filled, [1.0, 2.0, 1.0, 4.0])  # furthest endpoint from 3; ties go to the low end
+        self.assertAlmostEqual(spearman(gold, filled), 3.0 / (22.5 ** 0.5))
+        self.assertEqual(spearman(gold, [2, 2, 2, 2]), 0.0)
+
+    def test_aggregate_headline(self) -> None:
+        from judgebench import aggregate
+
+        task_scores = [
+            {"variant": "v1", "metric": "m1", "category": "categorical", "score": 0.4},
+            {"variant": "v1", "metric": "m2", "category": "categorical", "score": 0.2},
+            {"variant": "v2", "metric": "m1", "category": "graded", "score": 0.6},
+            {"variant": "v3", "metric": "m1", "category": "categorical", "score": 0.0},
+            {"variant": "v3", "metric": "m2", "category": "continuous", "score": 0.5},
+        ]
+        agg = aggregate(task_scores)
+        # kappa: mean over variants of per-variant means -> (0.3 + 0.0) / 2 = 0.15
+        self.assertAlmostEqual(agg["mean_kappa"], 0.15)
+        # rho: graded + continuous -> (0.6 + 0.5) / 2 = 0.55
+        self.assertAlmostEqual(agg["mean_spearman"], 0.55)
+        self.assertAlmostEqual(agg["score"], 35.0)
+
+    def test_bootstrap_ci_is_deterministic_and_brackets(self) -> None:
+        from judgebench import bootstrap_ci
+
+        rows = []
+        for i in range(60):
+            g = "a" if i % 2 else "b"
+            p = g if i % 5 else ("b" if g == "a" else "a")
+            rows.append({"variant": "v1", "metric": "m", "category": "categorical", "labels": ["a", "b"], "gold": g, "pred": p})
+        for i in range(60):
+            rows.append({"variant": "v2", "metric": "m", "category": "graded", "scale": [1, 5], "gold": 1 + i % 5, "pred": 1 + (i * 3) % 5})
+        lo1, hi1 = bootstrap_ci(rows, iterations=200, seed=7)
+        lo2, hi2 = bootstrap_ci(rows, iterations=200, seed=7)
+        self.assertEqual((lo1, hi1), (lo2, hi2))
+        self.assertLess(lo1, hi1)
+
+    def test_eval_judgement_dry_run_end_to_end_and_resume(self) -> None:
+        runner = str(REPO_ROOT / "scripts" / "bench" / "eval_judgement.py")
+        with tempfile.TemporaryDirectory() as tmp:
+            sample = Path(tmp) / "sample.jsonl"
+            rows = []
+            for i in range(10):
+                g = "yes" if i % 2 else "no"
+                rows.append({"variant": "v1", "instance_id": str(i), "metric": "m", "category": "categorical",
+                             "labels": ["Yes", "No"], "gold": g, "prompt": f"q{i}"})
+                rows.append({"variant": "v2", "instance_id": str(i), "metric": "m", "category": "graded",
+                             "scale": [1, 5], "gold": float(1 + i % 5), "prompt": f"r{i}"})
+            sample.write_text("\n".join(json.dumps(r) for r in rows) + "\n", encoding="utf-8")
+
+            def run(model: str, out: Path) -> dict:
+                res = subprocess.run(
+                    [sys.executable, runner, "--backend", "dry_run", "--model", model, "--tier", "laptop",
+                     "--sample-path", str(sample), "--out", str(out), "--bootstrap", "50"],
+                    check=True, capture_output=True, text=True,
+                )
+                return json.loads(res.stdout)
+
+            out = Path(tmp) / "oracle.json"
+            s1 = run("oracle", out)
+            self.assertEqual(s1["prompts_run"], 20)
+            result = json.loads(out.read_text("utf-8"))
+            self.assertAlmostEqual(result["metrics"]["score"], 100.0)
+            self.assertEqual(result["metrics"]["valid_pct"], 100.0)
+            self.assertTrue(out.with_suffix(".responses.jsonl").exists())
+
+            s2 = run("oracle", out)
+            self.assertEqual(s2["prompts_run"], 0)
+            self.assertEqual(s2["prompts_resumed"], 20)
+
+            silent = run("silent", Path(tmp) / "silent.json")
+            silent_result = json.loads((Path(tmp) / "silent.json").read_text("utf-8"))
+            self.assertEqual(silent["prompts_run"], 20)
+            self.assertEqual(silent_result["metrics"]["valid_pct"], 0.0)
+            self.assertLess(silent_result["metrics"]["score"], 1.0)
