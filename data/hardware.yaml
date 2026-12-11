@@ -33,14 +33,16 @@ tiers:
       fits: "16–36 GB Apple Silicon Macs (M1–M4)"
       does_not_fit: "8 GB laptops (Teaching Guide), NVIDIA laptops"
       details:
-        - label: "Host"
-          value: "Apple M4 Pro MacBook Pro (macOS 27.3)"
         - label: "GPU"
-          value: "Apple M4 Pro integrated GPU (Metal)"
-        - label: "CPU & RAM"
-          value: "14-core Apple M4 Pro · 24 GB unified (16–18 GB usable)"
-        - label: "Stack"
-          value: "mlx-lm, mlx-vlm 0.8.4, PyTorch MPS"
+          value: "Apple M4 Pro (20-core) · 16–18 GB usable · no FP8"
+        - label: "CPU"
+          value: "Apple M4 Pro (14 cores)"
+        - label: "RAM"
+          value: "24 GB unified"
+        - label: "OS"
+          value: "macOS 27.3"
+        - label: "Runtime"
+          value: "mlx-lm 0.32, mlx-vlm 0.8, PyTorch MPS"
     notes: >-
       State minimum recommended total RAM since macOS reserves part of unified
       memory. Windows/Linux laptops with discrete GPUs map to the Gaming PC
@@ -66,14 +68,16 @@ tiers:
       fits: "Desktops or laptops with a 12 GB NVIDIA GPU (RTX 3060 / 4070 / 5070)"
       does_not_fit: "8B+ unquantized or FP8 models, Apple Silicon"
       details:
-        - label: "Host"
-          value: "carte-gpu02 (Linux 7.0.0-48, Slurm)"
         - label: "GPU"
-          value: "NVIDIA GeForce RTX 3060 (12 GB VRAM, Ampere sm_86, no FP8)"
-        - label: "CPU & RAM"
-          value: "Intel Core i5-11400 (12 threads) · 14 GiB RAM"
-        - label: "Stack"
-          value: "NVIDIA 595.112.07 · vLLM 0.34 (--enforce-eager), transformers"
+          value: "NVIDIA RTX 3060 · 12 GB VRAM · no FP8"
+        - label: "CPU"
+          value: "Intel Core i5-11400 (6 cores)"
+        - label: "RAM"
+          value: "14 GB"
+        - label: "OS"
+          value: "Ubuntu 26.04.1 LTS (carte-gpu02)"
+        - label: "Runtime"
+          value: "vLLM 0.34, transformers"
     notes: >-
       Tested via Slurm on carte-gpu02. Also covers Windows/Linux laptops and
       workstations with 12 GB discrete NVIDIA GPUs.
@@ -98,14 +102,16 @@ tiers:
       fits: "Lab servers with a 48 GB NVIDIA GPU (RTX PRO 5000, L40S, A6000)"
       does_not_fit: "70B+ models or multi-GPU runs"
       details:
-        - label: "Host"
-          value: "carte-gpu01 (Linux 7.0.0-48, Slurm)"
         - label: "GPU"
-          value: "NVIDIA RTX PRO 5000 Blackwell (48 GB VRAM, sm_120, native FP8)"
-        - label: "CPU & RAM"
-          value: "Intel Core Ultra 9 285K (24 cores) · 122 GiB RAM"
-        - label: "Stack"
-          value: "NVIDIA 595.112.07 · vLLM 0.34 (FP8 weights & KV), transformers"
+          value: "NVIDIA RTX PRO 5000 Blackwell · 48 GB VRAM · native FP8"
+        - label: "CPU"
+          value: "Intel Core Ultra 9 285K (24 cores)"
+        - label: "RAM"
+          value: "122 GB"
+        - label: "OS"
+          value: "Ubuntu 26.04.1 LTS (carte-gpu01)"
+        - label: "Runtime"
+          value: "vLLM 0.34, transformers"
     notes: >-
       Tested via Slurm on carte-gpu01. Useful for local prototyping or
       restricted data that cannot leave U of T hardware.
@@ -140,14 +146,16 @@ tiers:
       fits: "Single 80 GB H100 on Alliance HPC (Nibi, Fir, Rorqual, Trillium)"
       does_not_fit: "Interactive chat or jobs needing compute-node internet"
       details:
-        - label: "Host"
-          value: "Alliance Nibi (Waterloo, --gpus-per-node=h100:1)"
         - label: "GPU"
-          value: "NVIDIA H100 SXM (80 GB HBM3, Hopper sm_90, native FP8)"
-        - label: "CPU & RAM"
-          value: "12–16 CPUs · 96–128 GB RAM per job"
-        - label: "Stack"
-          value: "StdEnv/2023 · Apptainer / vLLM · HF_HUB_OFFLINE=1"
+          value: "NVIDIA H100 SXM · 80 GB VRAM · native FP8"
+        - label: "CPU"
+          value: "12–16 allocated cores per job"
+        - label: "RAM"
+          value: "96–128 GB allocated per job"
+        - label: "OS"
+          value: "Alliance Linux · Nibi (Waterloo)"
+        - label: "Runtime"
+          value: "vLLM (Apptainer), transformers"
     notes: >-
       Smoke-tested on Nibi using --gpus-per-node=h100:1 with weights prefetched
       to $SCRATCH/hf on a login node and HF_HUB_OFFLINE=1 on compute nodes so
