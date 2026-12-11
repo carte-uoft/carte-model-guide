@@ -6,19 +6,17 @@
 
 schema_version: 1
 last_checked: "2026-12-10"
-target_hardware: "8 GB RAM laptop (CPU-only, Windows / macOS / Linux)"
+target_hardware: "8 GB RAM laptop (CPU-only)"
 summary: >-
   One standardized local model per task that every student in a class can run on
-  an 8 GB CPU-only laptop without a GPU, API keys, or gated model logins. Kept
-  separate from the main research matrix because accuracy is lower and workloads
-  are sized for classroom assignments rather than 10k-item research batches.
+  an 8 GB CPU-only laptop with zero GPU, API keys, or gated logins.
 
 instructor_tips:
-  - "Pre-specify exact model IDs and batch_size=8 in starter notebooks so 8 GB Windows laptops stay under 4 GB of RAM with a browser and VS Code open."
-  - "Force float32 on CPU for PyTorch encoders (Granite R2, ModernBERT); several 2026 checkpoints default to bfloat16, which runs 5–10x slower on laptop CPUs."
-  - "Avoid gated Hugging Face repositories (such as EmbeddingGemma) and packages requiring xformers or system binaries (poppler) in large undergraduate courses."
-  - "Keep generative assignment sets small (20–50 abstracts or 10–20 PDF pages) so students on older dual-core laptops finish comfortably inside a 50-minute lab."
-  - "If a course already uses Ollama and prioritizes classification over nested JSON extraction, swap qwen3.5:2b for gemma4:e2b (71.1% vs 55.1% on BioRxiv-10) with num_ctx capped at 4096."
+  - "Set batch_size=8 in starter notebooks so 8 GB Windows laptops stay under 4 GB RAM."
+  - "Pass dtype=torch.float32 on CPU for Granite R2 and ModernBERT (default bfloat16 is 5–10x slower on laptop CPUs)."
+  - "Avoid gated Hugging Face repos (EmbeddingGemma) and packages requiring xformers or system binaries (poppler)."
+  - "Keep generative labs to 20–50 abstracts or 10–20 PDF pages so slower laptops finish in one session."
+  - "If the course already uses Ollama and focuses on classification over nested JSON, swap qwen3.5:2b for gemma4:e2b (71.1% vs 55.1%) with num_ctx=4096."
 
 picks:
   - task: embeddings
