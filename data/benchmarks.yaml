@@ -21,6 +21,13 @@ tasks:
       score: 0.898
       score_display: '0.90'
       cost_or_time: $1.00
+    - model_name: Voyage 4 Large
+      model_id: voyage-4-large
+      tier: frontier_api
+      is_pick: false
+      score: 0.815
+      score_display: '0.82'
+      cost_or_time: $0.60
     - model_name: Qwen3-Embedding-8B
       model_id: Qwen/Qwen3-Embedding-8B
       tier: workstation
@@ -43,6 +50,13 @@ tasks:
       score: 0.782
       score_display: '0.78'
       cost_or_time: $0.65
+    - model_name: Voyage 4
+      model_id: voyage-4
+      tier: budget_api
+      is_pick: false
+      score: 0.769
+      score_display: '0.77'
+      cost_or_time: $0.30
     - model_name: Harrier-OSS v1 0.6B
       model_id: microsoft/harrier-oss-v1-0.6b
       tier: desktop_gpu
@@ -67,10 +81,17 @@ tasks:
       score_display: '0.74'
       cost_or_time: 2.6 min
       note: CPU-only
+    - model_name: Voyage 4 Lite
+      model_id: voyage-4-lite
+      tier: budget_api
+      is_pick: true
+      score: 0.739
+      score_display: '0.74'
+      cost_or_time: $0.10
     - model_name: OpenAI text-embedding-3-small
       model_id: text-embedding-3-small
       tier: budget_api
-      is_pick: true
+      is_pick: false
       score: 0.724
       score_display: '0.72'
       cost_or_time: $0.10
@@ -82,6 +103,13 @@ tasks:
     scale_max: 1.0
     description: 500 queries × 500 arXiv figures.
     rows:
+    - model_name: Voyage Multimodal 3.5
+      model_id: voyage-multimodal-3.5
+      tier: frontier_api
+      is_pick: true
+      score: 0.893
+      score_display: '0.89'
+      cost_or_time: $3.92
     - model_name: Qwen3-VL-Embedding-8B
       model_id: Qwen/Qwen3-VL-Embedding-8B
       tier: workstation
@@ -104,7 +132,6 @@ tasks:
       score: 0.813
       score_display: '0.81'
       cost_or_time: $1.20
-      note: Also Frontier API pick
     - model_name: Mistral Multimodal Embed 1B
       model_id: mistralai/Mistral-Multimodal-Embed-1B
       tier: laptop

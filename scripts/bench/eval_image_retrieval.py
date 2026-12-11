@@ -263,6 +263,52 @@ def run_gemini(
     return np.array(img_vecs, dtype=np.float32), np.array(q_vecs, dtype=np.float32), 0.0, img_sec, q_sec, extra
 
 
+VOYAGE_MM_URL = "https://ai.mongodb.com/v1/multimodalembeddings"
+VOYAGE_PIXEL_PRICE_PER_B = 0.60  # USD per billion pixels, voyage-multimodal-3.5
+
+
+def run_voyage(
+    model: str,
+    image_paths: list[Path],
+    query_texts: list[str],
+    batch_size: int,
+    api_key: str | None = None,
+    post=None,
+) -> tuple[np.ndarray, np.ndarray, float, float, float, dict[str, Any]]:
+    api_key = api_key or os.environ.get("VOYAGE_API_KEY")
+    if not api_key:
+        raise RuntimeError("Missing VOYAGE_API_KEY in environment")
+    post = post or _http_post_json
+    headers = {"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"}
+    pixels = 0
+
+    def embed(inputs: list[list[dict[str, str]]], input_type: str, bs: int) -> np.ndarray:
+        nonlocal pixels
+        vecs: list[list[float]] = []
+        for start in range(0, len(inputs), bs):
+            chunk = [{"content": c} for c in inputs[start : start + bs]]
+            resp = post(VOYAGE_MM_URL, {"model": model, "inputs": chunk, "input_type": input_type}, headers)
+            vecs.extend(d["embedding"] for d in sorted(resp["data"], key=lambda d: d["index"]))
+            pixels += int(resp.get("usage", {}).get("image_pixels") or 0)
+        return np.array(vecs, dtype=np.float32)
+
+    t0 = time.perf_counter()
+    img_inputs = []
+    for p in image_paths:
+        mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
+        b64 = base64.b64encode(p.read_bytes()).decode("ascii")
+        img_inputs.append([{"type": "image_base64", "image_base64": f"data:{mime};base64,{b64}"}])
+    img_vecs = embed(img_inputs, "document", min(batch_size, 16))
+    img_sec = time.perf_counter() - t0
+
+    t1 = time.perf_counter()
+    q_vecs = embed([[{"type": "text", "text": q}] for q in query_texts], "query", min(batch_size, 64))
+    q_sec = time.perf_counter() - t1
+
+    extra = {"api_image_pixels": pixels, "api_pixel_price_per_b_usd": VOYAGE_PIXEL_PRICE_PER_B}
+    return img_vecs, q_vecs, 0.0, img_sec, q_sec, extra
+
+
 def run_sentence_transformers(
     model_id: str,
     image_paths: list[Path],
@@ -533,7 +579,7 @@ def run_vllm_mm_embed(
 def main() -> None:
     p = argparse.ArgumentParser(description="Evaluate multimodal/image embedding models on ViDoRe ArXivQA.")
     p.add_argument("--prepare-only", action="store_true", help="Download and cache dataset locally, then exit.")
-    p.add_argument("--backend", choices=["sentence_transformers", "siglip", "qwen3_vl_emb", "vllm", "gemini"])
+    p.add_argument("--backend", choices=["sentence_transformers", "siglip", "qwen3_vl_emb", "vllm", "gemini", "voyage"])
     p.add_argument("--model", help="HF repo, local path, or API model ID")
     p.add_argument("--tier", default="unknown")
     p.add_argument("--out", help="Output JSON summary path")
@@ -577,6 +623,10 @@ def main() -> None:
         img_vecs, q_vecs, load_sec, img_sec, q_sec, extra = run_gemini(
             args.model, image_paths, query_texts, args.output_dim or None, args.batch_size
         )
+    elif args.backend == "voyage":
+        img_vecs, q_vecs, load_sec, img_sec, q_sec, extra = run_voyage(
+            args.model, image_paths, query_texts, args.batch_size
+        )
     elif args.backend == "sentence_transformers":
         img_vecs, q_vecs, load_sec, img_sec, q_sec, extra = run_sentence_transformers(
             args.model, image_paths, query_texts, args.batch_size, args.query_prompt or None
@@ -607,6 +657,10 @@ def main() -> None:
     cost_human = None
     if args.backend == "gemini":
         api_cost_usd = round(REF_IMAGES * extra["api_image_price_usd"], 2)
+        cost_human = fmt_usd(api_cost_usd)
+    elif args.backend == "voyage" and extra["api_image_pixels"]:
+        px_per_img = extra["api_image_pixels"] / len(image_paths)
+        api_cost_usd = round(REF_IMAGES * px_per_img * extra["api_pixel_price_per_b_usd"] / 1e9, 2)
         cost_human = fmt_usd(api_cost_usd)
 
     result = {

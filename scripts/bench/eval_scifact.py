@@ -90,6 +90,56 @@ def prepare_cache(cache_path: Path) -> None:
     )
 
 
+VOYAGE_BASE_URL = "https://ai.mongodb.com/v1"
+# Per-request total-token caps from the Atlas Embedding API reference.
+VOYAGE_REQUEST_TOKEN_CAPS = {
+    "voyage-4-lite": 1_000_000,
+    "voyage-3.5-lite": 1_000_000,
+    "voyage-4": 320_000,
+    "voyage-3.5": 320_000,
+    "voyage-code-4": 320_000,
+}
+
+
+def voyage_max_tokens(model: str) -> int:
+    return VOYAGE_REQUEST_TOKEN_CAPS.get(model, 120_000)
+
+
+def voyage_chunks(texts: list[str], max_tokens: int, max_items: int = 1000):
+    """Split texts into requests under the item cap and half the token cap (approx_tokens undercounts)."""
+    budget = max_tokens // 2
+    chunk: list[str] = []
+    used = 0
+    for t in texts:
+        n = approx_tokens(t)
+        if chunk and (len(chunk) >= max_items or used + n > budget):
+            yield chunk
+            chunk, used = [], 0
+        chunk.append(t)
+        used += n
+    if chunk:
+        yield chunk
+
+
+def voyage_embed(
+    model: str,
+    texts: list[str],
+    input_type: str,
+    api_key: str,
+    post=http_post_json,
+    max_items: int = 1000,
+) -> tuple[np.ndarray, int]:
+    headers = {"Authorization": f"Bearer {api_key}"}
+    vecs: list[list[float]] = []
+    tokens = 0
+    for chunk in voyage_chunks(texts, voyage_max_tokens(model), max_items):
+        payload = {"model": model, "input": chunk, "input_type": input_type}
+        resp = post(f"{VOYAGE_BASE_URL}/embeddings", payload, headers)
+        vecs.extend(d["embedding"] for d in sorted(resp["data"], key=lambda d: d["index"]))
+        tokens += int(resp.get("usage", {}).get("total_tokens") or 0)
+    return np.asarray(vecs, dtype=np.float32), tokens
+
+
 def embed_texts(
     args: argparse.Namespace, corpus_texts: list[str], query_texts: list[str]
 ) -> tuple[np.ndarray, np.ndarray, float, float, int]:
@@ -213,6 +263,17 @@ def embed_texts(
         inf_sec = time.perf_counter() - t0
         return c_vecs, q_vecs, load_sec, inf_sec, all_est_tokens
 
+    if args.backend == "voyage":
+        api_key = os.environ.get(args.api_key_env or "VOYAGE_API_KEY", "")
+        if not api_key:
+            raise RuntimeError("Set VOYAGE_API_KEY before running voyage backend")
+        t0 = time.perf_counter()
+        # input_type adds Voyage's own retrieval prompts, so queries are sent unprefixed.
+        c_vecs, c_tok = voyage_embed(args.model, corpus_texts, "document", api_key)
+        q_vecs, q_tok = voyage_embed(args.model, query_texts, "query", api_key)
+        inf_sec = time.perf_counter() - t0
+        return c_vecs, q_vecs, 0.0, inf_sec, (c_tok + q_tok) or all_est_tokens
+
     raise ValueError(f"Unsupported backend: {args.backend}")
 
 
@@ -268,7 +329,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="BEIR SciFact unsaturated retrieval benchmark.")
     parser.add_argument("--prepare", action="store_true", help="Download and build scifact.json.gz cache.")
     parser.add_argument("--cache", default=str(DEFAULT_CACHE), help="Path to scifact.json.gz cache.")
-    parser.add_argument("--backend", choices=["vllm", "sentence_transformers", "openai", "gemini"])
+    parser.add_argument("--backend", choices=["vllm", "sentence_transformers", "openai", "gemini", "voyage"])
     parser.add_argument("--model", default=None)
     parser.add_argument("--tier", default=None)
     parser.add_argument("--output", default=None)

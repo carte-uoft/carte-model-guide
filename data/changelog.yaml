@@ -3,6 +3,16 @@
 schema_version: 1
 
 entries:
+  - date: "2026-12-11"
+    title: "Voyage embeddings added"
+    scope: "Embeddings · Image embeddings"
+    summary: >-
+      Benchmarked Voyage 4 Large, Voyage 4, Voyage 4 Lite, and Voyage
+      Multimodal 3.5. Voyage 4 Lite replaces OpenAI text-embedding-3-small as
+      the Budget API embeddings pick (statistically tied on SciFact at the same
+      price, with 200M free tokens). Voyage Multimodal 3.5 becomes the Frontier
+      API image embeddings pick, and Voyage 4 Large replaces OpenAI
+      text-embedding-3-large as the Frontier API embeddings runner-up.
   - date: "2026-12-10"
     title: "Initial release"
     scope: "7 tasks · 5 of 6 tiers + Teaching Guide"
