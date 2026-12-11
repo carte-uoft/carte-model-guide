@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -365,3 +366,164 @@ class JudgementBenchTest(unittest.TestCase):
             self.assertEqual(silent["prompts_run"], 20)
             self.assertEqual(silent_result["metrics"]["valid_pct"], 0.0)
             self.assertLess(silent_result["metrics"]["score"], 1.0)
+
+
+class ApiBatchTest(unittest.TestCase):
+    """--batch for openai/anthropic/gemini: submit, poll, map results, leave failures unrecorded, resume."""
+
+    def setUp(self) -> None:
+        import argparse
+
+        import eval_judgement as ej
+
+        self.ej = ej
+        self.tmp = tempfile.TemporaryDirectory()
+        self.rows = [{"variant": "v", "instance_id": str(i), "metric": "m", "prompt": f"p{i}"} for i in range(3)]
+        self.args = argparse.Namespace(
+            out=str(Path(self.tmp.name) / "run.json"), max_tokens=16, reasoning_effort="low", service_tier="",
+            anthropic_thinking="disabled", effort="low", gemini_thinking_budget=0, batch_poll=0,
+            base_url="", api_key_env="OPENAI_API_KEY", disable_thinking=False,
+        )
+        self.saved = {k: getattr(ej, k) for k in ("_http_post_json", "_http_get", "_http_upload")}
+        self.env = {k: os.environ.get(k) for k in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY")}
+        for k in self.env:
+            os.environ[k] = "test-key"
+
+    def tearDown(self) -> None:
+        for k, v in self.saved.items():
+            setattr(self.ej, k, v)
+        for k, v in self.env.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+        self.tmp.cleanup()
+
+    def _install(self, post, get, upload=None) -> list[str]:
+        calls: list[str] = []
+
+        def p(url, payload, headers, timeout=120):
+            calls.append("POST " + url)
+            return post(url, payload)
+
+        def g(url, headers):
+            calls.append("GET " + url)
+            return get(url)
+
+        def u(url, filename, data, fields, headers):
+            calls.append("UPLOAD " + url)
+            return upload(data, fields)
+
+        self.ej._http_post_json, self.ej._http_get, self.ej._http_upload = p, g, u
+        return calls
+
+    def _run(self, backend: str) -> dict[str, str]:
+        got: dict[str, str] = {}
+        rec = lambda key, text, tin, tout, tr: got.__setitem__(key, (text, tin, tout, tr))
+        self.extra = self.ej.run_batch(backend, "m-1", self.rows, rec, self.args)
+        return got
+
+    def test_anthropic_batch(self) -> None:
+        submitted: dict = {}
+        polls = iter(["in_progress", "ended"])
+
+        def post(url, payload):
+            submitted.update(payload)
+            return {"id": "msgbatch_1"}
+
+        def get(url):
+            if url.endswith("/msgbatch_1"):
+                return json.dumps({"processing_status": next(polls), "results_url": "https://r/1"}).encode()
+            ids = [q["custom_id"] for q in submitted["requests"]]
+            lines = [{"custom_id": ids[0], "result": {"type": "succeeded", "message": {
+                "content": [{"type": "thinking", "thinking": ""}, {"type": "text", "text": "Yes"}],
+                "usage": {"input_tokens": 10, "output_tokens": 3}}}},
+                     {"custom_id": ids[1], "result": {"type": "errored", "error": {"type": "x"}}},
+                     {"custom_id": ids[2], "result": {"type": "succeeded", "message": {
+                         "content": [{"type": "text", "text": "4"}], "usage": {"input_tokens": 9, "output_tokens": 1}}}}]
+            return "\n".join(json.dumps(x) for x in lines).encode()
+
+        self._install(post, get)
+        got = self._run("anthropic")
+        params = submitted["requests"][0]["params"]
+        self.assertEqual(params["thinking"], {"type": "disabled"})
+        self.assertEqual(params["output_config"], {"effort": "low"})
+        self.assertEqual(len(submitted["requests"]), 3)
+        self.assertEqual(got, {"v|0|m": ("Yes", 10, 3, 0), "v|2|m": ("4", 9, 1, 0)})
+        self.assertEqual(self.extra["errors"], 1)
+        self.assertFalse(Path(self.args.out).with_suffix(".batch.json").exists())
+
+    def test_openai_batch(self) -> None:
+        uploaded: list = []
+        polls = iter([{"status": "in_progress"}, {"status": "completed", "output_file_id": "file-out"}])
+
+        def upload(data, fields):
+            uploaded.extend(json.loads(line) for line in data.decode().splitlines())
+            self.assertEqual(fields, {"purpose": "batch"})
+            return {"id": "file-in"}
+
+        def post(url, payload):
+            self.assertEqual(payload["input_file_id"], "file-in")
+            self.assertEqual(payload["endpoint"], "/v1/chat/completions")
+            return {"id": "batch_1"}
+
+        def get(url):
+            if url.endswith("/batches/batch_1"):
+                return json.dumps(next(polls)).encode()
+            ids = [q["custom_id"] for q in uploaded]
+            ok = lambda t: {"status_code": 200, "body": {"choices": [{"message": {"content": t}}], "usage": {
+                "prompt_tokens": 7, "completion_tokens": 5, "completion_tokens_details": {"reasoning_tokens": 2}}}}
+            lines = [{"custom_id": ids[0], "response": ok("No")}, {"custom_id": ids[1], "response": ok("2")},
+                     {"custom_id": ids[2], "response": {"status_code": 400, "body": {}}, "error": None}]
+            return "\n".join(json.dumps(x) for x in lines).encode()
+
+        calls = self._install(post, get, upload)
+        got = self._run("openai")
+        self.assertEqual(uploaded[0]["url"], "/v1/chat/completions")
+        self.assertEqual(uploaded[0]["body"]["reasoning_effort"], "low")
+        self.assertEqual(uploaded[0]["body"]["max_completion_tokens"], 16)
+        self.assertEqual(got, {"v|0|m": ("No", 7, 3, 2), "v|1|m": ("2", 7, 3, 2)})
+        self.assertEqual(self.extra["errors"], 1)
+        self.assertTrue(any(c.startswith("UPLOAD") for c in calls))
+
+    def test_gemini_batch_and_resume_from_saved_id(self) -> None:
+        state = Path(self.args.out).with_suffix(".batch.json")
+        keys = [self.ej.row_key(r) for r in self.rows]
+        state.write_text(json.dumps({"backend": "gemini", "model": "m-1", "batch_id": "batches/7",
+                                     "ids": {f"r{i}": k for i, k in enumerate(keys)}}))
+
+        def post(url, payload):
+            raise AssertionError("must not resubmit when a batch id is saved")
+
+        def get(url):
+            item = lambda i, t: {"metadata": {"key": f"r{i}"}, "response": {
+                "candidates": [{"content": {"parts": [{"text": "x", "thought": True}, {"text": t}]}}],
+                "usageMetadata": {"promptTokenCount": 5, "candidatesTokenCount": 1, "thoughtsTokenCount": 4}}}
+            return json.dumps({"name": "batches/7", "metadata": {"state": "BATCH_STATE_SUCCEEDED"}, "done": True,
+                               "response": {"inlinedResponses": {"inlinedResponses": [
+                                   item(0, "Yes"), item(1, "No"), {"metadata": {"key": "r2"}, "error": {"code": 500}}]}}}).encode()
+
+        self._install(post, get)
+        got = self._run("gemini")
+        self.assertEqual(got, {"v|0|m": ("Yes", 5, 1, 4), "v|1|m": ("No", 5, 1, 4)})
+        self.assertEqual(self.extra["errors"], 1)
+        self.assertFalse(state.exists())
+
+    def test_gemini_submit_request_shape(self) -> None:
+        sent: dict = {}
+
+        def post(url, payload):
+            sent["url"] = url
+            sent.update(payload)
+            return {"name": "batches/9"}
+
+        def get(url):
+            return json.dumps({"name": "batches/9", "metadata": {"state": "BATCH_STATE_FAILED"}, "done": True}).encode()
+
+        self._install(post, get)
+        with self.assertRaises(RuntimeError):
+            self._run("gemini")
+        self.assertTrue(sent["url"].endswith("/models/m-1:batchGenerateContent"))
+        reqs = sent["batch"]["input_config"]["requests"]["requests"]
+        self.assertEqual(reqs[0]["request"]["generationConfig"]["thinkingConfig"], {"thinkingBudget": 0})
+        self.assertEqual({q["metadata"]["key"] for q in reqs}, {"r0", "r1", "r2"})

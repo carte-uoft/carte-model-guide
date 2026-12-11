@@ -27,6 +27,9 @@ import os
 import sys
 import threading
 import time
+import urllib.error
+import urllib.request
+import uuid
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -197,13 +200,7 @@ def _threaded(
     return errors
 
 
-def run_openai(
-    model: str,
-    rows: list[dict[str, Any]],
-    record: Record,
-    args: argparse.Namespace,
-    **_: Any,
-) -> dict[str, Any]:
+def _openai_target(args: argparse.Namespace) -> tuple[str, dict[str, str], bool]:
     base = (
         args.base_url
         or os.environ.get("OPENAI_BASE_URL")
@@ -214,36 +211,127 @@ def run_openai(
     )
     if not api_key:
         raise RuntimeError(f"Missing {args.api_key_env}")
-    url = f"{base}/chat/completions"
-    headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
-    official = "api.openai.com" in base
+    return base, {"Authorization": f"Bearer {api_key}"}, "api.openai.com" in base
+
+
+def openai_request(
+    r: dict[str, Any], model: str, args: argparse.Namespace, official: bool
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": [{"role": "user", "content": r["prompt"]}],
+    }
+    payload["max_completion_tokens" if official else "max_tokens"] = args.max_tokens
+    if not official:
+        payload["temperature"] = 0.0
+        if args.disable_thinking:
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
+    if args.reasoning_effort:
+        payload["reasoning_effort"] = args.reasoning_effort
+    if args.service_tier:
+        payload["service_tier"] = args.service_tier
+    return payload
+
+
+def openai_parse(resp: dict[str, Any]) -> tuple[str, int, int, int]:
+    text = resp["choices"][0]["message"].get("content") or ""
+    u = resp.get("usage", {})
+    r_t = int(
+        (u.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0
+    )
+    return (
+        text,
+        int(u.get("prompt_tokens", 0)),
+        max(0, int(u.get("completion_tokens", 0)) - r_t),
+        r_t,
+    )
+
+
+def _anthropic_headers() -> dict[str, str]:
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        raise RuntimeError("Missing ANTHROPIC_API_KEY")
+    return {"x-api-key": api_key, "anthropic-version": "2023-06-01"}
+
+
+def anthropic_request(
+    r: dict[str, Any], model: str, args: argparse.Namespace
+) -> dict[str, Any]:
+    payload: dict[str, Any] = {
+        "model": model,
+        "max_tokens": args.max_tokens,
+        "messages": [{"role": "user", "content": r["prompt"]}],
+    }
+    # Haiku 5.5 thinks by default with hidden thinking text, which eats a small max_tokens budget.
+    # Haiku 5.5 accepts "disabled" (effort high or below); Sonnet 5.5 needs "between_tools";
+    # Opus 5.5 cannot disable thinking, so use --effort low and a larger --max-tokens there.
+    if args.anthropic_thinking:
+        payload["thinking"] = {"type": args.anthropic_thinking}
+    if args.effort:
+        payload["output_config"] = {"effort": args.effort}
+    return payload
+
+
+def anthropic_parse(resp: dict[str, Any]) -> tuple[str, int, int, int]:
+    text = "".join(
+        b.get("text", "") for b in resp.get("content", []) if b.get("type") == "text"
+    )
+    u = resp.get("usage", {})
+    return text, int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0)), 0
+
+
+def _gemini_headers() -> dict[str, str]:
+    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not api_key:
+        raise RuntimeError("Missing GEMINI_API_KEY")
+    return {"x-goog-api-key": api_key}
+
+
+def gemini_request(r: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+    gen: dict[str, Any] = {"maxOutputTokens": args.max_tokens}
+    if args.gemini_thinking_budget is not None:
+        gen["thinkingConfig"] = {"thinkingBudget": args.gemini_thinking_budget}
+    return {
+        "contents": [{"role": "user", "parts": [{"text": r["prompt"]}]}],
+        "generationConfig": gen,
+    }
+
+
+def gemini_parse(resp: dict[str, Any]) -> tuple[str, int, int, int]:
+    cands = resp.get("candidates", [])
+    parts = cands[0].get("content", {}).get("parts", []) if cands else []
+    text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
+    um = resp.get("usageMetadata", {})
+    return (
+        text,
+        int(um.get("promptTokenCount", 0)),
+        int(um.get("candidatesTokenCount", 0)),
+        int(um.get("thoughtsTokenCount", 0)),
+    )
+
+
+GEMINI_BASE = "https://generativelanguage.googleapis.com/v1beta"
+
+
+def run_openai(
+    model: str,
+    rows: list[dict[str, Any]],
+    record: Record,
+    args: argparse.Namespace,
+    **_: Any,
+) -> dict[str, Any]:
+    if getattr(args, "batch", False):
+        return run_batch("openai", model, rows, record, args)
+    base, headers, official = _openai_target(args)
+    headers = {**headers, "Content-Type": "application/json"}
 
     def one(r: dict[str, Any]) -> tuple[str, int, int, int]:
-        payload: dict[str, Any] = {
-            "model": model,
-            "messages": [{"role": "user", "content": r["prompt"]}],
-        }
-        payload["max_completion_tokens" if official else "max_tokens"] = args.max_tokens
-        if not official:
-            payload["temperature"] = 0.0
-            if args.disable_thinking:
-                payload["chat_template_kwargs"] = {"enable_thinking": False}
-        if args.reasoning_effort:
-            payload["reasoning_effort"] = args.reasoning_effort
-        if args.service_tier:
-            payload["service_tier"] = args.service_tier
-        resp = _http_post_json(url, payload, headers)
-        text = resp["choices"][0]["message"].get("content") or ""
-        u = resp.get("usage", {})
-        r_t = int(
-            (u.get("completion_tokens_details") or {}).get("reasoning_tokens", 0) or 0
+        resp = _http_post_json(
+            f"{base}/chat/completions",
+            openai_request(r, model, args, official),
+            headers,
         )
-        return (
-            text,
-            int(u.get("prompt_tokens", 0)),
-            max(0, int(u.get("completion_tokens", 0)) - r_t),
-            r_t,
-        )
+        return openai_parse(resp)
 
     return {"errors": _threaded(rows, one, record, args.workers)}
 
@@ -255,37 +343,17 @@ def run_anthropic(
     args: argparse.Namespace,
     **_: Any,
 ) -> dict[str, Any]:
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        raise RuntimeError("Missing ANTHROPIC_API_KEY")
-    url = "https://api.anthropic.com/v1/messages"
-    headers = {
-        "x-api-key": api_key,
-        "anthropic-version": "2023-06-01",
-        "Content-Type": "application/json",
-    }
+    if getattr(args, "batch", False):
+        return run_batch("anthropic", model, rows, record, args)
+    headers = {**_anthropic_headers(), "Content-Type": "application/json"}
 
     def one(r: dict[str, Any]) -> tuple[str, int, int, int]:
-        payload: dict[str, Any] = {
-            "model": model,
-            "max_tokens": args.max_tokens,
-            "messages": [{"role": "user", "content": r["prompt"]}],
-        }
-        # Haiku 5.5 thinks by default with hidden thinking text, which eats a small max_tokens budget.
-        # Haiku 5.5 accepts "disabled" (effort high or below); Sonnet 5.5 needs "between_tools";
-        # Opus 5.5 cannot disable thinking, so use --effort low and a larger --max-tokens there.
-        if args.anthropic_thinking:
-            payload["thinking"] = {"type": args.anthropic_thinking}
-        if args.effort:
-            payload["output_config"] = {"effort": args.effort}
-        resp = _http_post_json(url, payload, headers)
-        text = "".join(
-            b.get("text", "")
-            for b in resp.get("content", [])
-            if b.get("type") == "text"
+        resp = _http_post_json(
+            "https://api.anthropic.com/v1/messages",
+            anthropic_request(r, model, args),
+            headers,
         )
-        u = resp.get("usage", {})
-        return text, int(u.get("input_tokens", 0)), int(u.get("output_tokens", 0)), 0
+        return anthropic_parse(resp)
 
     return {"errors": _threaded(rows, one, record, args.workers)}
 
@@ -297,33 +365,271 @@ def run_gemini(
     args: argparse.Namespace,
     **_: Any,
 ) -> dict[str, Any]:
-    api_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
-    if not api_key:
-        raise RuntimeError("Missing GEMINI_API_KEY")
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-    headers = {"Content-Type": "application/json", "x-goog-api-key": api_key}
+    if getattr(args, "batch", False):
+        return run_batch("gemini", model, rows, record, args)
+    headers = {**_gemini_headers(), "Content-Type": "application/json"}
+    url = f"{GEMINI_BASE}/models/{model}:generateContent"
 
     def one(r: dict[str, Any]) -> tuple[str, int, int, int]:
-        gen: dict[str, Any] = {"maxOutputTokens": args.max_tokens}
-        if args.gemini_thinking_budget is not None:
-            gen["thinkingConfig"] = {"thinkingBudget": args.gemini_thinking_budget}
-        payload = {
-            "contents": [{"role": "user", "parts": [{"text": r["prompt"]}]}],
-            "generationConfig": gen,
-        }
-        resp = _http_post_json(url, payload, headers)
-        cands = resp.get("candidates", [])
-        parts = cands[0].get("content", {}).get("parts", []) if cands else []
-        text = "".join(p.get("text", "") for p in parts if not p.get("thought"))
-        um = resp.get("usageMetadata", {})
-        return (
-            text,
-            int(um.get("promptTokenCount", 0)),
-            int(um.get("candidatesTokenCount", 0)),
-            int(um.get("thoughtsTokenCount", 0)),
-        )
+        return gemini_parse(_http_post_json(url, gemini_request(r, args), headers))
 
     return {"errors": _threaded(rows, one, record, args.workers)}
+
+
+# ---------------------------------------------------------------- batch (50% off) mode
+
+
+def _http_get(url: str, headers: dict[str, str]) -> bytes:
+    """GET with retries on transient errors; returns the raw body."""
+    last: Exception | None = None
+    for attempt in range(6):
+        try:
+            with urllib.request.urlopen(
+                urllib.request.Request(url, headers=headers), timeout=300
+            ) as resp:
+                return resp.read()
+        except urllib.error.HTTPError as e:
+            last = RuntimeError(
+                f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:400]}"
+            )
+            if e.code not in (429, 500, 502, 503, 504):
+                raise last from e
+        except OSError as e:
+            last = e
+        time.sleep(min(45, 2**attempt))
+    raise last or RuntimeError("GET failed")
+
+
+def _http_upload(
+    url: str,
+    filename: str,
+    data: bytes,
+    fields: dict[str, str],
+    headers: dict[str, str],
+) -> dict[str, Any]:
+    """multipart/form-data POST of one file plus plain fields (OpenAI Files API)."""
+    boundary = uuid.uuid4().hex
+    parts = [
+        f'--{boundary}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n'.encode()
+        for k, v in fields.items()
+    ]
+    parts.append(
+        f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="{filename}"\r\n'
+        "Content-Type: application/jsonl\r\n\r\n".encode()
+        + data
+        + f"\r\n--{boundary}--\r\n".encode()
+    )
+    req = urllib.request.Request(
+        url,
+        data=b"".join(parts),
+        method="POST",
+        headers={
+            **headers,
+            "Content-Type": f"multipart/form-data; boundary={boundary}",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def _jsonl(raw: bytes) -> list[dict[str, Any]]:
+    return [
+        json.loads(line) for line in raw.decode("utf-8").splitlines() if line.strip()
+    ]
+
+
+def _batch_submit(
+    backend: str, model: str, reqs: dict[str, dict[str, Any]], args: argparse.Namespace
+) -> str:
+    if backend == "anthropic":
+        h = {**_anthropic_headers(), "Content-Type": "application/json"}
+        body = {
+            "requests": [
+                {"custom_id": cid, "params": anthropic_request(r, model, args)}
+                for cid, r in reqs.items()
+            ]
+        }
+        return _http_post_json(
+            "https://api.anthropic.com/v1/messages/batches", body, h
+        )["id"]
+    if backend == "openai":
+        base, h, _ = _openai_target(args)
+        lines = [
+            json.dumps(
+                {
+                    "custom_id": cid,
+                    "method": "POST",
+                    "url": "/v1/chat/completions",
+                    "body": openai_request(r, model, args, True),
+                }
+            )
+            for cid, r in reqs.items()
+        ]
+        f = _http_upload(
+            f"{base}/files",
+            "judgebench.jsonl",
+            "\n".join(lines).encode(),
+            {"purpose": "batch"},
+            h,
+        )
+        body = {
+            "input_file_id": f["id"],
+            "endpoint": "/v1/chat/completions",
+            "completion_window": "24h",
+        }
+        return _http_post_json(
+            f"{base}/batches", body, {**h, "Content-Type": "application/json"}
+        )["id"]
+    h = {**_gemini_headers(), "Content-Type": "application/json"}
+    body = {
+        "batch": {
+            "display_name": f"judgebench-{model}",
+            "input_config": {
+                "requests": {
+                    "requests": [
+                        {"request": gemini_request(r, args), "metadata": {"key": cid}}
+                        for cid, r in reqs.items()
+                    ]
+                }
+            },
+        }
+    }
+    return _http_post_json(
+        f"{GEMINI_BASE}/models/{model}:batchGenerateContent", body, h
+    )["name"]
+
+
+def _batch_poll(
+    backend: str, batch_id: str, args: argparse.Namespace
+) -> tuple[bool, dict[str, Any]]:
+    """Returns (finished, status object). Raises if the batch ended without results."""
+    if backend == "anthropic":
+        st = json.loads(
+            _http_get(
+                f"https://api.anthropic.com/v1/messages/batches/{batch_id}",
+                _anthropic_headers(),
+            )
+        )
+        return st.get("processing_status") == "ended", st
+    if backend == "openai":
+        base, h, _ = _openai_target(args)
+        st = json.loads(_http_get(f"{base}/batches/{batch_id}", h))
+        if st.get("status") in ("failed", "expired", "cancelled") and not st.get(
+            "output_file_id"
+        ):
+            raise RuntimeError(
+                f"OpenAI batch {batch_id} {st.get('status')}: {st.get('errors')}"
+            )
+        return st.get("status") in ("completed", "failed", "expired", "cancelled"), st
+    st = json.loads(_http_get(f"{GEMINI_BASE}/{batch_id}", _gemini_headers()))
+    state = str(st.get("state") or (st.get("metadata") or {}).get("state") or "")
+    if any(x in state for x in ("FAILED", "CANCELLED", "EXPIRED")):
+        raise RuntimeError(f"Gemini batch {batch_id} ended {state}: {st.get('error')}")
+    return bool(st.get("done")) or "SUCCEEDED" in state, st
+
+
+def _gemini_inlined(st: dict[str, Any]) -> list[dict[str, Any]]:
+    for holder in (
+        st.get("response") or {},
+        st.get("dest") or {},
+        (st.get("metadata") or {}).get("output") or {},
+    ):
+        inl = holder.get("inlinedResponses")
+        if isinstance(inl, dict):
+            inl = inl.get("inlinedResponses")
+        if isinstance(inl, list):
+            return inl
+    raise RuntimeError(
+        f"Gemini batch finished but no inlined responses found: keys {sorted(st)}"
+    )
+
+
+def _batch_results(
+    backend: str, st: dict[str, Any], args: argparse.Namespace
+) -> list[tuple[str, tuple[str, int, int, int] | None]]:
+    out: list[tuple[str, tuple[str, int, int, int] | None]] = []
+    if backend == "anthropic":
+        for x in _jsonl(_http_get(st["results_url"], _anthropic_headers())):
+            res = x.get("result") or {}
+            ok = res.get("type") == "succeeded"
+            out.append(
+                (x["custom_id"], anthropic_parse(res["message"]) if ok else None)
+            )
+    elif backend == "openai":
+        base, h, _ = _openai_target(args)
+        for fid in (st.get("output_file_id"), st.get("error_file_id")):
+            if not fid:
+                continue
+            for x in _jsonl(_http_get(f"{base}/files/{fid}/content", h)):
+                resp = x.get("response") or {}
+                ok = resp.get("status_code") == 200 and not x.get("error")
+                out.append((x["custom_id"], openai_parse(resp["body"]) if ok else None))
+    else:
+        for x in _gemini_inlined(st):
+            key = (x.get("metadata") or {}).get("key")
+            out.append(
+                (key, gemini_parse(x["response"]) if x.get("response") else None)
+            )
+    return out
+
+
+def run_batch(
+    backend: str,
+    model: str,
+    rows: list[dict[str, Any]],
+    record: Record,
+    args: argparse.Namespace,
+) -> dict[str, Any]:
+    """Submit all prompts as one discounted batch, poll until done, record results.
+
+    The batch id is saved beside the output so an interrupted run resumes polling instead of
+    paying twice; the state file is removed once results are recorded. Failed items are left
+    unrecorded, so a rerun submits only those.
+    """
+    state_path = Path(args.out).with_suffix(".batch.json")
+    by_key = {row_key(r): r for r in rows}
+    if state_path.exists():
+        state = json.loads(state_path.read_text("utf-8"))
+        if state.get("backend") != backend or state.get("model") != model:
+            raise SystemExit(
+                f"{state_path} belongs to {state.get('backend')}/{state.get('model')}"
+            )
+        print(f"[batch] resuming {state['batch_id']}", flush=True)
+    else:
+        ids = {f"r{i}": k for i, k in enumerate(by_key)}
+        batch_id = _batch_submit(
+            backend, model, {c: by_key[k] for c, k in ids.items()}, args
+        )
+        state = {"backend": backend, "model": model, "batch_id": batch_id, "ids": ids}
+        tmp = state_path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(state), "utf-8")
+        tmp.replace(state_path)
+        print(f"[batch] submitted {batch_id} ({len(ids)} requests)", flush=True)
+
+    while True:
+        done, st = _batch_poll(backend, state["batch_id"], args)
+        if done:
+            break
+        print(f"[batch] {state['batch_id']} still running", flush=True)
+        time.sleep(args.batch_poll)
+
+    errors, seen = 0, set()
+    for cid, parsed in _batch_results(backend, st, args):
+        key = state["ids"].get(cid)
+        if key is None:
+            continue
+        seen.add(key)
+        if parsed is None:
+            errors += 1
+        else:
+            record(key, *parsed)
+    errors += len(set(state["ids"].values()) - seen)
+    state_path.unlink()
+    print(
+        f"[batch] {state['batch_id']}: {len(state['ids']) - errors} recorded, {errors} failed",
+        flush=True,
+    )
+    return {"errors": errors, "batch_id": state["batch_id"]}
 
 
 BACKENDS = {
@@ -416,6 +722,14 @@ def main() -> None:
         help="Judge only the first N prompts of each dataset variant (smoke tests)",
     )
     p.add_argument("--max-tokens", type=int, default=16)
+    p.add_argument(
+        "--batch",
+        action="store_true",
+        help="openai/anthropic/gemini: submit as one discounted (50%% off) batch and wait",
+    )
+    p.add_argument(
+        "--batch-poll", type=int, default=60, help="seconds between batch status checks"
+    )
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--bootstrap", type=int, default=1000)
     p.add_argument(

@@ -96,6 +96,8 @@ LLM-as-a-judge agreement with human raters on a fixed sample of [JUDGE-BENCH](ht
    - **Claude models:** Claude Haiku 5.5 thinks by default, and its hidden thinking uses up the short answer budget, so pass `--anthropic-thinking disabled`.
      - Claude Sonnet 5.5 needs `between_tools` instead.
      - Claude Opus 5.5 can't turn thinking off. Use `--effort low` with a larger `--max-tokens`.
+   - **Always run paid API models with `--batch`.** It submits every prompt as one batch at 50% of standard prices (Anthropic Message Batches, OpenAI Batch, Gemini Batch) and waits for the results. Pass the batch prices to `--price-in`/`--price-out`. The batch ID is saved to `<out>.batch.json`, so if the script stops, rerunning the same command resumes waiting instead of submitting (and paying) again. Failed prompts are left out of the results, and a rerun sends only those.
+   - **Lowest thinking settings that work:** GPT-6.2 Sol and Astra accept no lower than `--reasoning-effort low`; Terra and Luna take `none`. Gemini 4 Neon and Hydrogen keep thinking even with `--gemini-thinking-budget 0`, and those thinking tokens are billed as output.
    - **Scoring:**
      - Cohen's κ for categorical datasets and Spearman's ρ for graded and continuous ones, each averaged over metrics within a variant and then over variants.
      - The headline score is ((mean κ + mean ρ) / 2) × 100, with a bootstrap 95% confidence interval.
