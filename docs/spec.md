@@ -22,8 +22,9 @@ The guide is structured as a grid of **tasks × hardware/API tiers**. Each cell 
 | Classification & labelling | Assign items to fixed categories | Recommended pick | v2 |
 | Document parsing | Turn PDFs, scans, tables, and figures into clean text/data | Recommended pick | v2 |
 | Image captioning | Describe images, charts, or diagrams | Side-by-side examples | v2 |
+| Judgement (LLM-as-a-judge) | Rate or label outputs the way human raters would | Recommended pick | v2 |
 
-**Deferred for later:** image embeddings, LLM-as-a-judge, transcription, synthetic data generation, fine-tuning picks, and domain-specific scientific models.
+**Deferred for later:** transcription, translation, reranking, synthetic data generation, fine-tuning picks, and domain-specific scientific models.
 
 ## Hardware and API tiers
 
@@ -67,6 +68,70 @@ This is an editorial guide, not a benchmark paper. Picks are chosen by a person 
 - **Show examples for subjective tasks:** Summarization and image captioning are hard to score reliably without human grading. Instead of inventing scores, show unedited outputs side by side on ~4–5 shared, openly licensed inputs (e.g., a dense paper, a long report, a chart, a technical diagram) alongside memory, speed, and cost so readers can judge fit for themselves. For v1, reuse the language models already tested for extraction to avoid extra work.
 - **Standard caveat:** Remind readers to test any pick on a small sample of their own data before scaling up.
 
+## Judgement task (LLM-as-a-judge)
+
+*Approved Dec 11, 2026. Not yet implemented.*
+
+Researchers increasingly use an LLM as a stand-in for human raters, whether to score summaries, label open-ended answers, or apply a qualitative codebook. The question that matters is whether the model agrees with people about as often as people agree with each other. Leaderboards built on model-vs-model or correctness comparisons don't answer that question, so we measure it ourselves.
+
+### Benchmark: JUDGE-BENCH, run by Carte
+
+- **Source:** [JUDGE-BENCH](https://github.com/dmg-illc/JUDGE-BENCH) (Bavaresco et al., [ACL 2025](https://aclanthology.org/2025.acl-short.20)).
+  - About 70k items across 20 English NLP evaluation datasets, every item rated by humans. The ratings are categorical or graded, on human- and model-written text.
+  - The data ships inside the repo. We pin the commit we sample from.
+- **Not saturated:** in the paper, the best models averaged Cohen's κ 0.28 on categorical datasets and Spearman's ρ 0.50 on graded ones, against human–human upper bounds near 0.8 on several datasets. Every model scored below zero on DICES-990.
+- **Licences:** each dataset has its own licence; ToxicChat is non-commercial only. We publish only our scores, never the data. The repo itself has no licence file.
+
+### How we run it
+
+1. **Fixed sample:** a deterministic random sample of up to **100 items per dataset**, stored in `results/benchmarks/judgebench/` with the pinned upstream commit recorded.
+   - Every dataset variant the repo lists is included, both WMT years and DICES-990 among them.
+   - ToxicChat contributes its test split only.
+   - The total is about 2,500 items. Running the full ~70k is unnecessary, and 54k of those are WMT translation ratings that would swamp the average.
+2. **Runner:** a new `scripts/bench/eval_judgement.py`.
+   - It reuses the backends of `eval_classification.py` (vLLM, MLX, OpenAI-compatible, Anthropic, Gemini) and writes `results/judge_<tier>_<model>.json`.
+   - We don't use JUDGE-BENCH's own runner: it supports only HF `transformers`, with no vLLM or `base_url` option.
+3. **Prompts:** each dataset's original annotation instructions, plus the paper's constraint "Answer with one of {…}. Do not explain your answer." Thinking/reasoning modes are off, matching the classification benchmark.
+4. **Invalid answers count against the model.** We also report the percentage of valid answers. The paper instead replaces an invalid answer with a randomly chosen human label, which flatters weak models.
+5. **Metrics:**
+   - Cohen's κ for categorical datasets and Spearman's ρ for graded ones.
+   - Each is averaged across datasets, with a 95% bootstrap confidence interval.
+   - Per-dataset scores are shown next to the paper's human–human agreement wherever the paper gives it.
+6. **Headline score:** the mean of mean κ and mean ρ, ×100. It sorts the table and fills the existing `score` field.
+   - Judgement rows in `data/benchmarks.yaml` also carry separate `kappa` and `spearman` fields, plus `valid_pct`.
+   - The page shows all three numbers.
+7. **Tests, written first in `tests/test_bench.py`:**
+   - the sample is the same on every run
+   - invalid answers are penalized
+   - κ and ρ match values computed by hand
+   - the YAML schema tests in `tests/data.test.mjs` cover the new fields
+
+### Choosing candidates (stopgap)
+
+The long-term source of small-model candidates is the separate [carte-model-scout](https://github.com/carte-uoft/carte-model-scout) pipeline (private). Until it's running, the candidates are:
+
+- the LLMs the guide already recommends on each tier
+- open-weight models of ≤ 32B total parameters released in the past year and listed in [Epoch AI's Capabilities Index](https://epoch.ai/benchmarks) (CC BY 4.0). On Dec 11, 2026 this meant Qwen 3.8 27B, Qwen3.6 27B, Qwen 3.6 35B-A3B, Qwen3.5-35B-A3B, Gemma 4 31B, Gemma 4 26B A4B and Qwen3.5-9B
+- one judge-specific fine-tune (from the Prometheus family) as a control. If it beats general models of its size, our candidate sources are missing good judges
+
+Artificial Analysis is **not** used. Clause 2.5 of its Data Platform Terms v1.1 forbids using its data for model-selection guidance without written consent.
+
+### Starter script
+
+The pick matters less than checking it on the researcher's own task. `examples/judgement/` holds one script per backend, following the existing `examples/` pattern.
+
+1. The researcher hand-labels about 100 of their own items, ideally with two people labelling.
+2. The script runs the judge on those items.
+3. It reports κ (categorical) or Krippendorff's α (graded) between the model and the people, next to the agreement between the people themselves.
+
+Before building it, check whether the Alternative Annotator Test (Calderon et al., 2025) is a sound way to judge whether an LLM can stand in for a human rater. This script also serves researchers doing qualitative coding with a codebook.
+
+### Caveats to state on the page
+
+- **Contamination:** SummEval, WMT and CoLA predate these models, so human labels may be in their training data.
+- **Sample noise:** with 100 items per dataset, κ is uncertain by about ±0.1. Close scores within a tier may be ties.
+- **Averages hide differences:** a judge good at one kind of rating may be poor at another, so the per-dataset scores matter more than the average.
+
 ## Costs, licences, and data rules
 
 - **API costs:** Per-token rates alone are misleading once reasoning tokens, system prompts, and batch/caching discounts kick in. Show ballpark USD cost for a concrete reference job alongside the per-token price, noting when prices were checked:
@@ -76,6 +141,7 @@ This is an editorial guide, not a benchmark paper. Picks are chosen by a person 
   - *Document parsing:* 500 PDFs (20 pages each)
   - *Summarization:* 1k reports (10k in / 500 out)
   - *Captioning:* 10k images (100 out)
+  - *Judgement:* 10k items (800 in / 10 out)
 - **Local/cluster runtime estimates:** Give rough order-of-magnitude job time (enough to tell a 2-hour job from a 200-hour job), noting that model loading and queue wait add overhead.
 - **Licences and versions:** Flag non-commercial licence restrictions (important for industry partners) and always list exact model versions / dated API IDs so researchers can cite what they used.
 - **Data residency:** Don't write Carte-specific policy. Link directly to U of T InfoSec's [Use artificial intelligence intelligently](https://security.utoronto.ca/governance/guidelines/use-ai-intelligently/) guideline and [Data Classification Standard](https://security.utoronto.ca/governance/standards/data-classification-standard/). Note that commercial APIs count as external tools, and running locally or on an Alliance cluster still requires following university and ethics/partner rules for restricted data.
@@ -98,6 +164,7 @@ Keep the workflow light enough for one person to maintain in **2–3 hours a mon
 
 **v2 (follow-up):**
 - Add **classification**, **document parsing**, and **image captioning**.
+- Add **judgement (LLM-as-a-judge)**, benchmarked by Carte on a JUDGE-BENCH sample (see the "Judgement task (LLM-as-a-judge)" section). Its sample is also a triage slice for `carte-model-scout`, so build it first.
 - Add **MIG partial GPUs** and **4×H100** tiers (plus single B200 and SciNet's hosted service once live).
 
 ## Open questions
@@ -105,6 +172,8 @@ Keep the workflow light enough for one person to maintain in **2–3 hours a mon
 - [ ] Assign the Carte research associate who owns the monthly refresh.
 - [ ] Before v2, pick which OmniDocBench version to reference and check whether Vectara's hallucination leaderboard is worth linking for summarization.
 - [ ] Confirm with U of T how personal API keys are treated before finalizing the data residency note.
+- [ ] Judgement: choose an external candidate source for the larger and API tiers. Options are Arena, OpenCompass or Epoch ECI; Arena's and OpenCompass's terms are unchecked.
+- [ ] Judgement: before building the starter script, verify the Alternative Annotator Test (Calderon et al., 2025).
 
 ## Sources
 
@@ -120,5 +189,8 @@ Keep the workflow light enough for one person to maintain in **2–3 hours a mon
 - [MTEB leaderboard](https://huggingface.co/spaces/mteb/leaderboard)
 - [ExtractBench (Contextual AI)](https://arxiv.org/abs/2602.12247) · [ExtractBench (LlamaIndex)](https://github.com/run-llama/ExtractBench)
 - [olmOCR-Bench (AI2)](https://huggingface.co/datasets/allenai/olmOCR-bench)
+- [JUDGE-BENCH repo](https://github.com/dmg-illc/JUDGE-BENCH) · [LLMs instead of Human Judges? (ACL 2025)](https://aclanthology.org/2025.acl-short.20)
+- [Epoch AI benchmarking data and licence](https://epoch.ai/benchmarks/use-this-data)
+- Artificial Analysis Data Platform Terms v1.1 (Aug 19, 2026), clause 2.5
 - [Use artificial intelligence intelligently, U of T InfoSec](https://security.utoronto.ca/governance/guidelines/use-ai-intelligently/)
 - [Data Classification Standard, U of T InfoSec](https://security.utoronto.ca/governance/standards/data-classification-standard/)
