@@ -110,7 +110,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   <a href={`#${task.id}`} class="inline-link">{task.name}</a>
                   <span class="matrix-task-job">
                     {task.id === 'embeddings'
-                      ? '100k passages'
+                      ? '10k passages'
                       : task.id === 'image_embeddings'
                         ? '10k images'
                         : task.id === 'extraction' || task.id === 'classification'
@@ -217,7 +217,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   tier={tier}
                   staleAfterDays={guide.picks.stale_after_days}
                   repoBlobBase={repoBlobBase}
-                  referenceLabel="Per 100k passages"
+                  referenceLabel="Per 10k passages"
                 />
               );
             })}

@@ -2,7 +2,7 @@
 """Reference-job runtime and API cost estimator for the Carte Model Guide.
 
 Reference workloads (from data/tasks.yaml):
-  - embeddings:    100,000 passages (500 tokens each = 50M tokens)
+  - embeddings:     10,000 passages (500 tokens each = 5M tokens)
   - extraction:     10,000 abstracts (500 in / 200 out)
   - summarization:   1,000 reports (10,000 in / 500 out)
 """
@@ -15,8 +15,8 @@ from dataclasses import dataclass
 
 REFERENCE_JOBS = {
     "embeddings": {
-        "label": "100k passages (500 tokens each)",
-        "items": 100_000,
+        "label": "10k passages (500 tokens each)",
+        "items": 10_000,
         "input_tokens": 500,
         "output_tokens": 0,
     },

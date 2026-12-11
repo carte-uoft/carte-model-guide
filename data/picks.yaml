@@ -25,7 +25,7 @@ picks:
       min_system_ram: "16 GB unified"
       throughput: "268 tok/s"
       tested_input_length: "Up to 1,200 tokens"
-      reference_job_estimate: "2.2 days"
+      reference_job_estimate: "5.3 hr"
     embedding_specs:
       dimensions: 2560
       context_limit: 32768
@@ -57,7 +57,7 @@ picks:
       memory_needed: "10.2 GB VRAM"
       throughput: "3,700 tok/s"
       tested_input_length: "Up to 4,096 tokens"
-      reference_job_estimate: "3.8 hr"
+      reference_job_estimate: "23 min"
     embedding_specs:
       dimensions: 2560
       context_limit: 32768
@@ -68,7 +68,7 @@ picks:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
       licence: "MIT"
-      tradeoff: "6x faster (38 min / 100k); best for million-scale indexing on 12 GB."
+      tradeoff: "6x faster (4 min / 10k); best for million-scale indexing on 12 GB."
 
   - task: embeddings
     tier: workstation
@@ -82,14 +82,14 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Best local embedding model on 48 GB, indexing 100k passages in under an hour."
+    why: "Best local embedding model on 48 GB, indexing 10k passages in 5 minutes."
     quirks: "Truncate vectors from 4096d to 512–1024d (Matryoshka) if index size matters."
     smallest_good_tier: workstation
     resources:
       memory_needed: "16 GB weights"
       throughput: "14,000 tok/s"
       tested_input_length: "Up to 4,096 tokens"
-      reference_job_estimate: "54 min"
+      reference_job_estimate: "5 min"
     embedding_specs:
       dimensions: 4096
       context_limit: 32768
@@ -146,7 +146,7 @@ picks:
       memory_needed: "Hosted"
       throughput: "27,400 tok/s"
       tested_input_length: "Up to 8,191 tokens"
-      reference_job_estimate: "$1.00"
+      reference_job_estimate: "$0.10"
       api_pricing: "$0.02 / 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
     embedding_specs:
@@ -177,7 +177,7 @@ picks:
       memory_needed: "Hosted"
       throughput: "17,700 tok/s"
       tested_input_length: "Up to 8,192 tokens"
-      reference_job_estimate: "$10"
+      reference_job_estimate: "$1.00"
       api_pricing: "$0.20 / 1M (50% off Batch)"
       pricing_checked: "2026-12-10"
     embedding_specs:
@@ -190,7 +190,7 @@ picks:
       model_name: "OpenAI text-embedding-3-large"
       model_id: "text-embedding-3-large"
       licence: "Commercial API"
-      tradeoff: "Cheaper ($6.50 / 100k) and faster if already on OpenAI."
+      tradeoff: "Cheaper ($0.65 / 10k) and faster if already on OpenAI."
 
   # ---- Image embeddings (v1) -------------------------------------------
   - task: image_embeddings

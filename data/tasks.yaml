@@ -10,8 +10,8 @@ tasks:
     approach: recommended_pick
     target: v1
     reference_job:
-      label: "100k passages (500 tokens each)"
-      items: 100000
+      label: "10k passages (500 tokens each)"
+      items: 10000
       input_tokens_per_item: 500
       output_tokens_per_item: 0
     benchmarks:

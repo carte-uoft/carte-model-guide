@@ -11,7 +11,7 @@ tasks:
     benchmark_name: "BEIR SciFact"
     benchmark_url: "https://huggingface.co/datasets/BeIR/scifact"
     metric_label: "nDCG@10"
-    unit_label: "Approx. per 100k passages"
+    unit_label: "Approx. per 10k passages"
     scale_max: 1.0
     description: "300 claims × 5,183 PubMed abstracts."
     rows:
@@ -22,7 +22,7 @@ tasks:
         score: 0.898
         score_display: "0.90"
         secondary_label: "97% Recall@10"
-        cost_or_time: "$10"
+        cost_or_time: "$1.00"
       - model_name: "Qwen3-Embedding-8B"
         model_id: "Qwen/Qwen3-Embedding-8B"
         tier: workstation
@@ -30,7 +30,7 @@ tasks:
         score: 0.793
         score_display: "0.79"
         secondary_label: "93% Recall@10"
-        cost_or_time: "54 min"
+        cost_or_time: "5 min"
       - model_name: "Qwen3-Embedding-4B"
         model_id: "Qwen/Qwen3-Embedding-4B"
         tier: desktop_gpu
@@ -38,8 +38,8 @@ tasks:
         score: 0.786
         score_display: "0.79"
         secondary_label: "92% Recall@10"
-        cost_or_time: "3.8 hr"
-        note: "2.2 days on MacBook Pro"
+        cost_or_time: "23 min"
+        note: "5.3 hr on MacBook Pro"
       - model_name: "OpenAI text-embedding-3-large"
         model_id: "text-embedding-3-large"
         tier: frontier_api
@@ -47,7 +47,7 @@ tasks:
         score: 0.782
         score_display: "0.78"
         secondary_label: "90% Recall@10"
-        cost_or_time: "$6.50"
+        cost_or_time: "$0.65"
       - model_name: "Harrier-OSS v1 0.6B"
         model_id: "microsoft/harrier-oss-v1-0.6b"
         tier: desktop_gpu
@@ -55,8 +55,8 @@ tasks:
         score: 0.763
         score_display: "0.76"
         secondary_label: "89% Recall@10"
-        cost_or_time: "38 min"
-        note: "13 hr on MacBook Pro"
+        cost_or_time: "4 min"
+        note: "1.3 hr on MacBook Pro"
       - model_name: "Granite Embedding English R2"
         model_id: "ibm-granite/granite-embedding-english-r2"
         tier: laptop
@@ -64,7 +64,7 @@ tasks:
         score: 0.754
         score_display: "0.75"
         secondary_label: "89% Recall@10"
-        cost_or_time: "1.4 hr"
+        cost_or_time: "8 min"
         note: "CPU-only · 1.6 GB RAM"
       - model_name: "Granite Embedding Small R2"
         model_id: "ibm-granite/granite-embedding-small-english-r2"
@@ -73,7 +73,7 @@ tasks:
         score: 0.745
         score_display: "0.74"
         secondary_label: "87% Recall@10"
-        cost_or_time: "26 min"
+        cost_or_time: "2.6 min"
         note: "CPU-only · 1.1 GB RAM"
       - model_name: "OpenAI text-embedding-3-small"
         model_id: "text-embedding-3-small"
@@ -82,7 +82,7 @@ tasks:
         score: 0.724
         score_display: "0.72"
         secondary_label: "85% Recall@10"
-        cost_or_time: "$1.00"
+        cost_or_time: "$0.10"
 
   image_embeddings:
     benchmark_name: "ViDoRe ArXivQA"
