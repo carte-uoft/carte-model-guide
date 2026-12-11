@@ -462,15 +462,8 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                     </div>
                   </div>
 
-                  {tier.profile?.summary && (
-                    <p class="pick-why">{tier.profile.summary}</p>
-                  )}
-
                   {tier.profile && (
-                    <ul class="tier-fit-list">
-                      <li><strong>Includes:</strong> {tier.profile.fits}</li>
-                      <li><strong>Not this tier:</strong> {tier.profile.does_not_fit}</li>
-                    </ul>
+                    <p class="pick-why">{tier.profile.fits}</p>
                   )}
 
                   {tier.profile && tier.profile.details.length > 0 && (
