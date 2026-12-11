@@ -528,3 +528,132 @@ tasks:
       score: 55.9
       score_display: 55.9%
       cost_or_time: 6.4 hr
+  judgement:
+    benchmark_name: JUDGE-BENCH (Carte sample)
+    benchmark_url: https://github.com/dmg-illc/JUDGE-BENCH
+    metric_label: Human agreement (mean of κ and ρ × 100)
+    unit_label: Approx. per 10k items
+    scale_max: 100
+    description: 26 datasets × up to 100 items (5,732 prompts) with human ratings; thinking off, invalid answers scored as worst.
+    rows:
+    - model_name: Gemma 4 31B FP8
+      model_id: RedHatAI/gemma-4-31B-it-FP8-dynamic
+      tier: workstation
+      is_pick: false
+      score: 43.2
+      score_display: '43.2'
+      cost_or_time: 10 min
+      kappa: 0.393
+      spearman: 0.47
+      valid_pct: 98.4
+      note: 95% CI 40.0–45.3
+    - model_name: Qwen3.6 27B FP8
+      model_id: Qwen/Qwen3.6-27B-FP8
+      tier: workstation
+      is_pick: false
+      score: 43.0
+      score_display: '43.0'
+      cost_or_time: 12 min
+      kappa: 0.414
+      spearman: 0.447
+      valid_pct: 99.9
+      note: 95% CI 39.8–45.3
+    - model_name: Gemma 4 26B-A4B FP8
+      model_id: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
+      tier: workstation
+      is_pick: false
+      score: 41.9
+      score_display: '41.9'
+      cost_or_time: 2 min
+      kappa: 0.359
+      spearman: 0.48
+      valid_pct: 99.9
+      note: 95% CI 39.5–45.1
+    - model_name: Qwen3.5 35B-A3B FP8
+      model_id: Qwen/Qwen3.5-35B-A3B-FP8
+      tier: workstation
+      is_pick: false
+      score: 38.7
+      score_display: '38.7'
+      cost_or_time: 2 min
+      kappa: 0.306
+      spearman: 0.468
+      valid_pct: 99.9
+      note: 95% CI 35.7–40.8
+    - model_name: Qwen4 35B-A3B FP8
+      model_id: Qwen/Qwen4-35B-A3B-FP8
+      tier: workstation
+      is_pick: false
+      score: 37.9
+      score_display: '37.9'
+      cost_or_time: 4 min
+      kappa: 0.363
+      spearman: 0.395
+      valid_pct: 99.5
+      note: 95% CI 35.0–40.2
+    - model_name: Qwen3.6 35B-A3B FP8
+      model_id: Qwen/Qwen3.6-35B-A3B-FP8
+      tier: workstation
+      is_pick: false
+      score: 37.5
+      score_display: '37.5'
+      cost_or_time: 2 min
+      kappa: 0.307
+      spearman: 0.444
+      valid_pct: 99.9
+      note: 95% CI 34.3–39.7
+    - model_name: Qwen3.8 27B FP8
+      model_id: /data/models/Qwen3.8-27B-FP8
+      tier: workstation
+      is_pick: false
+      score: 37.0
+      score_display: '37.0'
+      cost_or_time: 12 min
+      kappa: 0.303
+      spearman: 0.436
+      valid_pct: 100.0
+      note: 95% CI 34.7–41.2
+    - model_name: Qwen3.5 9B FP8
+      model_id: RedHatAI/Qwen3.5-9B-FP8-dynamic
+      tier: workstation
+      is_pick: false
+      score: 35.4
+      score_display: '35.4'
+      cost_or_time: 4 min
+      kappa: 0.265
+      spearman: 0.444
+      valid_pct: 99.8
+      note: 95% CI 32.4–38.4
+    - model_name: Qwen3.5 4B (BF16)
+      model_id: Qwen/Qwen3.5-4B
+      tier: desktop_gpu
+      is_pick: false
+      score: 29.0
+      score_display: '29.0'
+      cost_or_time: 27 min
+      kappa: 0.206
+      spearman: 0.375
+      valid_pct: 100.0
+      note: 95% CI 26.3–32.2
+    - model_name: Qwen3.5 2B (BF16)
+      model_id: Qwen/Qwen3.5-2B
+      tier: desktop_gpu
+      is_pick: false
+      score: 20.5
+      score_display: '20.5'
+      cost_or_time: 12 min
+      kappa: 0.107
+      spearman: 0.302
+      valid_pct: 99.8
+      note: 95% CI 18.0–22.5
+    - model_name: Prometheus 7B v2.0
+      model_id: prometheus-eval/prometheus-7b-v2.0
+      tier: workstation
+      is_pick: false
+      score: 7.6
+      score_display: '7.6'
+      cost_or_time: 9 min
+      kappa: 0.022
+      spearman: 0.13
+      valid_pct: 86.7
+      note: 95% CI 4.7–10.1; judge-tuned control, 256-token answers, not its native [RESULT] prompt format

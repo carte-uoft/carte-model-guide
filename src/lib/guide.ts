@@ -260,6 +260,12 @@ export interface BenchmarkRow {
   cost_or_time: string;
   note?: string;
   dominated_by?: string;
+  /** Judgement task only: mean Cohen's κ over categorical datasets (−1…1). */
+  kappa?: number;
+  /** Judgement task only: mean Spearman's ρ over graded datasets (−1…1). */
+  spearman?: number;
+  /** Share of answers that parsed to a valid label or rating (0…100). */
+  valid_pct?: number;
 }
 
 export interface TaskBenchmarkTable {
@@ -466,6 +472,15 @@ export function validateGuideData(bundle: GuideBundle, repoRoot: string = REPO_R
     for (const [idx, row] of table.rows.entries()) {
       if (!tierIds.has(row.tier)) {
         errors.push(`benchmarks.tasks.${taskKey}.rows[${idx}]: unknown tier "${row.tier}"`);
+      }
+      for (const field of ['kappa', 'spearman'] as const) {
+        const v = row[field];
+        if (v !== undefined && !(typeof v === 'number' && v >= -1 && v <= 1)) {
+          errors.push(`benchmarks.tasks.${taskKey}.rows[${idx}]: ${field} must be a number in [-1, 1]`);
+        }
+      }
+      if (row.valid_pct !== undefined && !(typeof row.valid_pct === 'number' && row.valid_pct >= 0 && row.valid_pct <= 100)) {
+        errors.push(`benchmarks.tasks.${taskKey}.rows[${idx}]: valid_pct must be a number in [0, 100]`);
       }
     }
   }

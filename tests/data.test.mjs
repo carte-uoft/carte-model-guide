@@ -107,3 +107,25 @@ test('JSON and plain-text exports render cleanly', () => {
   assert.match(txt, /Image captioning/);
   assert.match(txt, /security\.utoronto\.ca/);
 });
+
+test('judgement benchmark rows carry agreement stats and validation rejects bad ones', () => {
+  const guide = loadGuideData();
+  const table = guide.benchmarks.tasks.judgement;
+  assert.ok(table, 'benchmarks.yaml has a judgement table');
+  assert.ok(table.rows.length >= 5);
+  for (const row of table.rows) {
+    for (const field of ['kappa', 'spearman']) {
+      assert.equal(typeof row[field], 'number', `${row.model_name} ${field}`);
+      assert.ok(row[field] >= -1 && row[field] <= 1, `${row.model_name} ${field} in [-1, 1]`);
+    }
+    assert.ok(row.valid_pct >= 0 && row.valid_pct <= 100, `${row.model_name} valid_pct`);
+    assert.ok(Math.abs(row.score - ((row.kappa + row.spearman) / 2) * 100) < 0.6, `${row.model_name} score = mean(κ, ρ)×100`);
+  }
+
+  const bad = structuredClone(guide);
+  bad.benchmarks.tasks.judgement.rows[0].kappa = 1.5;
+  bad.benchmarks.tasks.judgement.rows[1].valid_pct = 101;
+  const errors = validateGuideData(bad);
+  assert.ok(errors.some((e) => /judgement\.rows\[0\].*kappa/.test(e)), errors.join('\n'));
+  assert.ok(errors.some((e) => /judgement\.rows\[1\].*valid_pct/.test(e)), errors.join('\n'));
+});

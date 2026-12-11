@@ -124,6 +124,21 @@ tasks:
       Unedited captions from natively multimodal models across tiers on 4 openly
       licensed scientific figures, diagrams, and satellite imagery.
 
+  - id: judgement
+    name: Judgement (LLM-as-a-judge)
+    short_name: Judgement
+    job: "Rate or label outputs the way human raters would"
+    approach: recommended_pick
+    target: v2
+    reference_job:
+      label: "10k items (800 in / 10 out)"
+      items: 10000
+      input_tokens_per_item: 800
+      output_tokens_per_item: 10
+    benchmarks:
+      - name: "JUDGE-BENCH (agreement with human judgements; Cohen's κ and Spearman's ρ)"
+        url: "https://github.com/dmg-illc/JUDGE-BENCH"
+
 deferred_tasks:
   - "LLM-as-a-judge"
   - "Transcription"
