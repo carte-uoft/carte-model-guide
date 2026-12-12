@@ -17,8 +17,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "sentence-transformers (MPS)"
-    why: "Highest local retrieval accuracy on a Mac; switch to a GPU or API above 20k passages."
-    quirks: "Pass prompt_name=\"query\" for queries only, not documents."
+    why: "Most accurate local embeddings on a Mac."
+    quirks: null
     smallest_good_tier: laptop
     resources:
       memory_needed: "7.6 GB RAM"
@@ -36,7 +36,7 @@ picks:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
       licence: "MIT"
-      tradeoff: "4x faster in 1.1 GB RAM; better on 8–16 GB laptops."
+      tradeoff: "4x faster; fits 8–16 GB Macs."
 
   - task: embeddings
     tier: desktop_gpu
@@ -50,8 +50,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Accurate local embeddings in 12 GB with no quantization."
-    quirks: "Use --enforce-eager on 12 GB cards and runner=\"pooling\" on vLLM >= 0.34."
+    why: "Accurate embeddings in 12 GB, no quantization needed."
+    quirks: null
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "10.2 GB VRAM"
@@ -68,7 +68,7 @@ picks:
       model_name: "Harrier-OSS v1 0.6B"
       model_id: "microsoft/harrier-oss-v1-0.6b"
       licence: "MIT"
-      tradeoff: "6x faster (4 min / 10k); best for million-scale indexing on 12 GB."
+      tradeoff: "6x faster; slightly less accurate."
 
   - task: embeddings
     tier: workstation
@@ -82,8 +82,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Best local embedding score on SciFact (0.84 vs 0.79 for Qwen3-Embedding-8B) at about the same speed."
-    quirks: "Wrap each input in the chat template with \"query:\" or \"passage:\" as the system message (see the starter script). Vectors can be truncated to 512–1024d if re-normalized."
+    why: "Most accurate local embedding model."
+    quirks: null
     smallest_good_tier: workstation
     resources:
       memory_needed: "16 GB VRAM"
@@ -100,7 +100,7 @@ picks:
       model_name: "Qwen3-Embedding-8B"
       model_id: "Qwen/Qwen3-Embedding-8B"
       licence: "Apache-2.0"
-      tradeoff: "Plain text prefix instead of a chat template, so simpler to wire into existing tools; 0.79 on SciFact."
+      tradeoff: "Simpler to set up; slightly less accurate."
 
   - task: embeddings
     tier: single_h100
@@ -143,8 +143,8 @@ picks:
     quantization: null
     runtime: "MongoDB Atlas Embedding API"
     api_settings: "input_type=document / query; 1024d (256–2048); no Batch API"
-    why: "Ties OpenAI text-embedding-3-small on SciFact at the same list price, and the first 200M tokens (about 400k passages) are free."
-    quirks: "Without a card on file the API is capped at 3 requests/min; adding one lifts it to 2,000/min and free tokens are still used first."
+    why: "Cheap, accurate, and the first 200M tokens are free."
+    quirks: null
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -163,7 +163,7 @@ picks:
       model_name: "OpenAI text-embedding-3-small"
       model_id: "text-embedding-3-small"
       licence: "Commercial API"
-      tradeoff: "Statistically tied on SciFact; its Batch API halves the price ($0.05 / 10k) once Voyage's free tokens run out."
+      tradeoff: "Same accuracy; half price via Batch."
 
   - task: embeddings
     tier: frontier_api
@@ -178,8 +178,8 @@ picks:
     quantization: null
     runtime: "Gemini API"
     api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY; Batch API 50% off"
-    why: "Highest retrieval accuracy of any model tested, with native multimodal support."
-    quirks: "Set taskType for documents vs queries; requires billing enabled on Google AI Studio."
+    why: "Most accurate embeddings tested."
+    quirks: null
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -198,7 +198,7 @@ picks:
       model_name: "Voyage 4 Large"
       model_id: "voyage-4-large"
       licence: "Commercial API"
-      tradeoff: "Cheaper ($0.60 / 10k, first 200M tokens free) and ahead of OpenAI text-embedding-3-large, but below Gemini on SciFact."
+      tradeoff: "Cheaper; slightly less accurate."
 
   # ---- Image embeddings (v1) -------------------------------------------
   - task: image_embeddings
@@ -213,8 +213,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "transformers (MPS)"
-    why: "Outperforms Gemini Embedding 2 locally on scientific figures."
-    quirks: "Requires torchvision alongside transformers; uses last-token pooling with the chat template."
+    why: "Best image search on a Mac."
+    quirks: null
     smallest_good_tier: laptop
     resources:
       memory_needed: "7.7 GB RAM"
@@ -232,7 +232,7 @@ picks:
       model_name: "Mistral Multimodal Embed 1B"
       model_id: "mistralai/Mistral-Multimodal-Embed-1B"
       licence: "Apache-2.0"
-      tradeoff: "8x faster (19 min / 10k) in 3.4 GB RAM with video support, but weaker on text-heavy charts."
+      tradeoff: "8x faster; weaker on charts."
 
   - task: image_embeddings
     tier: desktop_gpu
@@ -246,8 +246,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "transformers"
-    why: "Strongest 12 GB image-text retrieval model, ahead of commercial APIs on scientific figures."
-    quirks: "Uses 6.4 GB VRAM at batch size 4; truncate 2048d vectors via Matryoshka if index size matters."
+    why: "Best image search in 12 GB."
+    quirks: null
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "6.4 GB VRAM"
@@ -264,7 +264,7 @@ picks:
       model_name: "SigLIP 2 NaFlex"
       model_id: "google/siglip2-so400m-patch16-naflex"
       licence: "Apache-2.0"
-      tradeoff: "15x faster (4 min / 10k) in 2.5 GB VRAM for photo clustering, but half as accurate on charts."
+      tradeoff: "15x faster; weaker on charts."
 
   - task: image_embeddings
     tier: workstation
@@ -278,8 +278,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "transformers"
-    why: "Highest image-retrieval accuracy across every tier tested."
-    quirks: "Outputs 4096d vectors by default (Matryoshka down to 64d); uses 21.2 GB VRAM at batch size 8."
+    why: "Most accurate image search tested."
+    quirks: null
     smallest_good_tier: workstation
     resources:
       memory_needed: "21.2 GB VRAM"
@@ -330,8 +330,8 @@ picks:
     quantization: null
     runtime: "Gemini API"
     api_settings: "taskType=RETRIEVAL_DOCUMENT / RETRIEVAL_QUERY, 3072d (MRL down to 768d)"
-    why: "Accurate scientific figure retrieval at low hosted cost, with audio, video, and PDF support."
-    quirks: "Neither OpenAI nor Anthropic offers image embeddings; Cohere Embed v4 is not yet tested."
+    why: "Accurate figure search at low cost."
+    quirks: null
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -361,8 +361,8 @@ picks:
     quantization: null
     runtime: "MongoDB Atlas Embedding API"
     api_settings: "input_type=document / query; 1024d (256–2048); no Batch API"
-    why: "Most accurate scientific figure retrieval tested, ahead of both Gemini Embedding 2 and the best local model, and the first 150B pixels (about 230k figures) are free."
-    quirks: "Billed per pixel, so large figures cost more; without a card on file the API is capped at 3 requests/min. Cohere Embed v4 is not yet tested."
+    why: "Most accurate hosted figure search; the first 150B pixels are free."
+    quirks: null
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -381,7 +381,7 @@ picks:
       model_name: "Google Gemini Embedding 2"
       model_id: "gemini-embedding-2"
       licence: "Commercial API"
-      tradeoff: "About a third of the cost ($1.20 / 10k, half that via Batch API) and supports audio, video, and PDF."
+      tradeoff: "A third of the cost; also handles audio, video and PDF."
 
   # ---- Information extraction (v1) -------------------------------------
   - task: extraction
@@ -396,8 +396,8 @@ picks:
     commercial_use: true
     quantization: "4-bit QAT"
     runtime: "mlx-lm"
-    why: "Fastest and most accurate local extraction model that fits in 24 GB unified memory."
-    quirks: "Over-extracts optional fields more often than Qwen; needs a 24 GB Mac."
+    why: "Fastest and most accurate extraction on a 24 GB Mac."
+    quirks: null
     smallest_good_tier: laptop
     resources:
       memory_needed: "14.6 GB RAM"
@@ -410,7 +410,7 @@ picks:
       model_name: "Qwen3.5 9B (4-bit MLX)"
       model_id: "mlx-community/Qwen3.5-9B-4bit"
       licence: "Apache-2.0"
-      tradeoff: "Uses half the RAM (8 GB, fits 16 GB Macs) with stricter null handling."
+      tradeoff: "Half the RAM; fits 16 GB Macs."
 
   - task: extraction
     tier: desktop_gpu
@@ -424,8 +424,8 @@ picks:
     commercial_use: true
     quantization: "Q4_K_M (GGUF)"
     runtime: "llama.cpp"
-    why: "Handles every ExtractBench document, including long nested ones, in under 4 GB of VRAM; 71.6% vs 47.7% (short docs only) for Qwen3.5 4B."
-    quirks: "Serve with llama.cpp's llama-server (--jinja, 32k context) and send enable_thinking=false; the full BF16 model does not fit in 12 GB."
+    why: "Handles long, nested documents in under 4 GB."
+    quirks: null
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "3.8 GB VRAM"
@@ -437,7 +437,7 @@ picks:
       model_name: "Qwen3.5 4B"
       model_id: "Qwen/Qwen3.5-4B"
       licence: "Apache-2.0"
-      tradeoff: "Runs in vLLM like the other picks, but only handles short, flat schemas in 12 GB."
+      tradeoff: "Runs in vLLM; short documents only."
 
   - task: extraction
     tier: workstation
@@ -451,8 +451,8 @@ picks:
     commercial_use: true
     quantization: "FP8"
     runtime: "vLLM"
-    why: "Most accurate local extraction model on 48 GB, particularly on multi-page documents."
-    quirks: "Cap --max-num-seqs at 64 on 48 GB; requires Ada, Hopper, or Blackwell for native FP8."
+    why: "Most accurate local extraction, especially on long documents."
+    quirks: null
     smallest_good_tier: workstation
     resources:
       memory_needed: "42.6 GB VRAM"
@@ -464,7 +464,7 @@ picks:
       model_name: "Qwen4 35B-A3B FP8"
       model_id: "Qwen/Qwen4-35B-A3B-FP8"
       licence: "Apache-2.0"
-      tradeoff: "Nearly 2x faster (89 min / 10k) and strong on short docs, but requires vLLM nightly."
+      tradeoff: "2x faster; best on short documents."
 
   - task: extraction
     tier: single_h100
@@ -502,8 +502,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), reasoning_effort=none"
-    why: "Outperforms every local model tested on ExtractBench at low API cost."
-    quirks: "Use max_completion_tokens (not max_tokens)."
+    why: "Beats every local model at low cost."
+    quirks: null
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -517,7 +517,7 @@ picks:
       model_name: "Anthropic Claude Haiku 5.5"
       model_id: "claude-haiku-5-5"
       licence: "Commercial API"
-      tradeoff: "Slightly higher accuracy, but bills 3.5x more output tokens and needs max_tokens >= 16k."
+      tradeoff: "Slightly more accurate; costs more."
 
   - task: extraction
     tier: frontier_api
@@ -532,8 +532,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "service_tier=flex (50% off), max_completion_tokens=4096"
-    why: "Highest accuracy on complex multi-page schemas, beating more expensive frontier models."
-    quirks: "Worth the extra cost over Budget API mainly for dense multi-page schemas."
+    why: "Most accurate on complex multi-page schemas."
+    quirks: null
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -547,7 +547,7 @@ picks:
       model_name: "Anthropic Claude Opus 5.5"
       model_id: "claude-opus-5-5"
       licence: "Commercial API"
-      tradeoff: "Matches Sol at 2x the price; use output_config json_schema and max_tokens >= 16k."
+      tradeoff: "Same accuracy at 2x the price."
 
   # ---- Classification & labelling (v1) ---------------------------------
   - task: classification
@@ -562,8 +562,8 @@ picks:
     commercial_use: true
     quantization: "4-bit MXFP4 (QAT)"
     runtime: "mlx-lm"
-    why: "Outperforms both Budget APIs locally on 10-class scientific abstract labelling."
-    quirks: "Needs a 24 GB Mac; constrain output to a JSON enum."
+    why: "Beats the budget APIs, locally."
+    quirks: null
     smallest_good_tier: laptop
     resources:
       memory_needed: "13.4 GB RAM"
@@ -576,7 +576,7 @@ picks:
       model_name: "ModernBERT-large Zero-Shot"
       model_id: "MoritzLaurer/ModernBERT-large-zeroshot-v2.0"
       licence: "Apache-2.0"
-      tradeoff: "Fits in 2.0 GB RAM (1.5 hr / 10k) for 8–16 GB Macs, but 10 pts lower F1 on nuanced labels."
+      tradeoff: "Fits 8–16 GB Macs; less accurate."
 
   - task: classification
     tier: desktop_gpu
@@ -590,8 +590,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Faster and more accurate than a zero-shot NLI encoder (ModernBERT-large) in 12 GB."
-    quirks: "Pass --disable-thinking, --enforce-eager, and limit_mm_per_prompt={image:0,video:0} on 12 GB."
+    why: "Fast and accurate in 12 GB."
+    quirks: null
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "10.5 GB VRAM"
@@ -613,8 +613,8 @@ picks:
     commercial_use: true
     quantization: "FP8"
     runtime: "vLLM"
-    why: "Matches Claude Opus 5.5 accuracy locally on scientific abstracts."
-    quirks: "Use vLLM guided JSON enum output with --disable-thinking and --max-num-seqs 64."
+    why: "Matches frontier APIs locally."
+    quirks: null
     smallest_good_tier: workstation
     resources:
       memory_needed: "42.4 GB VRAM"
@@ -660,8 +660,8 @@ picks:
     quantization: null
     runtime: "Anthropic API"
     api_settings: "output_config json_schema enum, max_tokens=256"
-    why: "Highest Macro F1 among budget APIs and the cheapest, with 100% schema adherence."
-    quirks: "Use the Message Batches API (50% off) for large runs."
+    why: "Most accurate and cheapest budget API."
+    quirks: null
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -675,7 +675,7 @@ picks:
       model_name: "OpenAI GPT-6 Luna"
       model_id: "gpt-6-luna"
       licence: "Commercial API"
-      tradeoff: "About 3x faster (7.5 abs/s) at slightly lower Macro F1 (75.4% vs 76.3%) and $0.81 / 10k."
+      tradeoff: "3x faster; slightly less accurate."
 
   - task: classification
     tier: frontier_api
@@ -690,8 +690,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "strict json_schema enum, max_completion_tokens=256"
-    why: "Strong accuracy-to-cost balance among frontier APIs, ahead of Sonnet 5.5, Opus 5.5, Astra, and Hydrogen."
-    quirks: "Use Batch API (50% off) for async runs; Chat Completions rejects service_tier=flex on Sol."
+    why: "Best accuracy for the cost."
+    quirks: null
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -705,7 +705,7 @@ picks:
       model_name: "Google Gemini 4 Neon"
       model_id: "gemini-4-neon"
       licence: "Commercial API"
-      tradeoff: "Highest overall Macro F1 (85.3% vs 82.4%), but heavy thinking tokens push 10k abstracts to $106."
+      tradeoff: "Most accurate; much more expensive."
 
   # ---- Document parsing (v1) -------------------------------------------
   - task: document_parsing
@@ -720,8 +720,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "mlx-vlm"
-    why: "Strongest local Mac parser on tables (97%), math (72%), and dense text (78%)."
-    quirks: "Transcribes running headers and footers verbatim; strip page headers in post-processing if needed."
+    why: "Best Mac parser for tables, math and dense text."
+    quirks: null
     smallest_good_tier: laptop
     resources:
       memory_needed: "8.0 GB RAM"
@@ -734,7 +734,7 @@ picks:
       model_name: "GLM-OCR (BF16)"
       model_id: "mlx-community/GLM-OCR-bf16"
       licence: "MIT"
-      tradeoff: "Faster (1.1 days) in just 3.1 GB RAM and strips headers well, but weak on structured tables (29%)."
+      tradeoff: "Faster and smaller; weak on tables."
 
   - task: document_parsing
     tier: desktop_gpu
@@ -748,8 +748,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Best 12 GB PDF parser, preserving tables (94%) and math (62%) in vLLM."
-    quirks: "Pass an empty text prompt with --enforce-eager on 12 GB; keeps running headers verbatim."
+    why: "Best parser in 12 GB."
+    quirks: null
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "10.9 GB VRAM"
@@ -761,7 +761,7 @@ picks:
       model_name: "GLM-OCR"
       model_id: "zai-org/GLM-OCR"
       licence: "MIT"
-      tradeoff: "Faster (6.4 hr / 500 PDFs) and strips headers cleanly, but drops sharply on tables (26%)."
+      tradeoff: "Faster; weak on tables."
 
   - task: document_parsing
     tier: workstation
@@ -775,8 +775,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Top local parser for dense scans, multi-column layouts, and header removal; ahead of GPT-6.2 Sol."
-    quirks: "Weaker than Claude on heavy arXiv equations."
+    why: "Best local parser for scans and multi-column layouts."
+    quirks: null
     smallest_good_tier: workstation
     resources:
       memory_needed: "42.7 GB VRAM"
@@ -788,7 +788,7 @@ picks:
       model_name: "LightOnOCR-2 1B"
       model_id: "lightonai/LightOnOCR-2-1B"
       licence: "Apache-2.0"
-      tradeoff: "More than 2x faster (2.1 hr / 500 PDFs) with stronger math (62% vs 48%), beating LightOnOCR-3 4B in both speed and pass rate."
+      tradeoff: "2x faster; better at math."
 
   - task: document_parsing
     tier: single_h100
@@ -826,8 +826,8 @@ picks:
     quantization: null
     runtime: "Anthropic API"
     api_settings: "max_tokens=6144 (50% off Message Batches)"
-    why: "Strong on tables (100%) and math (72%), ahead of GPT-6.2 Sol at under a quarter the price."
-    quirks: "Set max_tokens >= 6144 so dense pages do not truncate."
+    why: "Strong on tables and math at low cost."
+    quirks: null
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -841,7 +841,7 @@ picks:
       model_name: "OpenAI GPT-6 Luna"
       model_id: "gpt-6-luna"
       licence: "Commercial API"
-      tradeoff: "Same cost ($13 / 500 PDFs) and fine on clean digital layouts, but drops sharply on dense tiny text (25%)."
+      tradeoff: "Same cost; weaker on dense text."
 
   - task: document_parsing
     tier: frontier_api
@@ -856,8 +856,8 @@ picks:
     quantization: null
     runtime: "Anthropic API"
     api_settings: "max_tokens=8192 (50% off Message Batches)"
-    why: "Highest overall pass rate tested, ahead of Opus 5.5, Fable 5.2, GPT-6.2, and all Gemini 4 models at lower cost."
-    quirks: "For math-only arXiv corpora, Gemini 4 Carbon reaches 90% on equations (vs 83%)."
+    why: "Most accurate parser tested."
+    quirks: null
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -882,8 +882,8 @@ picks:
     commercial_use: true
     quantization: "4-bit MXFP4 (QAT)"
     runtime: "mlx-lm"
-    why: "Closest to human ratings among Mac models that finish 10k items in under 2 hours."
-    quirks: "Needs a 24 GB Mac; turn thinking off and ask for a single label or score."
+    why: "Closest to human ratings at a practical speed on a Mac."
+    quirks: null
     smallest_good_tier: laptop
     resources:
       memory_needed: "13.6 GB RAM"
@@ -896,7 +896,7 @@ picks:
       model_name: "Qwen3.6 27B (4-bit)"
       model_id: "mlx-community/Qwen3.6-27B-4bit"
       licence: "Apache-2.0"
-      tradeoff: "Agrees with humans a little more often, but takes about 10 hr per 10k items and needs ~16 GB."
+      tradeoff: "Slightly more accurate; 6x slower."
 
   - task: judgement
     tier: desktop_gpu
@@ -910,8 +910,8 @@ picks:
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Best judge that fits in 12 GB; for important ratings, use a larger tier."
-    quirks: "Pass --enforce-eager, max_num_seqs 16, and limit_mm_per_prompt={image:0,video:0}; turn thinking off."
+    why: "Best judge that fits in 12 GB."
+    quirks: null
     smallest_good_tier: desktop_gpu
     resources:
       memory_needed: "10.9 GB VRAM"
@@ -933,8 +933,8 @@ picks:
     commercial_use: true
     quantization: "FP8"
     runtime: "vLLM"
-    why: "Matches the best local judges tested and runs about 6x faster than Gemma 4 31B or Qwen3.6 27B."
-    quirks: "Turn thinking off and ask for a single label or score."
+    why: "Top local judge, and fast."
+    quirks: null
     smallest_good_tier: workstation
     resources:
       memory_needed: "42 GB VRAM"
@@ -946,7 +946,7 @@ picks:
       model_name: "Qwen3.6 27B FP8"
       model_id: "Qwen/Qwen3.6-27B-FP8"
       licence: "Apache-2.0"
-      tradeoff: "Same agreement with human ratings and fewer invalid answers, but about 6x slower (12 min / 10k)."
+      tradeoff: "Same accuracy; 6x slower."
 
   - task: judgement
     tier: single_h100
@@ -960,7 +960,7 @@ picks:
     commercial_use: null
     quantization: null
     runtime: "vLLM"
-    why: "Not yet tested on Nibi; the Workstation pick fits easily."
+    why: "Testing Gemma 4 26B-A4B on Nibi."
     quirks: null
     smallest_good_tier: null
     resources:
@@ -984,8 +984,8 @@ picks:
     quantization: null
     runtime: "OpenAI API"
     api_settings: "reasoning_effort=none, max_completion_tokens=1024 (50% off Batch)"
-    why: "Agrees with human ratings clearly more often than Claude Haiku 5.5, at the same price."
-    quirks: "Use the Batch API for large runs; it returns in about an hour."
+    why: "Closest to human ratings among budget APIs."
+    quirks: null
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
@@ -1010,8 +1010,8 @@ picks:
     quantization: null
     runtime: "Anthropic API"
     api_settings: "effort=low, max_tokens=2048 (50% off Message Batches)"
-    why: "Closest to human ratings of every model tested, tied with Fable 5.2 at about half its cost."
-    quirks: "Thinking can't be switched off; use effort low and leave max_tokens room for it."
+    why: "Closest to human ratings of any model tested."
+    quirks: null
     smallest_good_tier: frontier_api
     resources:
       memory_needed: "Hosted"
@@ -1025,4 +1025,4 @@ picks:
       model_name: "Google Gemini 4 Hydrogen"
       model_id: "gemini-4-hydrogen"
       licence: "Commercial API"
-      tradeoff: "Nearly as close to human ratings for about 30% less ($27 / 10k)."
+      tradeoff: "Nearly as accurate; 30% cheaper."

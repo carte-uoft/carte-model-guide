@@ -225,7 +225,7 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
       </div>
 
       <p class="carte-small text-muted table-note">
-        Approximate runtime or standard API price for each workload. Select any cell for specs and scripts.
+        Runtime, or standard API price, per workload.
       </p>
 
       {sideBySideTasks.length > 0 && (
@@ -696,9 +696,6 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
               </li>
               <li>
                 Grid prices are standard API rates; Batch and Flex tiers cut cost by 50% for async jobs.
-              </li>
-              <li>
-                Test on a small sample first. Model loading, queue wait, and reasoning tokens can shift runtime and spend.
               </li>
             </ul>
           </div>

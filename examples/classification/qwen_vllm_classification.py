@@ -46,6 +46,7 @@ def main() -> None:
         kv_cache_dtype=args.kv_cache_dtype,
         enforce_eager=args.enforce_eager,
         limit_mm_per_prompt={"image": 0, "video": 0},
+        max_num_seqs=64,  # needed for Qwen3.8 27B on a 48 GB card
     )
 
     sampling = SamplingParams(

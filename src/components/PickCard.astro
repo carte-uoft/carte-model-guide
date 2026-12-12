@@ -120,12 +120,6 @@ if (isApi && pick.resources.api_pricing) {
               </div>
             </dl>
 
-            {pick.quirks && (
-              <p class="pick-quirk">
-                <strong>Caveat:</strong> {pick.quirks}
-              </p>
-            )}
-
             {pick.runner_up && (
               <p class="pick-runner-up">
                 <strong>Alternative:</strong> {pick.runner_up.model_name} ({pick.runner_up.licence}). {pick.runner_up.tradeoff}
