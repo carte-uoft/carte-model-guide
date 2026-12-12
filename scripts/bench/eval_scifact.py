@@ -141,6 +141,22 @@ def voyage_embed(
     return np.asarray(vecs, dtype=np.float32), tokens
 
 
+def chat_prefixed_prompts(texts: list[str], prefix: str, apply_chat_template: Any) -> list[dict[str, str]]:
+    """Wrap each text in a chat turn whose system message is the retrieval prefix (Nemotron 3.5 Embed style)."""
+    return [
+        {
+            "prompt": apply_chat_template(
+                [
+                    {"role": "system", "content": prefix},
+                    {"role": "user", "content": [{"type": "text", "text": t}]},
+                ],
+                tokenize=False,
+            )
+        }
+        for t in texts
+    ]
+
+
 def embed_texts(
     args: argparse.Namespace, corpus_texts: list[str], query_texts: list[str]
 ) -> tuple[np.ndarray, np.ndarray, float, float, int]:
@@ -194,11 +210,23 @@ def embed_texts(
             llm_kwargs["dtype"] = args.dtype
         if args.enforce_eager:
             llm_kwargs["enforce_eager"] = True
+        if args.pooler_json:
+            from vllm.config import PoolerConfig  # type: ignore
+
+            llm_kwargs["pooler_config"] = PoolerConfig(**json.loads(args.pooler_json))
         llm = LLM(**llm_kwargs)
         load_sec = time.perf_counter() - t_load0
         t0 = time.perf_counter()
-        c_out = llm.embed(corpus_texts)
-        q_out = llm.embed(prefixed_queries)
+        if args.doc_system_prefix or args.query_system_prefix:
+            from transformers import AutoProcessor  # type: ignore
+
+            template = AutoProcessor.from_pretrained(args.model).apply_chat_template
+            no_special = {"tokenization_kwargs": {"add_special_tokens": False}}
+            c_out = llm.embed(chat_prefixed_prompts(corpus_texts, args.doc_system_prefix, template), **no_special)
+            q_out = llm.embed(chat_prefixed_prompts(query_texts, args.query_system_prefix, template), **no_special)
+        else:
+            c_out = llm.embed(corpus_texts)
+            q_out = llm.embed(prefixed_queries)
         c_vecs = np.asarray([o.outputs.embedding for o in c_out], dtype=np.float32)
         q_vecs = np.asarray([o.outputs.embedding for o in q_out], dtype=np.float32)
         inf_sec = time.perf_counter() - t0
@@ -348,6 +376,9 @@ def main() -> None:
     parser.add_argument("--doc-input-type", default=None, help="openai backend: input_type for passages (e.g. passage).")
     parser.add_argument("--query-input-type", default=None, help="openai backend: input_type for queries (e.g. query).")
     parser.add_argument("--query-prompt-name", default=None)
+    parser.add_argument("--doc-system-prefix", default="", help="vllm: chat-template system prefix for passages.")
+    parser.add_argument("--query-system-prefix", default="", help="vllm: chat-template system prefix for queries.")
+    parser.add_argument("--pooler-json", default="", help='vllm: PoolerConfig kwargs, e.g. {"pooling_type": "MEAN"}.')
     parser.add_argument("--trust-remote-code", action="store_true")
     args = parser.parse_args()
 

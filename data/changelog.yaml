@@ -3,6 +3,14 @@
 schema_version: 1
 
 entries:
+  - date: "2026-12-12"
+    title: "Nemotron Embed 8B is the ML Workstation embeddings pick"
+    scope: "Embeddings"
+    summary: >-
+      Ran Nemotron 3.5 Embed 8B on carte-gpu01: 0.836 nDCG@10 on SciFact in
+      about 5 min per 10k passages, ahead of Qwen3-Embedding-8B (0.793), which
+      becomes the runner-up. Also timed Nemotron 3.5 Bolt E4B on carte-gpu01
+      for classification and extraction; it does not beat the current picks.
   - date: "2026-12-11"
     title: "NVIDIA-hosted open models screened"
     scope: "Embeddings · Classification · Extraction"

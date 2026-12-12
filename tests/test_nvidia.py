@@ -187,3 +187,27 @@ class RetryPatienceTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ChatPrefixEmbeddingTest(unittest.TestCase):
+    """Nemotron 3.5 Embed puts "query:"/"passage:" in the system turn of its chat template."""
+
+    def test_wraps_each_text_with_system_prefix(self) -> None:
+        seen: list = []
+
+        def apply_chat_template(conversation, tokenize):
+            seen.append((conversation, tokenize))
+            return f"<{conversation[0]['content']}|{conversation[1]['content'][0]['text']}>"
+
+        prompts = es.chat_prefixed_prompts(["a", "b"], "passage:", apply_chat_template)
+
+        self.assertEqual(
+            prompts, [{"prompt": "<passage:|a>"}, {"prompt": "<passage:|b>"}]
+        )
+        conversation, tokenize = seen[0]
+        self.assertFalse(tokenize)
+        self.assertEqual(conversation[0], {"role": "system", "content": "passage:"})
+        self.assertEqual(
+            conversation[1],
+            {"role": "user", "content": [{"type": "text", "text": "a"}]},
+        )

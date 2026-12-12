@@ -73,30 +73,34 @@ picks:
   - task: embeddings
     tier: workstation
     status: tested
-    last_checked: "2026-12-10"
-    model_name: "Qwen3-Embedding-8B"
-    model_id: "Qwen/Qwen3-Embedding-8B"
-    provider: "Alibaba Qwen"
-    repo_url: "https://huggingface.co/Qwen/Qwen3-Embedding-8B"
-    licence: "Apache-2.0"
+    last_checked: "2026-12-12"
+    model_name: "Nemotron 3.5 Embed 8B"
+    model_id: "nvidia/Nemotron-3.5-Embed-8B-BF16"
+    provider: "NVIDIA"
+    repo_url: "https://huggingface.co/nvidia/Nemotron-3.5-Embed-8B-BF16"
+    licence: "OpenMDW-1.1"
     commercial_use: true
     quantization: "BF16"
     runtime: "vLLM"
-    why: "Top local embedding model on 48 GB with 32k context."
-    quirks: "Truncate vectors from 4096d to 512–1024d (Matryoshka) if index size matters."
+    why: "Best local embedding score on SciFact (0.84 vs 0.79 for Qwen3-Embedding-8B) at about the same speed."
+    quirks: "Wrap each input in the chat template with \"query:\" or \"passage:\" as the system message (see the starter script). Vectors can be truncated to 512–1024d if re-normalized."
     smallest_good_tier: workstation
     resources:
       memory_needed: "16 GB VRAM"
-      throughput: "14,000 tok/s"
-      tested_input_length: "Up to 4,096 tokens"
-      reference_job_estimate: "5 min"
+      throughput: "13,400 tok/s"
+      tested_input_length: "Up to 8,192 tokens"
+      reference_job_estimate: "5.2 min"
     embedding_specs:
       dimensions: 4096
       context_limit: 32768
-      query_prefix: "Instruct: Given a web search query, retrieve relevant passages that answer the query\\nQuery: "
-      languages: "100+ languages"
-    starter_script: "examples/embeddings/qwen3_embedding_vllm.py"
-    runner_up: null
+      query_prefix: "System message \"query:\" (passages: \"passage:\")"
+      languages: "34 evaluated languages"
+    starter_script: "examples/embeddings/nemotron_embedding_vllm.py"
+    runner_up:
+      model_name: "Qwen3-Embedding-8B"
+      model_id: "Qwen/Qwen3-Embedding-8B"
+      licence: "Apache-2.0"
+      tradeoff: "Plain text prefix instead of a chat template, so simpler to wire into existing tools; 0.79 on SciFact."
 
   - task: embeddings
     tier: single_h100

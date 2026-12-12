@@ -31,7 +31,7 @@ tasks:
     - model_name: Qwen3-Embedding-8B
       model_id: Qwen/Qwen3-Embedding-8B
       tier: workstation
-      is_pick: true
+      is_pick: false
       score: 0.793
       score_display: '0.79'
       cost_or_time: 5 min
@@ -104,13 +104,12 @@ tasks:
       cost_or_time: Not timed
       note: Via NVIDIA API (BF16)
     - model_name: NVIDIA Nemotron 3.5 Embed 8B
-      model_id: nvidia/nemotron-3.5-embed-8b
+      model_id: nvidia/Nemotron-3.5-Embed-8B-BF16
       tier: workstation
-      is_pick: false
-      score: 0.837
+      is_pick: true
+      score: 0.836
       score_display: '0.84'
-      cost_or_time: Not timed
-      note: Via NVIDIA API
+      cost_or_time: 5.2 min
   image_embeddings:
     benchmark_name: ViDoRe ArXivQA
     benchmark_url: https://huggingface.co/datasets/mteb/VidoreArxivQARetrieval
@@ -333,6 +332,13 @@ tasks:
       score_display: 86.6%
       cost_or_time: Not timed
       note: Via NVIDIA API; needs 4-bit to fit
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
+      model_id: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+      tier: workstation
+      is_pick: false
+      score: 70.2
+      score_display: 70.2%
+      cost_or_time: 4.5 hr
   classification:
     benchmark_name: BioRxiv-10
     benchmark_url: https://huggingface.co/datasets/mteb/biorxiv-clustering-p2p
@@ -534,6 +540,13 @@ tasks:
       score_display: 78.1%
       cost_or_time: Not timed
       note: Via NVIDIA API (NVFP4); thinking on
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
+      model_id: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+      tier: workstation
+      is_pick: false
+      score: 73.2
+      score_display: 73.2%
+      cost_or_time: 4 min
   document_parsing:
     benchmark_name: olmOCR-Bench-30
     benchmark_url: https://huggingface.co/datasets/allenai/olmOCR-bench
