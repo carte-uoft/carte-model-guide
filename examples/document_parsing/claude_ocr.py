@@ -4,7 +4,7 @@
 Install:
     pip install anthropic pypdfium2 pillow
 
-Run (Budget API — $33 / 500 PDFs standard, $16.50 Batch):
+Run (Budget API — $13 / 500 PDFs standard, $6.70 Batch):
     export ANTHROPIC_API_KEY=...
     python examples/document_parsing/claude_ocr.py paper.pdf --model claude-haiku-5-5
 

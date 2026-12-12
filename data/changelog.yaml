@@ -4,6 +4,15 @@ schema_version: 1
 
 entries:
   - date: "2026-12-12"
+    title: "Corrected Claude Haiku 5.5 costs; Haiku is the Budget API classification pick"
+    scope: "Classification · Document parsing"
+    summary: >-
+      Haiku 5.5 costs had been calculated at $0.25 / $1.25 per 1M tokens
+      instead of its actual $0.10 / $0.50. At the correct price it labels
+      10k abstracts for $0.60 with the best Macro F1 among budget APIs, so it
+      replaces GPT-6 Luna as the Budget API classification pick. Its document
+      parsing estimate falls from $33 to $13 per 500 PDFs.
+  - date: "2026-12-12"
     title: "New task: Judgement (LLM-as-a-judge)"
     scope: "Judgement"
     summary: >-

@@ -650,32 +650,32 @@ picks:
   - task: classification
     tier: budget_api
     status: tested
-    last_checked: "2026-12-10"
-    model_name: "OpenAI GPT-6 Luna"
-    model_id: "gpt-6-luna"
-    provider: "OpenAI"
-    repo_url: "https://platform.openai.com/docs/models"
+    last_checked: "2026-12-12"
+    model_name: "Anthropic Claude Haiku 5.5"
+    model_id: "claude-haiku-5-5"
+    provider: "Anthropic"
+    repo_url: "https://docs.anthropic.com/en/docs/about-claude/models"
     licence: "Commercial API"
     commercial_use: true
     quantization: null
-    runtime: "OpenAI API"
-    api_settings: "strict json_schema enum, max_completion_tokens=256"
-    why: "Low-cost hosted classifier with 100% schema adherence."
-    quirks: "Set max_completion_tokens >= 256 so internal reasoning never truncates the JSON enum."
+    runtime: "Anthropic API"
+    api_settings: "output_config json_schema enum, max_tokens=256"
+    why: "Highest Macro F1 among budget APIs and the cheapest, with 100% schema adherence."
+    quirks: "Use the Message Batches API (50% off) for large runs."
     smallest_good_tier: budget_api
     resources:
       memory_needed: "Hosted"
-      throughput: "7.5 abs/s"
+      throughput: "2.5 abs/s"
       tested_input_length: "Up to 2,800 chars"
-      reference_job_estimate: "$0.81"
+      reference_job_estimate: "$0.60"
       api_pricing: "$0.10 / $0.50 per 1M (50% off Batch)"
-      pricing_checked: "2026-12-10"
-    starter_script: "examples/classification/openai_classification.py"
+      pricing_checked: "2026-12-12"
+    starter_script: "examples/classification/claude_classification.py"
     runner_up:
-      model_name: "Anthropic Claude Haiku 5.5"
-      model_id: "claude-haiku-5-5"
+      model_name: "OpenAI GPT-6 Luna"
+      model_id: "gpt-6-luna"
       licence: "Commercial API"
-      tradeoff: "Slightly higher Macro F1 (76.3% vs 75.4%) at roughly 2x the cost ($1.50 / 10k)."
+      tradeoff: "About 3x faster (7.5 abs/s) at slightly lower Macro F1 (75.4% vs 76.3%) and $0.81 / 10k."
 
   - task: classification
     tier: frontier_api
@@ -833,15 +833,15 @@ picks:
       memory_needed: "Hosted"
       throughput: "0.38 pg/s"
       tested_input_length: "150-DPI pages (up to 1536 px)"
-      reference_job_estimate: "$33"
-      api_pricing: "$0.25 / $1.25 per 1M (50% off Batch)"
-      pricing_checked: "2026-12-10"
+      reference_job_estimate: "$13"
+      api_pricing: "$0.10 / $0.50 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-12"
     starter_script: "examples/document_parsing/claude_ocr.py"
     runner_up:
       model_name: "OpenAI GPT-6 Luna"
       model_id: "gpt-6-luna"
       licence: "Commercial API"
-      tradeoff: "Cheaper ($13 / 500 PDFs) for clean digital layouts, but drops sharply on dense tiny text (25%)."
+      tradeoff: "Same cost ($13 / 500 PDFs) and fine on clean digital layouts, but drops sharply on dense tiny text (25%)."
 
   - task: document_parsing
     tier: frontier_api

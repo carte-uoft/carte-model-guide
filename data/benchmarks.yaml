@@ -427,14 +427,14 @@ tasks:
     - model_name: Anthropic Claude Haiku 5.5
       model_id: claude-haiku-5-5
       tier: budget_api
-      is_pick: false
+      is_pick: true
       score: 76.3
       score_display: 76.3%
-      cost_or_time: $1.50
+      cost_or_time: $0.60
     - model_name: OpenAI GPT-6 Luna
       model_id: gpt-6-luna
       tier: budget_api
-      is_pick: true
+      is_pick: false
       score: 75.4
       score_display: 75.4%
       cost_or_time: $0.81
@@ -596,7 +596,7 @@ tasks:
       is_pick: true
       score: 73.3
       score_display: 73.3%
-      cost_or_time: $33
+      cost_or_time: $13
     - model_name: Google Gemini 4 Hydrogen
       model_id: gemini-4-hydrogen
       tier: frontier_api
