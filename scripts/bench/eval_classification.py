@@ -22,6 +22,7 @@ import re
 import resource
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -180,10 +181,28 @@ def compute_metrics(gold: list[str], preds: list[str | None]) -> dict[str, Any]:
     }
 
 
+_PACE_LOCK = threading.Lock()
+_PACE_NEXT = [0.0]  # monotonic time of the next free request slot
+
+
+def _pace() -> None:
+    """Space requests evenly when CARTE_MAX_RPM is set (free tiers such as NVIDIA's cap requests per minute)."""
+    rpm = float(os.environ.get("CARTE_MAX_RPM") or 0)
+    if rpm <= 0:
+        return
+    with _PACE_LOCK:
+        now = time.monotonic()
+        slot = max(now, _PACE_NEXT[0])
+        _PACE_NEXT[0] = slot + 60.0 / rpm
+    if slot > now:
+        time.sleep(slot - now)
+
+
 def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 120) -> dict[str, Any]:
     body = json.dumps(payload).encode("utf-8")
     last_err: Exception | None = None
     for attempt in range(10):  # ~4 min of backoff: hosted free tiers (e.g. NVIDIA) throttle for over a minute
+        _pace()
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:

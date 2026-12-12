@@ -840,6 +840,16 @@ tasks:
       kappa: 0.306
       spearman: 0.468
       valid_pct: 99.9
+    - model_name: Thinking Machines Inkling 2 Mini (26B)
+      model_id: thinkingmachines/Inkling-2-Mini
+      tier: workstation
+      is_pick: false
+      score: 38.6
+      score_display: '38.6'
+      cost_or_time: 1.9 hr
+      kappa: 0.329
+      spearman: 0.444
+      valid_pct: 97.4
     - model_name: Qwen4 35B-A3B FP8
       model_id: Qwen/Qwen4-35B-A3B-FP8
       tier: workstation
@@ -900,6 +910,36 @@ tasks:
       kappa: 0.283
       spearman: 0.417
       valid_pct: 99.8
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
+      model_id: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16
+      tier: workstation
+      is_pick: false
+      score: 32.9
+      score_display: '32.9'
+      cost_or_time: 3 min
+      kappa: 0.234
+      spearman: 0.424
+      valid_pct: 98.3
+    - model_name: NVIDIA Nemotron 3 Nano Omni 30B-A3B FP8
+      model_id: nvidia/Nemotron-3-Nano-Omni-30B-A3B-Reasoning-FP8
+      tier: workstation
+      is_pick: false
+      score: 31.4
+      score_display: '31.4'
+      cost_or_time: 2 min
+      kappa: 0.227
+      spearman: 0.401
+      valid_pct: 100.0
+    - model_name: Poolside Laguna XS 2.1 (33B-A3B) FP8
+      model_id: poolside/Laguna-XS-2.1-FP8
+      tier: workstation
+      is_pick: false
+      score: 31.1
+      score_display: '31.1'
+      cost_or_time: 2 min
+      kappa: 0.259
+      spearman: 0.362
+      valid_pct: 99.9
     - model_name: Qwen3.5 4B (4-bit MLX)
       model_id: mlx-community/Qwen3.5-4B-4bit
       tier: laptop
@@ -930,6 +970,16 @@ tasks:
       kappa: 0.204
       spearman: 0.368
       valid_pct: 96.6
+    - model_name: NVIDIA Nemotron 3.5 Lightning 30B-A3B NVFP4
+      model_id: nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP4
+      tier: workstation
+      is_pick: false
+      score: 24.7
+      score_display: '24.7'
+      cost_or_time: 3 min
+      kappa: 0.117
+      spearman: 0.377
+      valid_pct: 100.0
     - model_name: Qwen3.5 2B (bf16 MLX)
       model_id: mlx-community/Qwen3.5-2B-bf16
       tier: laptop

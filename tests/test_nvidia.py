@@ -211,3 +211,30 @@ class ChatPrefixEmbeddingTest(unittest.TestCase):
             conversation[1],
             {"role": "user", "content": [{"type": "text", "text": "a"}]},
         )
+
+
+class RequestPacingTest(unittest.TestCase):
+    """CARTE_MAX_RPM spaces requests evenly so free tiers never start throttling."""
+
+    def test_spaces_requests_to_the_rpm_cap(self) -> None:
+        sleeps: list[float] = []
+        ec._PACE_NEXT[0] = 0.0
+        with (
+            mock.patch.dict(os.environ, {"CARTE_MAX_RPM": "60"}),
+            mock.patch.object(ec.time, "monotonic", return_value=100.0),
+            mock.patch.object(ec.time, "sleep", sleeps.append),
+        ):
+            for _ in range(3):
+                ec._pace()
+        self.assertEqual(sleeps, [1.0, 2.0])
+
+    def test_no_cap_means_no_waiting(self) -> None:
+        sleeps: list[float] = []
+        env = {k: v for k, v in os.environ.items() if k != "CARTE_MAX_RPM"}
+        with (
+            mock.patch.dict(os.environ, env, clear=True),
+            mock.patch.object(ec.time, "sleep", sleeps.append),
+        ):
+            ec._pace()
+            ec._pace()
+        self.assertEqual(sleeps, [])

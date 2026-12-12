@@ -4,6 +4,10 @@ schema_version: 1
 
 entries:
   - date: "2026-12-12"
+    title: "Five more open models tested on Judgement"
+    scope: "Judgement"
+    summary: Inkling 2 Mini, Nemotron 3.5 Bolt, Nemotron 3 Nano Omni, Laguna XS 2.1 and Nemotron 3.5 Lightning run on the ML Workstation; none beat Gemma 4 26B-A4B.
+  - date: "2026-12-12"
     title: "Corrected Claude Haiku 5.5 costs; Haiku is the Budget API classification pick"
     scope: "Classification · Document parsing"
     summary: Haiku 5.5 costs are now at its actual $0.10 / $0.50 per 1M, making it the cheapest and most accurate budget API for classification.
