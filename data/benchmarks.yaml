@@ -707,7 +707,7 @@ tasks:
     - model_name: Anthropic Claude Opus 5.5
       model_id: claude-opus-5-5
       tier: frontier_api
-      is_pick: false
+      is_pick: true
       score: 49.3
       score_display: '49.3'
       cost_or_time: $20 (batch)
@@ -861,7 +861,7 @@ tasks:
     - model_name: Gemma 4 26B-A4B (mxfp4 MLX)
       model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
       tier: laptop
-      is_pick: false
+      is_pick: true
       score: 39.6
       score_display: '39.6'
       cost_or_time: 1.7 hr
