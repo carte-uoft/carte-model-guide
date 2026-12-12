@@ -438,6 +438,10 @@ def _jsonl(raw: bytes) -> list[dict[str, Any]]:
     ]
 
 
+class BatchFailed(RuntimeError):
+    """The provider ended the batch without usable results (failed/expired/cancelled)."""
+
+
 def _batch_submit(
     backend: str, model: str, reqs: dict[str, dict[str, Any]], args: argparse.Namespace
 ) -> str:
@@ -517,14 +521,14 @@ def _batch_poll(
         if st.get("status") in ("failed", "expired", "cancelled") and not st.get(
             "output_file_id"
         ):
-            raise RuntimeError(
+            raise BatchFailed(
                 f"OpenAI batch {batch_id} {st.get('status')}: {st.get('errors')}"
             )
         return st.get("status") in ("completed", "failed", "expired", "cancelled"), st
     st = json.loads(_http_get(f"{GEMINI_BASE}/{batch_id}", _gemini_headers()))
     state = str(st.get("state") or (st.get("metadata") or {}).get("state") or "")
     if any(x in state for x in ("FAILED", "CANCELLED", "EXPIRED")):
-        raise RuntimeError(f"Gemini batch {batch_id} ended {state}: {st.get('error')}")
+        raise BatchFailed(f"Gemini batch {batch_id} ended {state}: {st.get('error')}")
     return bool(st.get("done")) or "SUCCEEDED" in state, st
 
 
@@ -539,7 +543,7 @@ def _gemini_inlined(st: dict[str, Any]) -> list[dict[str, Any]]:
             inl = inl.get("inlinedResponses")
         if isinstance(inl, list):
             return inl
-    raise RuntimeError(
+    raise BatchFailed(
         f"Gemini batch finished but no inlined responses found: keys {sorted(st)}"
     )
 
@@ -580,6 +584,35 @@ def run_batch(
     record: Record,
     args: argparse.Namespace,
 ) -> dict[str, Any]:
+    """Run rows as one batch, or as sequential batches of --batch-chunk rows.
+
+    Chunking keeps each submission under a provider's per-model queued-token cap (OpenAI
+    rejects a whole batch with token_limit_exceeded above it). A saved in-flight chunk is
+    resumed first; only rows it doesn't cover are submitted afterwards.
+    """
+    state_path = Path(args.out).with_suffix(".batch.json")
+    chunk = getattr(args, "batch_chunk", 0) or len(rows) or 1
+    errors, batch_ids = 0, []
+    if state_path.exists():
+        saved = set(json.loads(state_path.read_text("utf-8"))["ids"].values())
+        extra = _run_one_batch(backend, model, [], record, args)
+        errors += extra["errors"]
+        batch_ids.append(extra["batch_id"])
+        rows = [r for r in rows if row_key(r) not in saved]
+    for i in range(0, len(rows), chunk):
+        extra = _run_one_batch(backend, model, rows[i : i + chunk], record, args)
+        errors += extra["errors"]
+        batch_ids.append(extra["batch_id"])
+    return {"errors": errors, "batch_id": ",".join(batch_ids)}
+
+
+def _run_one_batch(
+    backend: str,
+    model: str,
+    rows: list[dict[str, Any]],
+    record: Record,
+    args: argparse.Namespace,
+) -> dict[str, Any]:
     """Submit all prompts as one discounted batch, poll until done, record results.
 
     The batch id is saved beside the output so an interrupted run resumes polling instead of
@@ -607,7 +640,17 @@ def run_batch(
         print(f"[batch] submitted {batch_id} ({len(ids)} requests)", flush=True)
 
     while True:
-        done, st = _batch_poll(backend, state["batch_id"], args)
+        try:
+            done, st = _batch_poll(backend, state["batch_id"], args)
+        except BatchFailed:
+            state_path.unlink()  # dead batch: forget it so a rerun resubmits
+            raise
+        except (
+            OSError
+        ) as e:  # network outage (DNS, reset): the batch is still alive, keep waiting
+            print(f"[batch] status check failed ({e}); retrying", flush=True)
+            time.sleep(max(args.batch_poll, 1) if args.batch_poll else 0)
+            continue
         if done:
             break
         print(f"[batch] {state['batch_id']} still running", flush=True)
@@ -729,6 +772,12 @@ def main() -> None:
     )
     p.add_argument(
         "--batch-poll", type=int, default=60, help="seconds between batch status checks"
+    )
+    p.add_argument(
+        "--batch-chunk",
+        type=int,
+        default=0,
+        help="with --batch: at most this many prompts per batch, submitted one at a time",
     )
     p.add_argument("--workers", type=int, default=8)
     p.add_argument("--bootstrap", type=int, default=1000)

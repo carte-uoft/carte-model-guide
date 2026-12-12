@@ -527,3 +527,82 @@ class ApiBatchTest(unittest.TestCase):
         reqs = sent["batch"]["input_config"]["requests"]["requests"]
         self.assertEqual(reqs[0]["request"]["generationConfig"]["thinkingConfig"], {"thinkingBudget": 0})
         self.assertEqual({q["metadata"]["key"] for q in reqs}, {"r0", "r1", "r2"})
+
+    def test_failed_batch_clears_saved_id_so_rerun_resubmits(self) -> None:
+        def post(url, payload):
+            return {"name": "batches/9"}
+
+        def get(url):
+            return json.dumps({"name": "batches/9", "metadata": {"state": "BATCH_STATE_FAILED"}, "done": True}).encode()
+
+        self._install(post, get)
+        with self.assertRaises(RuntimeError):
+            self._run("gemini")
+        self.assertFalse(Path(self.args.out).with_suffix(".batch.json").exists())
+
+    def test_poll_survives_network_errors_and_http_errors_keep_saved_id(self) -> None:
+        import urllib.error
+
+        state = Path(self.args.out).with_suffix(".batch.json")
+        keys = [self.ej.row_key(r) for r in self.rows]
+        state.write_text(json.dumps({"backend": "anthropic", "model": "m-1", "batch_id": "b1",
+                                     "ids": {f"r{i}": k for i, k in enumerate(keys)}}))
+        seq = iter(["dns", "http401"])
+
+        def get(url):
+            what = next(seq)
+            if what == "dns":
+                raise urllib.error.URLError("nodename nor servname provided")
+            raise RuntimeError("HTTP 401: unauthorized")
+
+        self._install(lambda u, p: {}, get)
+        with self.assertRaises(RuntimeError):
+            self._run("anthropic")
+        self.assertTrue(state.exists(), "an HTTP error is not a dead batch: keep the saved id")
+
+    def _gemini_fake(self, sizes: list[int], post_ok: bool = True):
+        """Gemini fake: each submit gets batches/<n>; polls succeed with one answer per submitted key."""
+        sent: dict[str, list[str]] = {}
+
+        def post(url, payload):
+            if not post_ok:
+                raise AssertionError("must not submit")
+            name = f"batches/{len(sent) + 1}"
+            sent[name] = [q["metadata"]["key"] for q in payload["batch"]["input_config"]["requests"]["requests"]]
+            sizes.append(len(sent[name]))
+            return {"name": name}
+
+        def get(url):
+            name = url.split("v1beta/")[1]
+            keys = sent.get(name) or ["r0", "r1"]  # a resumed batch was submitted earlier with r0, r1
+            item = lambda k: {"metadata": {"key": k}, "response": {
+                "candidates": [{"content": {"parts": [{"text": "Yes"}]}}],
+                "usageMetadata": {"promptTokenCount": 1, "candidatesTokenCount": 1}}}
+            return json.dumps({"name": name, "metadata": {"state": "BATCH_STATE_SUCCEEDED"}, "done": True,
+                               "response": {"inlinedResponses": {"inlinedResponses": [item(k) for k in keys]}}}).encode()
+
+        return post, get
+
+    def test_batch_chunk_submits_sequential_batches(self) -> None:
+        self.rows = [{"variant": "v", "instance_id": str(i), "metric": "m", "prompt": f"p{i}"} for i in range(5)]
+        self.args.batch_chunk = 2
+        sizes: list[int] = []
+        self._install(*self._gemini_fake(sizes))
+        got = self._run("gemini")
+        self.assertEqual(sizes, [2, 2, 1])
+        self.assertEqual(set(got), {self.ej.row_key(r) for r in self.rows})
+        self.assertEqual(self.extra["errors"], 0)
+        self.assertFalse(Path(self.args.out).with_suffix(".batch.json").exists())
+
+    def test_batch_chunk_resumes_saved_chunk_then_submits_the_rest(self) -> None:
+        self.rows = [{"variant": "v", "instance_id": str(i), "metric": "m", "prompt": f"p{i}"} for i in range(5)]
+        self.args.batch_chunk = 2
+        keys = [self.ej.row_key(r) for r in self.rows]
+        Path(self.args.out).with_suffix(".batch.json").write_text(json.dumps(
+            {"backend": "gemini", "model": "m-1", "batch_id": "batches/saved",
+             "ids": {"r0": keys[0], "r1": keys[1]}}))
+        sizes: list[int] = []
+        self._install(*self._gemini_fake(sizes))
+        got = self._run("gemini")
+        self.assertEqual(sizes, [2, 1])  # rows 0-1 came from the resumed batch, not resubmitted
+        self.assertEqual(set(got), set(keys))
