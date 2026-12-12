@@ -868,3 +868,161 @@ picks:
       pricing_checked: "2026-12-10"
     starter_script: "examples/document_parsing/claude_ocr.py"
     runner_up: null
+
+  # ---- Judgement / LLM-as-a-judge (v1) ----------------------------------
+  - task: judgement
+    tier: laptop
+    status: tested
+    last_checked: "2026-12-12"
+    model_name: "Gemma 4 26B-A4B (MXFP4)"
+    model_id: "mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+    provider: "Google"
+    repo_url: "https://huggingface.co/mlx-community/gemma-4-26B-A4B-it-qat-mxfp4"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "4-bit MXFP4 (QAT)"
+    runtime: "mlx-lm"
+    why: "Closest to human ratings among Mac models that finish 10k items in under 2 hours."
+    quirks: "Needs a 24 GB Mac; turn thinking off and ask for a single label or score."
+    smallest_good_tier: laptop
+    resources:
+      memory_needed: "13.6 GB RAM"
+      min_system_ram: "24 GB unified"
+      throughput: "1.7 items/s"
+      tested_input_length: "Up to 4,000 tokens"
+      reference_job_estimate: "1.7 hr"
+    starter_script: "examples/judgement/judge_agreement.py"
+    runner_up:
+      model_name: "Qwen3.6 27B (4-bit)"
+      model_id: "mlx-community/Qwen3.6-27B-4bit"
+      licence: "Apache-2.0"
+      tradeoff: "Agrees with humans a little more often, but takes about 10 hr per 10k items and needs ~16 GB."
+
+  - task: judgement
+    tier: desktop_gpu
+    status: tested
+    last_checked: "2026-12-12"
+    model_name: "Qwen3.5 4B"
+    model_id: "Qwen/Qwen3.5-4B"
+    provider: "Alibaba Qwen"
+    repo_url: "https://huggingface.co/Qwen/Qwen3.5-4B"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "BF16"
+    runtime: "vLLM"
+    why: "Best judge that fits in 12 GB; for important ratings, use a larger tier."
+    quirks: "Pass --enforce-eager, max_num_seqs 16, and limit_mm_per_prompt={image:0,video:0}; turn thinking off."
+    smallest_good_tier: desktop_gpu
+    resources:
+      memory_needed: "10.9 GB VRAM"
+      throughput: "6.3 items/s"
+      tested_input_length: "Up to 4,608 tokens"
+      reference_job_estimate: "27 min"
+    starter_script: "examples/judgement/judge_agreement.py"
+    runner_up: null
+
+  - task: judgement
+    tier: workstation
+    status: tested
+    last_checked: "2026-12-12"
+    model_name: "Gemma 4 26B-A4B FP8"
+    model_id: "RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic"
+    provider: "Google"
+    repo_url: "https://huggingface.co/RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic"
+    licence: "Apache-2.0"
+    commercial_use: true
+    quantization: "FP8"
+    runtime: "vLLM"
+    why: "Matches the best local judges tested and runs about 6x faster than Gemma 4 31B or Qwen3.6 27B."
+    quirks: "Turn thinking off and ask for a single label or score."
+    smallest_good_tier: workstation
+    resources:
+      memory_needed: "42 GB VRAM"
+      throughput: "93 items/s"
+      tested_input_length: "Up to 4,608 tokens"
+      reference_job_estimate: "2 min"
+    starter_script: "examples/judgement/judge_agreement.py"
+    runner_up:
+      model_name: "Qwen3.6 27B FP8"
+      model_id: "Qwen/Qwen3.6-27B-FP8"
+      licence: "Apache-2.0"
+      tradeoff: "Same agreement with human ratings and fewer invalid answers, but about 6x slower (12 min / 10k)."
+
+  - task: judgement
+    tier: single_h100
+    status: pending
+    last_checked: null
+    model_name: null
+    model_id: null
+    provider: null
+    repo_url: null
+    licence: null
+    commercial_use: null
+    quantization: null
+    runtime: "vLLM"
+    why: "Not yet tested on Nibi; the Workstation pick fits easily."
+    quirks: null
+    smallest_good_tier: null
+    resources:
+      memory_needed: null
+      throughput: null
+      tested_input_length: null
+      reference_job_estimate: null
+    starter_script: "scripts/alliance/nibi_h100_vllm.sbatch"
+    runner_up: null
+
+  - task: judgement
+    tier: budget_api
+    status: tested
+    last_checked: "2026-12-12"
+    model_name: "OpenAI GPT-6 Luna"
+    model_id: "gpt-6-luna"
+    provider: "OpenAI"
+    repo_url: "https://platform.openai.com/docs/models"
+    licence: "Commercial API"
+    commercial_use: true
+    quantization: null
+    runtime: "OpenAI API"
+    api_settings: "reasoning_effort=none, max_completion_tokens=1024 (50% off Batch)"
+    why: "Agrees with human ratings clearly more often than Claude Haiku 5.5, at the same price."
+    quirks: "Use the Batch API for large runs; it returns in about an hour."
+    smallest_good_tier: budget_api
+    resources:
+      memory_needed: "Hosted"
+      throughput: "Batch"
+      tested_input_length: "Up to 4,000 tokens"
+      reference_job_estimate: "$0.86"
+      api_pricing: "$0.10 / $0.50 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-12"
+    starter_script: "examples/judgement/judge_agreement.py"
+    runner_up: null
+
+  - task: judgement
+    tier: frontier_api
+    status: tested
+    last_checked: "2026-12-12"
+    model_name: "Anthropic Claude Opus 5.5"
+    model_id: "claude-opus-5-5"
+    provider: "Anthropic"
+    repo_url: "https://docs.anthropic.com/en/docs/about-claude/models"
+    licence: "Commercial API"
+    commercial_use: true
+    quantization: null
+    runtime: "Anthropic API"
+    api_settings: "effort=low, max_tokens=2048 (50% off Message Batches)"
+    why: "Closest to human ratings of every model tested, tied with Fable 5.2 at about half its cost."
+    quirks: "Thinking can't be switched off; use effort low and leave max_tokens room for it."
+    smallest_good_tier: frontier_api
+    resources:
+      memory_needed: "Hosted"
+      throughput: "Batch"
+      tested_input_length: "Up to 4,000 tokens"
+      reference_job_estimate: "$39"
+      api_pricing: "$4.00 / $20.00 per 1M (50% off Batch)"
+      pricing_checked: "2026-12-12"
+    starter_script: "examples/judgement/judge_agreement.py"
+    runner_up:
+      model_name: "Google Gemini 4 Hydrogen"
+      model_id: "gemini-4-hydrogen"
+      licence: "Commercial API"
+      tradeoff: "Nearly as close to human ratings for about 30% less ($27 / 10k)."

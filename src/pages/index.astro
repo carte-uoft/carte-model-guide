@@ -71,12 +71,14 @@ const extractionTask = guide.tasks.tasks.find((t) => t.id === 'extraction')!;
 const classificationTask = guide.tasks.tasks.find((t) => t.id === 'classification')!;
 const documentParsingTask = guide.tasks.tasks.find((t) => t.id === 'document_parsing')!;
 const captioningTask = guide.tasks.tasks.find((t) => t.id === 'image_captioning')!;
+const judgementTask = guide.tasks.tasks.find((t) => t.id === 'judgement')!;
 
 const embeddingsPicks = guide.picks.picks.filter((p) => p.task === 'embeddings');
 const imageEmbeddingsPicks = guide.picks.picks.filter((p) => p.task === 'image_embeddings');
 const extractionPicks = guide.picks.picks.filter((p) => p.task === 'extraction');
 const classificationPicks = guide.picks.picks.filter((p) => p.task === 'classification');
 const documentParsingPicks = guide.picks.picks.filter((p) => p.task === 'document_parsing');
+const judgementPicks = guide.picks.picks.filter((p) => p.task === 'judgement');
 const allianceClusters = Object.entries(guide.hardware.alliance_clusters);
 
 const sections = [
@@ -86,6 +88,7 @@ const sections = [
   { id: 'extraction', label: extractionTask.name },
   { id: 'classification', label: classificationTask.name },
   { id: 'document_parsing', label: documentParsingTask.name },
+  { id: 'judgement', label: judgementTask.name },
   { id: 'summarization', label: 'Summarization' },
   { id: 'image_captioning', label: captioningTask.name },
   { id: 'hardware', label: 'Hardware and API tiers' },
@@ -171,7 +174,9 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                         ? '10k images'
                         : task.id === 'extraction' || task.id === 'classification'
                           ? '10k abstracts'
-                          : '500 PDFs (10k pages)'}
+                          : task.id === 'judgement'
+                            ? '10k items'
+                            : '500 PDFs (10k pages)'}
                   </span>
                 </th>
                 {v1Tiers.map((tier, idx) => {
@@ -390,6 +395,33 @@ const latestDate = guide.changelog.entries[0]?.date ?? guide.hardware.last_verif
                   staleAfterDays={guide.picks.stale_after_days}
                   repoBlobBase={repoBlobBase}
                   referenceLabel="Per 500 PDFs"
+                />
+              );
+            })}
+          </div>
+        </section>
+
+        <!-- Judgement (LLM-as-a-judge) -->
+        <section id="judgement" class="guide-section scroll-target">
+          <div class="guide-section-head">
+            <h2 class="carte-h2">{judgementTask.name}</h2>
+            <p class="carte-body">Rate or label outputs the way human raters would.</p>
+          </div>
+
+          {guide.benchmarks.tasks.judgement && (
+            <BenchmarkChart table={guide.benchmarks.tasks.judgement} tierMap={tierMap} />
+          )}
+
+          <div class="pick-grid">
+            {judgementPicks.map((pick) => {
+              const tier = tierMap.get(pick.tier)!;
+              return (
+                <PickCard
+                  pick={pick}
+                  tier={tier}
+                  staleAfterDays={guide.picks.stale_after_days}
+                  repoBlobBase={repoBlobBase}
+                  referenceLabel="Per 10k items"
                 />
               );
             })}

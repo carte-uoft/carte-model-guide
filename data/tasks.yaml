@@ -129,7 +129,7 @@ tasks:
     short_name: Judgement
     job: "Rate or label outputs the way human raters would"
     approach: recommended_pick
-    target: v2
+    target: v1
     reference_job:
       label: "10k items (800 in / 10 out)"
       items: 10000
@@ -140,7 +140,6 @@ tasks:
         url: "https://github.com/dmg-illc/JUDGE-BENCH"
 
 deferred_tasks:
-  - "LLM-as-a-judge"
   - "Transcription"
   - "Synthetic data generation"
   - "Fine-tuning picks"

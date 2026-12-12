@@ -702,7 +702,7 @@ tasks:
     metric_label: Human agreement (mean of κ and ρ × 100)
     unit_label: Approx. per 10k items
     scale_max: 100
-    description: 26 datasets × up to 100 items (5,732 prompts) with human ratings; thinking off, invalid answers scored as worst.
+    description: 26 datasets of human ratings (5,732 items); higher means the model rates more like people do.
     rows:
     - model_name: Anthropic Claude Opus 5.5
       model_id: claude-opus-5-5
@@ -710,88 +710,88 @@ tasks:
       is_pick: true
       score: 49.3
       score_display: '49.3'
-      cost_or_time: $20 (batch)
+      cost_or_time: $39
       kappa: 0.444
       spearman: 0.542
       valid_pct: 99.9
-      note: 95% CI 46.1–51.4; effort low (thinking can't be turned off)
+      note: effort low (thinking can't be turned off)
     - model_name: Anthropic Claude Fable 5.2
       model_id: claude-fable-5-2
       tier: frontier_api
       is_pick: false
       score: 49.0
       score_display: '49.0'
-      cost_or_time: $38 (batch)
+      cost_or_time: $75
       kappa: 0.436
       spearman: 0.543
       valid_pct: 99.8
-      note: 95% CI 45.7–51.1; effort low (thinking can't be turned off)
+      note: effort low (thinking can't be turned off)
     - model_name: Google Gemini 4 Neon
       model_id: gemini-4-neon
       tier: frontier_api
       is_pick: false
       score: 48.1
       score_display: '48.1'
-      cost_or_time: $33 (batch)
+      cost_or_time: $66
       kappa: 0.442
       spearman: 0.52
       valid_pct: 99.9
-      note: 95% CI 45.2–49.9; keeps thinking at budget 0 (~320 tokens/answer)
+      note: keeps thinking at budget 0 (~320 tokens/answer)
     - model_name: Google Gemini 4 Hydrogen
       model_id: gemini-4-hydrogen
       tier: frontier_api
       is_pick: false
       score: 47.9
       score_display: '47.9'
-      cost_or_time: $14 (batch)
+      cost_or_time: $27
       kappa: 0.447
       spearman: 0.51
       valid_pct: 99.9
-      note: 95% CI 44.8–49.9; keeps thinking at budget 0
+      note: keeps thinking at budget 0
     - model_name: OpenAI GPT-6.3 Astra
       model_id: gpt-6.3-astra
       tier: frontier_api
       is_pick: false
       score: 47.9
       score_display: '47.9'
-      cost_or_time: $34 (batch)
+      cost_or_time: $68
       kappa: 0.422
       spearman: 0.537
       valid_pct: 99.9
-      note: 95% CI 45.1–50.0; reasoning effort low
+      note: reasoning effort low
     - model_name: OpenAI GPT-6.2 Sol
       model_id: gpt-6.2-sol
       tier: frontier_api
       is_pick: false
       score: 47.1
       score_display: '47.1'
-      cost_or_time: $8.50 (batch)
+      cost_or_time: $17
       kappa: 0.41
       spearman: 0.532
       valid_pct: 99.8
-      note: 95% CI 44.2–49.0; reasoning effort low
+      note: reasoning effort low
     - model_name: Google Gemini 4 Carbon
       model_id: gemini-4-carbon
       tier: frontier_api
       is_pick: false
       score: 45.2
       score_display: '45.2'
-      cost_or_time: $17 (batch)
+      cost_or_time: $34
       kappa: 0.395
       spearman: 0.509
       valid_pct: 100.0
-      note: 95% CI 42.5–47.1; thinking budget 0
+      note: thinking budget 0
     - model_name: OpenAI GPT-6.1 Terra
       model_id: gpt-6.1-terra
       tier: frontier_api
       is_pick: false
       score: 44.5
       score_display: '44.5'
-      cost_or_time: $4.25 (batch)
+      cost_or_time: $8.50
       kappa: 0.397
       spearman: 0.493
       valid_pct: 99.6
-      note: 95% CI 41.0–46.7; reasoning effort none
+      note: reasoning effort none
     - model_name: Qwen3.6 27B (4-bit MLX)
       model_id: mlx-community/Qwen3.6-27B-4bit
       tier: laptop
@@ -802,18 +802,18 @@ tasks:
       kappa: 0.43
       spearman: 0.44
       valid_pct: 99.9
-      note: 95% CI 40.2–45.7; 15.8 GB peak; slow
+      note: 15.8 GB peak; slow
     - model_name: Anthropic Claude Sonnet 5.5
       model_id: claude-sonnet-5-5
       tier: frontier_api
       is_pick: false
       score: 43.3
       score_display: '43.3'
-      cost_or_time: $8.50 (batch)
+      cost_or_time: $17
       kappa: 0.339
       spearman: 0.526
       valid_pct: 96.8
-      note: 95% CI 40.6–45.2; thinking off; often refuses medical-safety prompts as missing their conversation
+      note: thinking off; often declines medical-safety items
     - model_name: Gemma 4 31B FP8
       model_id: RedHatAI/gemma-4-31B-it-FP8-dynamic
       tier: workstation
@@ -824,7 +824,6 @@ tasks:
       kappa: 0.393
       spearman: 0.47
       valid_pct: 98.4
-      note: 95% CI 40.0–45.3
     - model_name: Qwen3.6 27B FP8
       model_id: Qwen/Qwen3.6-27B-FP8
       tier: workstation
@@ -835,7 +834,6 @@ tasks:
       kappa: 0.414
       spearman: 0.447
       valid_pct: 99.9
-      note: 95% CI 39.8–45.3
     - model_name: Gemma 4 26B-A4B FP8
       model_id: RedHatAI/gemma-4-26B-A4B-it-FP8-dynamic
       tier: workstation
@@ -846,18 +844,17 @@ tasks:
       kappa: 0.359
       spearman: 0.48
       valid_pct: 99.9
-      note: 95% CI 39.5–45.1
     - model_name: OpenAI GPT-6 Luna
       model_id: gpt-6-luna
       tier: budget_api
       is_pick: true
       score: 40.6
       score_display: '40.6'
-      cost_or_time: $0.43 (batch)
+      cost_or_time: $0.86
       kappa: 0.344
       spearman: 0.468
       valid_pct: 99.7
-      note: 95% CI 37.7–42.8; reasoning effort none
+      note: reasoning effort none
     - model_name: Gemma 4 26B-A4B (mxfp4 MLX)
       model_id: mlx-community/gemma-4-26B-A4B-it-qat-mxfp4
       tier: laptop
@@ -868,7 +865,7 @@ tasks:
       kappa: 0.318
       spearman: 0.473
       valid_pct: 99.9
-      note: 95% CI 36.7–42.9; 13.6 GB peak
+      note: 13.6 GB peak
     - model_name: Qwen3.5 35B-A3B FP8
       model_id: Qwen/Qwen3.5-35B-A3B-FP8
       tier: workstation
@@ -879,7 +876,6 @@ tasks:
       kappa: 0.306
       spearman: 0.468
       valid_pct: 99.9
-      note: 95% CI 35.7–40.8
     - model_name: Qwen4 35B-A3B FP8
       model_id: Qwen/Qwen4-35B-A3B-FP8
       tier: workstation
@@ -890,7 +886,6 @@ tasks:
       kappa: 0.363
       spearman: 0.395
       valid_pct: 99.5
-      note: 95% CI 35.0–40.2
     - model_name: Qwen3.6 35B-A3B FP8
       model_id: Qwen/Qwen3.6-35B-A3B-FP8
       tier: workstation
@@ -901,7 +896,6 @@ tasks:
       kappa: 0.307
       spearman: 0.444
       valid_pct: 99.9
-      note: 95% CI 34.3–39.7
     - model_name: Qwen3.8 27B FP8
       model_id: /data/models/Qwen3.8-27B-FP8
       tier: workstation
@@ -912,7 +906,6 @@ tasks:
       kappa: 0.303
       spearman: 0.436
       valid_pct: 100.0
-      note: 95% CI 34.7–41.2
     - model_name: Qwen3.5 9B FP8
       model_id: RedHatAI/Qwen3.5-9B-FP8-dynamic
       tier: workstation
@@ -923,18 +916,17 @@ tasks:
       kappa: 0.265
       spearman: 0.444
       valid_pct: 99.8
-      note: 95% CI 32.4–38.4
     - model_name: Anthropic Claude Haiku 5.5
       model_id: claude-haiku-5-5
       tier: budget_api
       is_pick: false
       score: 35.4
       score_display: '35.4'
-      cost_or_time: $0.43 (batch)
+      cost_or_time: $0.86
       kappa: 0.324
       spearman: 0.384
       valid_pct: 97.9
-      note: 95% CI 32.5–37.5; thinking off
+      note: thinking off
     - model_name: Qwen3.5 9B (4-bit MLX)
       model_id: mlx-community/Qwen3.5-9B-4bit
       tier: laptop
@@ -945,7 +937,7 @@ tasks:
       kappa: 0.283
       spearman: 0.417
       valid_pct: 99.8
-      note: 95% CI 31.9–37.2; 5.8 GB peak
+      note: 5.8 GB peak
     - model_name: Qwen3.5 4B (4-bit MLX)
       model_id: mlx-community/Qwen3.5-4B-4bit
       tier: laptop
@@ -956,7 +948,7 @@ tasks:
       kappa: 0.205
       spearman: 0.385
       valid_pct: 99.9
-      note: 95% CI 26.6–32.5; 3.4 GB peak
+      note: 3.4 GB peak
     - model_name: Qwen3.5 4B (BF16)
       model_id: Qwen/Qwen3.5-4B
       tier: desktop_gpu
@@ -967,7 +959,6 @@ tasks:
       kappa: 0.206
       spearman: 0.375
       valid_pct: 100.0
-      note: 95% CI 26.3–32.2
     - model_name: Gemma 4 E4B (4-bit MLX)
       model_id: mlx-community/gemma-4-e4b-it-4bit
       tier: laptop
@@ -978,7 +969,6 @@ tasks:
       kappa: 0.204
       spearman: 0.368
       valid_pct: 96.6
-      note: 95% CI 25.5–31.1
     - model_name: Qwen3.5 2B (bf16 MLX)
       model_id: mlx-community/Qwen3.5-2B-bf16
       tier: laptop
@@ -989,7 +979,6 @@ tasks:
       kappa: 0.113
       spearman: 0.304
       valid_pct: 99.8
-      note: 95% CI 18.2–22.9
     - model_name: Qwen3.5 2B (BF16)
       model_id: Qwen/Qwen3.5-2B
       tier: desktop_gpu
@@ -1000,7 +989,6 @@ tasks:
       kappa: 0.107
       spearman: 0.302
       valid_pct: 99.8
-      note: 95% CI 18.0–22.5
     - model_name: Prometheus 7B v2.0
       model_id: prometheus-eval/prometheus-7b-v2.0
       tier: workstation
@@ -1011,4 +999,4 @@ tasks:
       kappa: 0.022
       spearman: 0.13
       valid_pct: 86.7
-      note: 95% CI 4.7–10.1; judge-tuned control, 256-token answers, not its native [RESULT] prompt format
+      note: judge-tuned model; weak with a plain prompt

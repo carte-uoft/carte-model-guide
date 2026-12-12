@@ -4,6 +4,15 @@ schema_version: 1
 
 entries:
   - date: "2026-12-12"
+    title: "New task: Judgement (LLM-as-a-judge)"
+    scope: "Judgement"
+    summary: >-
+      Ran 28 models on 5,732 items from JUDGE-BENCH, which records how people
+      rated text, and scored how closely each model's ratings match theirs.
+      Picks: Claude Opus 5.5 (Frontier API), GPT-6 Luna (Budget API), Gemma 4
+      26B-A4B (Mac and ML Workstation) and Qwen3.5 4B (Gaming PC). A starter
+      script checks a judge against your own labels before you rely on it.
+  - date: "2026-12-12"
     title: "Nemotron Bolt E4B is the Gaming PC extraction pick"
     scope: "Extraction · Classification"
     summary: >-
