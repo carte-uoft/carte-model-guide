@@ -4,6 +4,15 @@ schema_version: 1
 
 entries:
   - date: "2026-12-12"
+    title: "Nemotron Bolt E4B is the Gaming PC extraction pick"
+    scope: "Extraction · Classification"
+    summary: >-
+      Ran NVIDIA's 4-bit Nemotron 3.5 Bolt E4B through llama.cpp on
+      carte-gpu02: 71.6% value F1 across all ExtractBench documents in about
+      2.5 hr per 10k abstracts, using under 4 GB of VRAM. It replaces Qwen3.5
+      4B (47.7%, short documents only), now the runner-up. On classification
+      it scores 68.6%, below Qwen3.5 4B.
+  - date: "2026-12-12"
     title: "Nemotron Embed 8B is the ML Workstation embeddings pick"
     scope: "Embeddings"
     summary: >-

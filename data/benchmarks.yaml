@@ -287,19 +287,19 @@ tasks:
     - model_name: Qwen3.5 4B (BF16)
       model_id: Qwen/Qwen3.5-4B
       tier: desktop_gpu
-      is_pick: true
+      is_pick: false
       score: 47.7
       score_display: 47.7%
       cost_or_time: 3.6 hr
       note: Short docs only
-    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
-      model_id: nvidia/nemotron-3.5-bolt-e4b
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B (Q4_K_M)
+      model_id: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB
       tier: desktop_gpu
-      is_pick: false
-      score: 73.0
-      score_display: 73.0%
-      cost_or_time: Not timed
-      note: Via NVIDIA API
+      is_pick: true
+      score: 71.6
+      score_display: 71.6%
+      cost_or_time: 2.5 hr
+      note: llama.cpp
     - model_name: NVIDIA Nemotron 3.5 Lightning 30B-A3B
       model_id: nvidia/nemotron-3.5-lightning-30b-a3b
       tier: workstation
@@ -468,14 +468,14 @@ tasks:
       score_display: 66.0%
       cost_or_time: 1.5 hr
       note: Fits 8–16 GB Macs
-    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
-      model_id: nvidia/nemotron-3.5-bolt-e4b
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B (Q4_K_M)
+      model_id: nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB
       tier: desktop_gpu
       is_pick: false
-      score: 72.7
-      score_display: 72.7%
-      cost_or_time: Not timed
-      note: Via NVIDIA API
+      score: 68.6
+      score_display: 68.6%
+      cost_or_time: 58 min
+      note: llama.cpp
     - model_name: NVIDIA Nemotron 3.5 Lightning 30B-A3B
       model_id: nvidia/nemotron-3.5-lightning-30b-a3b
       tier: workstation

@@ -415,25 +415,29 @@ picks:
   - task: extraction
     tier: desktop_gpu
     status: tested
-    last_checked: "2026-12-10"
-    model_name: "Qwen3.5 4B"
-    model_id: "Qwen/Qwen3.5-4B"
-    provider: "Alibaba Qwen"
-    repo_url: "https://huggingface.co/Qwen/Qwen3.5-4B"
-    licence: "Apache-2.0"
+    last_checked: "2026-12-12"
+    model_name: "Nemotron 3.5 Bolt E4B (Q4_K_M)"
+    model_id: "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB"
+    provider: "NVIDIA"
+    repo_url: "https://huggingface.co/nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB"
+    licence: "OpenMDW-1.1"
     commercial_use: true
-    quantization: "BF16"
-    runtime: "vLLM"
-    why: "Handles simple flat schemas; move to a larger GPU or Budget API for nested tables."
-    quirks: "Disable multimodal profiling (limit_mm_per_prompt image/video=0) so it fits in 12 GB."
+    quantization: "Q4_K_M (GGUF)"
+    runtime: "llama.cpp"
+    why: "Handles every ExtractBench document, including long nested ones, in under 4 GB of VRAM; 71.6% vs 47.7% (short docs only) for Qwen3.5 4B."
+    quirks: "Serve with llama.cpp's llama-server (--jinja, 32k context) and send enable_thinking=false; the full BF16 model does not fit in 12 GB."
     smallest_good_tier: desktop_gpu
     resources:
-      memory_needed: "10.0 GB VRAM"
-      throughput: "188 tok/s"
-      tested_input_length: "Up to 9k tokens"
-      reference_job_estimate: "3.6 hr"
-    starter_script: "examples/extraction/qwen_vllm_extraction.py"
-    runner_up: null
+      memory_needed: "3.8 GB VRAM"
+      throughput: "59 tok/s"
+      tested_input_length: "Up to 32k tokens"
+      reference_job_estimate: "2.5 hr"
+    starter_script: "examples/extraction/bolt_llamacpp_extraction.py"
+    runner_up:
+      model_name: "Qwen3.5 4B"
+      model_id: "Qwen/Qwen3.5-4B"
+      licence: "Apache-2.0"
+      tradeoff: "Runs in vLLM like the other picks, but only handles short, flat schemas in 12 GB."
 
   - task: extraction
     tier: workstation
