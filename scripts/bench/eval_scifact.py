@@ -32,7 +32,7 @@ REPO_ROOT = SCRIPT_DIR.parent.parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from smoke_test import approx_tokens, detect_peak_memory, http_post_json  # noqa: E402
+from smoke_test import approx_tokens, detect_peak_memory, http_post_json
 
 DEFAULT_CACHE = REPO_ROOT / "results" / "benchmarks" / "scifact.json.gz"
 
@@ -49,9 +49,10 @@ def download_bytes(url: str) -> bytes:
 
 def prepare_cache(cache_path: Path) -> None:
     import io
+
     import pyarrow.parquet as pq  # type: ignore
 
-    print(f"Downloading BEIR SciFact corpus, queries, and test qrels...", file=sys.stderr)
+    print("Downloading BEIR SciFact corpus, queries, and test qrels...", file=sys.stderr)
     corpus_tbl = pq.read_table(io.BytesIO(download_bytes(HF_CORPUS_URL)))
     queries_tbl = pq.read_table(io.BytesIO(download_bytes(HF_QUERIES_URL)))
     qrels_tsv = download_bytes(HF_QRELS_URL).decode("utf-8")
@@ -213,20 +214,23 @@ def embed_texts(
         t0 = time.perf_counter()
         usage_tokens = 0
 
-        def call_batched(texts: list[str]) -> np.ndarray:
+        def call_batched(texts: list[str], input_type: str | None) -> np.ndarray:
             nonlocal usage_tokens
             vecs: list[list[float]] = []
             chunk_sz = args.batch_size
             for i in range(0, len(texts), chunk_sz):
                 chunk = [t[:20000] for t in texts[i : i + chunk_sz]]
-                resp = http_post_json(f"{base_url}/embeddings", {"model": args.model, "input": chunk}, headers)
+                payload: dict[str, Any] = {"model": args.model, "input": chunk}
+                if input_type:  # asymmetric models on OpenAI-compatible hosts (e.g. NVIDIA) require it
+                    payload["input_type"] = input_type
+                resp = http_post_json(f"{base_url}/embeddings", payload, headers)
                 data_sorted = sorted(resp["data"], key=lambda d: d["index"])
                 vecs.extend(d["embedding"] for d in data_sorted)
                 usage_tokens += int(resp.get("usage", {}).get("total_tokens") or 0)
             return np.asarray(vecs, dtype=np.float32)
 
-        c_vecs = call_batched(corpus_texts)
-        q_vecs = call_batched(prefixed_queries)
+        c_vecs = call_batched(corpus_texts, getattr(args, "doc_input_type", None))
+        q_vecs = call_batched(prefixed_queries, getattr(args, "query_input_type", None))
         inf_sec = time.perf_counter() - t0
         if usage_tokens == 0:
             usage_tokens = all_est_tokens
@@ -341,6 +345,8 @@ def main() -> None:
     parser.add_argument("--enforce-eager", action="store_true")
     parser.add_argument("--batch-size", type=int, default=64)
     parser.add_argument("--query-prefix", default="")
+    parser.add_argument("--doc-input-type", default=None, help="openai backend: input_type for passages (e.g. passage).")
+    parser.add_argument("--query-input-type", default=None, help="openai backend: input_type for queries (e.g. query).")
     parser.add_argument("--query-prompt-name", default=None)
     parser.add_argument("--trust-remote-code", action="store_true")
     args = parser.parse_args()

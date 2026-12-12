@@ -4,6 +4,17 @@ schema_version: 1
 
 entries:
   - date: "2026-12-11"
+    title: "NVIDIA-hosted open models screened"
+    scope: "Embeddings · Classification · Extraction"
+    summary: >-
+      Added benchmark rows for open-weight models run through NVIDIA's API
+      catalog: Nemotron 3.5 Embed 1B and 8B, five Nemotron chat models, and
+      Laguna XS 2.1, Inkling 2 Mini, MiniMax M3.1 Flash, and Step 5 Preview.
+      Rows are listed under the hardware tier the weights would need, marked
+      "Via NVIDIA API" and "Not timed", and are not eligible as picks until
+      timed on our own hardware. Scores only; no NVIDIA-hosted outputs are
+      published.
+  - date: "2026-12-11"
     title: "Voyage embeddings added"
     scope: "Embeddings · Image embeddings"
     summary: >-

@@ -95,6 +95,22 @@ tasks:
       score: 0.724
       score_display: '0.72'
       cost_or_time: $0.10
+    - model_name: NVIDIA Nemotron 3.5 Embed 1B
+      model_id: nvidia/nemotron-3.5-embed-1b
+      tier: desktop_gpu
+      is_pick: false
+      score: 0.751
+      score_display: '0.75'
+      cost_or_time: Not timed
+      note: Via NVIDIA API (BF16)
+    - model_name: NVIDIA Nemotron 3.5 Embed 8B
+      model_id: nvidia/nemotron-3.5-embed-8b
+      tier: workstation
+      is_pick: false
+      score: 0.837
+      score_display: '0.84'
+      cost_or_time: Not timed
+      note: Via NVIDIA API
   image_embeddings:
     benchmark_name: ViDoRe ArXivQA
     benchmark_url: https://huggingface.co/datasets/mteb/VidoreArxivQARetrieval
@@ -277,6 +293,46 @@ tasks:
       score_display: 47.7%
       cost_or_time: 3.6 hr
       note: Short docs only
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
+      model_id: nvidia/nemotron-3.5-bolt-e4b
+      tier: desktop_gpu
+      is_pick: false
+      score: 73.0
+      score_display: 73.0%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: NVIDIA Nemotron 3.5 Lightning 30B-A3B
+      model_id: nvidia/nemotron-3.5-lightning-30b-a3b
+      tier: workstation
+      is_pick: false
+      score: 74.5
+      score_display: 74.5%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: NVIDIA Nemotron 3 Nano Omni 30B-A3B
+      model_id: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      tier: workstation
+      is_pick: false
+      score: 69.8
+      score_display: 69.8%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: NVIDIA Nemotron 3.5 Super 120B-A12B
+      model_id: nvidia/nemotron-3.5-super-vl-120b-a12b
+      tier: single_h100
+      is_pick: false
+      score: 84.1
+      score_display: 84.1%
+      cost_or_time: Not timed
+      note: Via NVIDIA API; needs 4-bit to fit
+    - model_name: NVIDIA Nemotron 3 Ultra 550B-A55B
+      model_id: nvidia/nemotron-3-ultra-550b-a55b
+      tier: four_h100
+      is_pick: false
+      score: 86.6
+      score_display: 86.6%
+      cost_or_time: Not timed
+      note: Via NVIDIA API; needs 4-bit to fit
   classification:
     benchmark_name: BioRxiv-10
     benchmark_url: https://huggingface.co/datasets/mteb/biorxiv-clustering-p2p
@@ -406,6 +462,78 @@ tasks:
       score_display: 66.0%
       cost_or_time: 1.5 hr
       note: Fits 8–16 GB Macs
+    - model_name: NVIDIA Nemotron 3.5 Bolt E4B
+      model_id: nvidia/nemotron-3.5-bolt-e4b
+      tier: desktop_gpu
+      is_pick: false
+      score: 72.7
+      score_display: 72.7%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: NVIDIA Nemotron 3.5 Lightning 30B-A3B
+      model_id: nvidia/nemotron-3.5-lightning-30b-a3b
+      tier: workstation
+      is_pick: false
+      score: 70.8
+      score_display: 70.8%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: NVIDIA Nemotron 3 Nano Omni 30B-A3B
+      model_id: nvidia/nemotron-3-nano-omni-30b-a3b-reasoning
+      tier: workstation
+      is_pick: false
+      score: 65.4
+      score_display: 65.4%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: Poolside Laguna XS 2.1 (33B-A3B)
+      model_id: poolside/laguna-xs-2.1
+      tier: workstation
+      is_pick: false
+      score: 74.1
+      score_display: 74.1%
+      cost_or_time: Not timed
+      note: Via NVIDIA API
+    - model_name: Thinking Machines Inkling 2 Mini (26B)
+      model_id: thinkingmachines/inkling-2-mini
+      tier: workstation
+      is_pick: false
+      score: 74.7
+      score_display: 74.7%
+      cost_or_time: Not timed
+      note: Via NVIDIA API; thinking on
+    - model_name: NVIDIA Nemotron 3.5 Super 120B-A12B
+      model_id: nvidia/nemotron-3.5-super-vl-120b-a12b
+      tier: single_h100
+      is_pick: false
+      score: 77.6
+      score_display: 77.6%
+      cost_or_time: Not timed
+      note: Via NVIDIA API; needs 4-bit to fit
+    - model_name: NVIDIA Nemotron 3 Ultra 550B-A55B
+      model_id: nvidia/nemotron-3-ultra-550b-a55b
+      tier: four_h100
+      is_pick: false
+      score: 76.6
+      score_display: 76.6%
+      cost_or_time: Not timed
+      note: Via NVIDIA API; needs 4-bit to fit
+    - model_name: MiniMax M3.1 Flash (428B-A23B)
+      model_id: minimaxai/minimax-m3.1-flash
+      tier: four_h100
+      is_pick: false
+      score: 76.4
+      score_display: 76.4%
+      cost_or_time: Not timed
+      note: Via NVIDIA API (NVFP4)
+    - model_name: StepFun Step 5 Preview (600B-A27B)
+      model_id: stepfun-ai/step-5-preview
+      tier: four_h100
+      is_pick: false
+      score: 78.1
+      score_display: 78.1%
+      cost_or_time: Not timed
+      note: Via NVIDIA API (NVFP4); thinking on
   document_parsing:
     benchmark_name: olmOCR-Bench-30
     benchmark_url: https://huggingface.co/datasets/allenai/olmOCR-bench

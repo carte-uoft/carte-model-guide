@@ -28,7 +28,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +36,7 @@ BENCH_DIR = Path(__file__).resolve().parent
 REPO_ROOT = BENCH_DIR.parent.parent
 sys.path.insert(0, str(BENCH_DIR))
 
-from estimate import estimate_reference_job  # noqa: E402
+from estimate import estimate_reference_job
 
 EXTRACTION_SYSTEM_PROMPT = (
     "You are a precise research metadata extractor. Extract structured information "
@@ -97,7 +97,7 @@ def ensure_jsonl_header(path: Path, cfg: dict[str, Any], input_hash: str) -> set
     path.parent.mkdir(parents=True, exist_ok=True)
     header_row = {
         "__type__": "header",
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "created_at": datetime.now(UTC).isoformat(),
         "config_hash": cfg_hash,
         "input_hash": input_hash,
         "config": cfg,
@@ -338,6 +338,7 @@ def run_embeddings(args: argparse.Namespace) -> dict[str, Any]:
 
     elif args.backend == "vllm":
         import inspect
+
         from vllm import LLM  # type: ignore
         from vllm.engine.arg_utils import EngineArgs  # type: ignore
 
@@ -880,6 +881,9 @@ class TextGenerator:
             else:
                 payload["max_tokens"] = max_tokens
                 payload["temperature"] = 0
+                if args.disable_thinking and "api.openai.com" not in base_url:
+                    # OpenAI-compatible hosts (NVIDIA, vLLM, llama.cpp) take the chat-template switch.
+                    payload["chat_template_kwargs"] = {"enable_thinking": False}
             if args.service_tier:
                 payload["service_tier"] = args.service_tier
             if self.json_schema is not None:
@@ -914,7 +918,7 @@ class TextGenerator:
                     if not changed:
                         raise
             assert resp is not None
-            msg = resp["choices"][0]["message"]["content"]
+            msg = resp["choices"][0]["message"]["content"] or ""  # null when the token budget runs out
             usage = resp.get("usage", {})
             comp_details = usage.get("completion_tokens_details") or {}
             reasoning_tok = int(comp_details.get("reasoning_tokens") or 0)

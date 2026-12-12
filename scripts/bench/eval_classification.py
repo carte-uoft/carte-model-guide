@@ -25,7 +25,6 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -184,7 +183,7 @@ def compute_metrics(gold: list[str], preds: list[str | None]) -> dict[str, Any]:
 def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], timeout: int = 120) -> dict[str, Any]:
     body = json.dumps(payload).encode("utf-8")
     last_err: Exception | None = None
-    for attempt in range(6):
+    for attempt in range(10):  # ~4 min of backoff: hosted free tiers (e.g. NVIDIA) throttle for over a minute
         req = urllib.request.Request(url, data=body, headers=headers, method="POST")
         try:
             with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -193,7 +192,7 @@ def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], 
             err_body = e.read().decode("utf-8", errors="replace")[:400]
             last_err = RuntimeError(f"HTTP {e.code}: {err_body}")
             if e.code in (429, 500, 502, 503, 504):
-                time.sleep(min(45, 2 ** attempt))
+                time.sleep(min(60, 2 ** attempt))
                 continue
             raise last_err
         except Exception as e:
@@ -387,11 +386,12 @@ def run_vllm(
     }
 
 
-def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service_tier: str | None, workers: int, reasoning_effort: str | None = None) -> tuple[list[str | None], float, float, dict[str, Any]]:
+def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service_tier: str | None, workers: int, reasoning_effort: str | None = None, disable_thinking: bool = False) -> tuple[list[str | None], float, float, dict[str, Any]]:
     api_key = os.environ.get("OPENAI_API_KEY")
     if not api_key:
         raise RuntimeError("Missing OPENAI_API_KEY")
-    url = "https://api.openai.com/v1/chat/completions"
+    base = (os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+    url = f"{base}/chat/completions"
     headers = {"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"}
 
     def one(it: dict[str, Any]) -> tuple[str | None, int, int, int]:
@@ -411,6 +411,10 @@ def run_openai(model: str, items: list[dict[str, Any]], max_tokens: int, service
             payload["service_tier"] = service_tier
         if reasoning_effort:
             payload["reasoning_effort"] = reasoning_effort
+        if "api.openai.com" not in url:  # OpenAI-compatible hosts (NVIDIA, vLLM): match the local-model settings
+            payload["temperature"] = 0.0
+            if disable_thinking:
+                payload["chat_template_kwargs"] = {"enable_thinking": False}
         resp = _http_post_json(url, payload, headers)
         text = resp["choices"][0]["message"]["content"] or ""
         u = resp.get("usage", {})
@@ -554,7 +558,7 @@ def main() -> None:
             args.kv_cache_dtype or None, args.disable_thinking, json.loads(args.vllm_extra_json),
         )
     elif args.backend == "openai":
-        preds, load_sec, inf_sec, extra = run_openai(args.model, items, args.max_tokens, args.service_tier or None, args.workers, args.reasoning_effort or None)
+        preds, load_sec, inf_sec, extra = run_openai(args.model, items, args.max_tokens, args.service_tier or None, args.workers, args.reasoning_effort or None, args.disable_thinking)
     elif args.backend == "anthropic":
         preds, load_sec, inf_sec, extra = run_anthropic(args.model, items, args.max_tokens, args.workers)
     elif args.backend == "gemini":
